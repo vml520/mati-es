@@ -40,6 +40,8 @@ import time
 
 from . import bridge
 from . import config as C
+from . import spanish
+from .spanish import money as _es
 from .text import t as _t
 
 B_TABLE = "budgets"
@@ -47,7 +49,7 @@ S_TABLE = "spending"
 W_TABLE = "watchlist"
 P_TABLE = "price_seen"
 
-PERIODS = ("week", "month", "once")
+PERIODS = ("week", "fortnight", "month", "once")
 
 # What the watchlist calls "a deal worth mentioning" when no target is set:
 # a listed original price at least this much above the current one.
@@ -176,6 +178,10 @@ def _period_start(period):
     now = time.localtime()
     if period == "week":
         return _since(now.tm_wday)      # back to Monday
+    if period == "fortnight":
+        # La quincena: the 1st to the 15th, and the 16th to the end.
+        return time.strftime(
+            f"%Y-%m-{'01' if now.tm_mday < 16 else '16'}T00:00:00", now)
     if period == "month":
         return time.strftime(f"%Y-%m-01T00:00:00", now)
     return None
@@ -814,6 +820,10 @@ _ASKS = (
 
 def asks_about_money(text_in):
     t = (text_in or "").lower()
+    if spanish.on():
+        # ⚠️ WHOLE WORDS. "Puede" has "due" in it, and "billete" has "bill".
+        return bool(_es.ASKS.search(spanish.plain(t)) or re.search(
+            r"\b(?:" + "|".join(map(re.escape, _ASKS)) + r")\b", t))
     return any(p in t for p in _ASKS)
 
 
@@ -984,6 +994,12 @@ def hears_money(text_in):
     t = " ".join((text_in or "").split())
     if not t:
         return None
+    if spanish.on():
+        got = _es.hears(t)
+        if got:
+            return dict(got, why=_t(got["why"])) if "why" in got else got
+        if got is False:
+            return None
 
     # ⚠️ "how much have I spent" IS A QUESTION, NOT A FAILED RECORDING. It
     # contains "I spent", so `_OWN_SPEND` matches it and finds no amount — and
@@ -1071,7 +1087,14 @@ def act(req, db_path=None):
         # with a limit nobody chose is worse than no budget.
         budget = None
         item = (req.get("item") or "").strip().lower()
-        if item:
+        if spanish.on():
+            # "En el súper" is a place, and may be the envelope's name as well.
+            for b in budgets(db_path=db_path):
+                if any(w and _es.same(b["name"], w)
+                       for w in (item, req.get("merchant"))):
+                    budget = b["name"]
+                    break
+        elif item:
             want = _singular(item)
             for b in budgets(db_path=db_path):
                 if _singular(b["name"].lower()) == want:
