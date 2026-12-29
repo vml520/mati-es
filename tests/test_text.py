@@ -98,7 +98,8 @@ def calls():
                 for node in ast.walk(tree):
                     if (isinstance(node, ast.Call)
                             and isinstance(node.func, ast.Name)
-                            and node.func.id in ("t", "_t", "tn", "answers")
+                            and node.func.id in ("t", "_t", "tn", "_tn",
+                                                 "answers")
                             and node.args):
                         yield f"{name}:{node.lineno}", node
 
@@ -119,7 +120,7 @@ def keys(node):
 def asked(call):
     """`keys`, with both endings for a `tn(...)`."""
     found = keys(call.args[0])
-    if call.func.id == "tn":
+    if call.func.id.endswith("tn"):
         return [k + end for k in found for end in ("_one", "_many")]
     return found
 
@@ -136,7 +137,7 @@ class UsedByTheCode(unittest.TestCase):
     def test_the_code_gives_a_line_what_it_has_to_fill_in(self):
         for where, call in calls():
             given = {k.arg for k in call.keywords}
-            if call.func.id == "tn":
+            if call.func.id.endswith("tn"):
                 given.add("count")
             if call.func.id == "answers" or None in given:
                 continue
@@ -159,7 +160,7 @@ class UsedByTheCode(unittest.TestCase):
                               encoding="utf-8") as f:
                         used |= set(re.findall(r'"([\w.-]+)"', f.read()))
         for _, call in calls():
-            if isinstance(call.args[0], ast.JoinedStr) or call.func.id == "tn":
+            if isinstance(call.args[0], ast.JoinedStr) or call.func.id.endswith("tn"):
                 patterns += asked(call)
         for key in (*en.TEXT, *en.ANSWERS):
             if key.startswith("app."):

@@ -3,6 +3,7 @@ from __future__ import annotations
 import datetime as dt
 import re
 import sqlite3
+from .text import t as _t, tn as _tn
 
 TABLE = "desk_items"
 DESK_DAYS = 7
@@ -96,11 +97,13 @@ def title_of(material):
 
 
 def placeholder(item):
-    return (f"[pasted: “{item['title']}” — {item['words']:,} words, on "
-            "your desk]")
+    return _t("desk.placeholder", title=item["title"], words=item["words"])
 
 
-_PLACE = re.compile(r"\s*\[pasted: “[^”]*” — [\d,]+ words, on your desk\]\s*")
+# `placeholder` in every language: a conversation keeps the ones it has.
+_PLACE = re.compile(r"\s*\[(?:pasted: “[^”]*” — [\d,]+ words, on your desk"
+                    r"|pegado: “[^”]*”, [\d,]+ palabras, en tu escritorio)\]"
+                    r"\s*")
 
 
 def strip(text):
@@ -320,7 +323,4 @@ def compose(it, text, summaries=None):
 
 def ack(item):
     n = len(sections(item["body"]))
-    return (f"It's on my desk: “{item['title']}” — {item['words']:,} words, "
-            f"{n} section{'s' if n != 1 else ''}. I have not read it into "
-            "memory; I can look at any part of it while we talk. What would "
-            "you like to start with?")
+    return _tn("desk.ack", n, title=item["title"], words=item["words"])

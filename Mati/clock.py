@@ -21,6 +21,7 @@ import re
 import sqlite3
 import time
 from datetime import datetime, timedelta
+from .text import t as _t, tn as _tn
 
 _WD = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
        "sunday")
@@ -348,12 +349,32 @@ def _asked(text):
 
 def _th(n):
     """"22nd"."""
-    return f"{n}" + ("th" if 10 <= n % 100 <= 20 else
-                     {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th"))
+    return _t("date.ordinals").split()[n - 1]
 
 
-def asked_sentence(t, asked):
-    """What was asked about now, and nothing else, said by code."""
+def _say_day(d):
+    """`_day`, in the person's language."""
+    return _t("clock.day", d=d)
+
+
+def _say_ago(days):
+    """`_ago`, in the person's language."""
+    return (_t("clock.ago.today") if days <= 0 else
+            _t("clock.ago.yesterday") if days == 1 else
+            _t("clock.ago.days", days=days))
+
+
+# `schedule.part_of_day`'s own words, and the line that says each.
+_SAY_PART = {"the middle of the night": "clock.part.night",
+             "early morning": "clock.part.early",
+             "morning": "clock.part.morning",
+             "afternoon": "clock.part.afternoon",
+             "evening": "clock.part.evening",
+             "late evening": "clock.part.late"}
+
+
+def _now_said(t, asked):
+    """What was asked about now, in words, not yet a sentence."""
     from . import schedule
     asked = set(asked) or {"date"}
     # ⚠️ "THE DAY" IS BOTH ITS NAME AND ITS NUMBER: "Tuesday, the 22nd". Which
@@ -362,42 +383,55 @@ def asked_sentence(t, asked):
         asked = asked - {"weekday", "monthday"} | {"day"}
     day = asked & {"day", "weekday", "monthday"}
     if "date" in asked or (day and "year" in asked):
-        when, on = _day(t), "on "
+        line = "clock.day"
     elif day and "month" in asked:
-        when, on = f"{t:%A}, {t.day} {t:%B}", "on "
+        line = "clock.day_no_year"
     elif "day" in asked:
-        when, on = f"{t:%A}, the {_th(t.day)}", "on "
+        line = "clock.weekday_nth"
     elif "weekday" in asked:
-        when, on = f"{t:%A}", "on "
+        line = "clock.weekday"
     elif "monthday" in asked:
-        when, on = f"the {_th(t.day)}", "on "
+        line = "clock.nth"
     elif {"month", "year"} <= asked:
-        when, on = f"{t:%B} {t.year}", "in "
+        line = "clock.month_year"
     elif "month" in asked:
-        when, on = f"{t:%B}", "in "
+        line = "clock.month"
     elif "year" in asked:
-        when, on = f"{t.year}", "in "
+        line = "clock.year"
     else:
-        when, on = "", ""
-    hour = ", ".join(([schedule.part_of_day(t.hour)] if "part" in asked
-                      else []) + ([clock_hm(t)] if "time" in asked else []))
-    if hour and when:
-        return f"It's {hour}, {on}{when}."
-    return f"It's {hour or when}."
+        line = ""
+    when = _t(line, d=t, nth=_th(t.day)) if line else ""
+    hour = ", ".join(
+        ([_t(_SAY_PART[schedule.part_of_day(t.hour)])] if "part" in asked
+         else [])
+        + ([_t("clock.time", time=clock_hm(t))] if "time" in asked else []))
+    if not when:
+        return hour
+    # A month or a year is said with "in", a day with "on".
+    long = line in ("clock.month_year", "clock.month", "clock.year")
+    if hour:
+        return hour + ", " + _t("clock.in" if long else "clock.on", when=when)
+    return _t("clock.just_month" if long else "clock.just_day", when=when)
+
+
+def asked_sentence(t, asked):
+    """What was asked about now, and nothing else, said by code."""
+    said = _t("clock.now", said=_now_said(t, asked))
+    return said[0].upper() + said[1:]
 
 
 def last_sentence(t, last, how_long=False):
     """When they last talked, said by code."""
     if last is None:
-        return "We haven't talked before this."
+        return _t("clock.never")
     days = (t.date() - last.date()).days
     if days <= 0:
-        return f"We talked earlier today, at {clock_hm(last)}."
+        return _t("clock.last.today", last=clock_hm(last))
     if days == 1:
-        return f"We last talked yesterday, at {clock_hm(last)}."
+        return _t("clock.last.yesterday", last=clock_hm(last))
     if how_long:
-        return f"It's been {days} days: we last talked on {_day(last)}."
-    return f"We last talked on {_day(last)}, {days} days ago."
+        return _t("clock.last.how_long", days=days, last=_say_day(last))
+    return _t("clock.last.day", last=_say_day(last), days=days)
 
 
 def say(r, text, now=None, db_path=None):
@@ -420,8 +454,8 @@ def say(r, text, now=None, db_path=None):
             else:
                 yes = (t.strftime("%A").lower() == w if w in _WD else
                        schedule.part_of_day(t.hour) in _PARTS[w])
-                out.append(f"{'Yes' if yes else 'No'}, it's "
-                           + asked_sentence(t, {part})[len("It's "):])
+                out.append(_t("clock.yes" if yes else "clock.no",
+                              said=_now_said(t, {part})))
         if asked or not out:
             out.append(asked_sentence(t, asked))
         return " ".join(out), True
@@ -436,54 +470,51 @@ def say(r, text, now=None, db_path=None):
         except Exception:
             b = None
         if b is None:
-            return ("We haven't talked before this: this is our first "
-                    "conversation.", True)
+            return (_t("clock.first_now"), True)
         bd = b.astimezone().replace(tzinfo=None)
         days = (today - bd.date()).days
         if _AGE.search(q):
-            return (f"I was initiated on {_day(bd)}, so I'm "
-                    f"{_n(days, 'day')} old.", True)
-        return f"We first talked on {_day(bd)}, {_n(days, 'day')} ago.", True
+            return (_t("clock.age", bd=_say_day(bd), days=_tn("clock.days", days)), True)
+        return _t("clock.first", bd=_say_day(bd), days=_tn("clock.days", days)), True
     since = "" if last is None else (
-        f" The last time was {_day(last)}, "
-        f"{_ago((today - last.date()).days)}.")
+        _t("clock.since", last=_say_day(last),
+           days=_say_ago((today - last.date()).days)))
     if kind == "day":
         w = r.get("day")
         if w == "today":
             d = today
             n = sum(1 for x in talks if x.date() == d and x <= t)
             if n == 0:
-                return "We haven't talked yet today." + since, True
-            return f"We talked earlier today: {_n(n, 'exchange')}.", False
+                return _t("clock.not_today") + since, True
+            return _t("clock.earlier", n=_tn("clock.exchanges", n)), False
         if w == "yesterday":
-            d, label = today - timedelta(days=1), "yesterday"
+            d = today - timedelta(days=1)
+            label = _t("clock.ago.yesterday")
         else:
             back = (today.weekday() - _WD.index(w)) % 7 or 7
             d = today - timedelta(days=back)
-            label = f"on {d:%A}"
+            label = _t("clock.on_weekday", d=d)
         n = _count_on(talks, d, d)
         if n == 0:
-            return f"We didn't talk {label} ({_day(d)})." + since, True
-        return f"We talked {label}, {_day(d)}: {_n(n, 'exchange')}.", False
+            return _t("clock.not_that_day", label=label, d=_say_day(d)) + since, True
+        return _t("clock.that_day", label=label, d=_say_day(d),
+                  n=_tn("clock.exchanges", n)), False
     if kind == "week":
         monday = today - timedelta(days=today.weekday())
         if r.get("week") == "this":
             n = sum(1 for x in talks if monday <= x.date() and x <= t)
             if n == 0:
-                return ("We haven't talked this week, since "
-                        f"{_day(monday)}." + since, True)
-            return (f"This week, since {_day(monday)}, we've had "
-                    f"{_n(n, 'exchange')}.", False)
+                return (_t("clock.not_this_week", monday=_say_day(monday)) + since, True)
+            return (_t("clock.this_week", monday=_say_day(monday),
+                       n=_tn("clock.exchanges", n)), False)
         a, b = monday - timedelta(days=7), monday - timedelta(days=1)
         n_cal = _count_on(talks, a, b)
         n_7 = _count_on(talks, today - timedelta(days=7),
                         today - timedelta(days=1))
         if n_cal == 0 and n_7 == 0:
-            return (f"We didn't talk last week ({_day(a)} to {_day(b)}), or "
-                    f"in the 7 days before today." + since, True)
-        return (f"Last week, {_day(a)} to {_day(b)}, we had "
-                f"{_n(n_cal, 'exchange')}; in the 7 days before today, "
-                f"{_n(n_7, 'exchange')}.", False)
+            return (_t("clock.not_last_week", a=_say_day(a), b=_say_day(b)) + since, True)
+        return (_t("clock.last_week", a=_say_day(a), b=_say_day(b),
+                   n_cal=_tn("clock.exchanges", n_cal), n_7=_tn("clock.exchanges", n_7)), False)
     return None, False
 
 

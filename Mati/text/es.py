@@ -1608,6 +1608,173 @@ TEXT = {
         "Todavía no he hecho el informe de la mañana. Hago uno cada "
         "día, una hora antes de que salga el sol.",
     "report.offer": "Ya está mi informe de la mañana. ¿Lo quieres ver?",
+
+    # ══ the clock, the weather, routes, deals, drafts and the desk ══════════════
+
+    # when it is, and when they last talked
+    "clock.never": "Es la primera vez que hablamos.",
+    "clock.last.today": "Hablamos hoy más temprano, a las {last}.",
+    "clock.last.yesterday":
+        "La última vez que hablamos fue ayer, a las {last}.",
+    "clock.last.how_long":
+        "Han pasado {days} días: la última vez que hablamos fue el {last}.",
+    "clock.last.day":
+        "La última vez que hablamos fue el {last}, hace {days} días.",
+    "clock.first_now":
+        "Es la primera vez que hablamos: esta es nuestra primera conversación.",
+    "clock.age": "Me iniciaron el {bd}, así que tengo {days}.",
+    "clock.first": "Hablamos por primera vez el {bd}, hace {days}.",
+    "clock.since": " La última vez fue el {last}, {days}.",
+    "clock.not_today": "Hoy todavía no hemos hablado.",
+    "clock.earlier": "Hoy ya hablamos: {n}.",
+    "clock.not_that_day": "No hablamos {label} ({d}).",
+    "clock.that_day": "Hablamos {label}, {d}: {n}.",
+    "clock.not_this_week": "Esta semana, desde el {monday}, no hemos hablado.",
+    "clock.this_week": "Esta semana, desde el {monday}, llevamos {n}.",
+    "clock.not_last_week":
+        "No hablamos la semana pasada (del {a} al {b}) ni en los 7 días"
+        " antes de hoy.",
+    "clock.last_week":
+        "La semana pasada, del {a} al {b}, tuvimos {n_cal}; en los 7 "
+        "días antes de hoy, {n_7}.",
+    "date.ordinals":
+        "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24"
+        " 25 26 27 28 29 30 31",
+    "clock.day": "{d:%A %-d de %B de %Y}",
+    "clock.day_no_year": "{d:%A %-d de %B}",
+    "clock.weekday_nth": "{d:%A} {nth}",
+    "clock.weekday": "{d:%A}",
+    "clock.nth": "día {nth}",
+    "clock.month_year": "{d:%B de %Y}",
+    "clock.month": "{d:%B}",
+    "clock.year": "{d:%Y}",
+    "clock.time": "son las {time}",
+    "clock.on": "y hoy es {when}",
+    "clock.in": "y estamos en {when}",
+    "clock.just_day": "hoy es {when}",
+    "clock.just_month": "estamos en {when}",
+    "clock.now": "{said}.",
+    "clock.yes": "Sí, {said}.",
+    "clock.no": "No, {said}.",
+    "clock.part.night": "es de madrugada",
+    "clock.part.early": "es temprano por la mañana",
+    "clock.part.morning": "es de mañana",
+    "clock.part.afternoon": "es de tarde",
+    "clock.part.evening": "es tarde-noche",
+    "clock.part.late": "es de noche",
+    "clock.ago.today": "hoy",
+    "clock.ago.yesterday": "ayer",
+    "clock.ago.days": "hace {days} días",
+    "clock.on_weekday": "el {d:%A}",
+    "clock.days_one": "{count} día",
+    "clock.days_many": "{count} días",
+
+    # an exchange is one message and its reply
+    "clock.exchanges_one": "{count} intercambio",
+    "clock.exchanges_many": "{count} intercambios",
+
+    # the weather
+    "weather.no_lookup": "no se pudo buscar ese lugar ({name})",
+    "weather.down": "no se pudo conectar con el servicio del clima ({name})",
+    "weather.now": "{sky}, {now:.0f}{units} en {place}",
+    "weather.range": ", entre {low:.0f} y {high:.0f} hoy",
+    "weather.rain": ", {rain_chance}% de probabilidad de lluvia",
+
+    # the sky, by its WMO code
+    "weather.sky.0": "despejado",
+    "weather.sky.1": "casi despejado",
+    "weather.sky.2": "medio nublado",
+    "weather.sky.3": "nublado",
+    "weather.sky.45": "niebla",
+    "weather.sky.48": "niebla helada",
+    "weather.sky.51": "llovizna ligera",
+    "weather.sky.53": "llovizna",
+    "weather.sky.55": "llovizna fuerte",
+    "weather.sky.56": "llovizna helada",
+    "weather.sky.57": "llovizna helada fuerte",
+    "weather.sky.61": "lluvia ligera",
+    "weather.sky.63": "lluvia",
+    "weather.sky.65": "lluvia fuerte",
+    "weather.sky.66": "lluvia helada",
+    "weather.sky.67": "lluvia helada fuerte",
+    "weather.sky.71": "nevada ligera",
+    "weather.sky.73": "nevada",
+    "weather.sky.75": "nevada fuerte",
+    "weather.sky.77": "granos de nieve",
+    "weather.sky.80": "chubascos aislados",
+    "weather.sky.81": "chubascos",
+    "weather.sky.82": "chubascos muy fuertes",
+    "weather.sky.85": "chubascos de nieve",
+    "weather.sky.86": "chubascos de nieve fuertes",
+    "weather.sky.95": "tormenta eléctrica",
+    "weather.sky.96": "tormenta eléctrica con granizo",
+    "weather.sky.99": "tormenta eléctrica con granizo fuerte",
+    "weather.sky.unknown": "difícil de describir",
+
+    # getting there
+    "route.offline_off": "las rutas sin internet están apagadas",
+    "route.answering": "hay un motor de rutas contestando en {url}",
+    "route.not_answering":
+        "las rutas sin internet están encendidas, pero nada contesta en"
+        " {url} ({name})",
+    "route.no_lookup":
+        "No pude buscar ese lugar ({name}). ¿En qué ciudad o país está?",
+    "route.no_framework": "aquí no está disponible el sistema de mapas",
+    "route.no_mapkit": "MapKit no cargó",
+    "route.too_long": "la ruta tardó demasiado en calcularse",
+    "route.none":
+        "no llegó ninguna ruta para eso. ¿Los dos lugares están bien? "
+        "¿La busco en coche?",
+    "route.unclear":
+        "No pude sacar una ruta entre esos dos. ¿Me das los nombres con"
+        " más detalle, como una ciudad o una dirección?",
+    "route.engine_silent": "el motor de rutas local no contestó ({name})",
+    "route.engine_none": "el motor local no devolvió ninguna ruta",
+    "route.no_start":
+        "No sé desde dónde salir. Guarda un lugar con /weather set, o dime uno",
+    "route.miles": "{mi:.1f} millas",
+    "route.feet": "{feet} pies",
+    "route.summary": "{distance}, más o menos {time}",
+    "route.via": " por {via}",
+
+    # places nearby
+    "places.down": "no se pudo conectar con los datos del mapa ({name})",
+    "places.bad": "los datos del mapa llegaron en un formato que no conozco",
+
+    # store deals
+    "deals.not_here": "las ofertas de tiendas no cubren este país",
+    "deals.down": "no se pudieron leer los folletos locales ({name})",
+    "deals.bad": "los folletos locales llegaron en un formato que no conozco",
+    "deals.at": " en {merchant}",
+    "deals.was": " (antes {was})",
+    "deals.through": ", hasta el {day}",
+
+    # a piece of writing in hand
+    "drafts.noted": "Anotado, sobre {where}: {note}",
+    "drafts.opened_about":
+        "Voy a tener “{title}” abierto como lo que estamos trabajando, "
+        "con lo que me acabas de contar, hasta que digas que "
+        "terminamos.",
+    "drafts.back": "Volvemos a “{title}”.",
+    "drafts.closed":
+        "Cerré “{title}” por ahora. Queda guardado; di “let's work on "
+        "{title}” para retomarlo.",
+    "drafts.open":
+        "Abierto: “{title}”. Lo tengo presente hasta que digas que terminamos.",
+    "drafts.at_end": "el punto donde va el texto",
+    "drafts.whole": "el texto completo",
+
+    # a text pasted to talk about
+    "desk.placeholder":
+        "[pegado: “{title}”, {words:,} palabras, en tu escritorio]",
+    "desk.ack_one":
+        "Está en mi escritorio: “{title}”, {words:,} palabras, {count} "
+        "sección. No lo guardé en mis recuerdos; puedo ver cualquier "
+        "parte mientras platicamos. ¿Con qué quieres empezar?",
+    "desk.ack_many":
+        "Está en mi escritorio: “{title}”, {words:,} palabras, {count} "
+        "secciones. No lo guardé en mis recuerdos; puedo ver cualquier "
+        "parte mientras platicamos. ¿Con qué quieres empezar?",
 }
 
 ANSWERS = {

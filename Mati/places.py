@@ -33,6 +33,7 @@ import urllib.parse
 import urllib.request
 
 from . import config as C
+from .text import t as _t
 
 ENDPOINT = "https://overpass-api.de/api/interpreter"
 UA = C.USER_AGENT
@@ -150,10 +151,9 @@ def near(query, lat, lon, radius=2000, limit=8):
         with urllib.request.urlopen(req, timeout=NET_TIMEOUT) as r:
             data = json.loads(r.read().decode("utf-8", "replace"))
     except Exception as e:                                   # noqa: BLE001
-        raise Unavailable(f"could not reach the map data "
-                          f"({type(e).__name__})") from e
+        raise Unavailable(_t("places.down", name=type(e).__name__)) from e
     if not isinstance(data, dict):
-        raise Unavailable("the map data came back in a shape I don't know")
+        raise Unavailable(_t("places.bad"))
 
     out = []
     for el in (data.get("elements") or []):
@@ -196,7 +196,8 @@ def describe(place, imperial=False):
     # tells the person nothing. Same rule as `directions.distance`.
     m = place["metres"]
     if imperial:
-        d = f"{m / 1609.34:.1f} mi" if m >= 322 else f"{int(m * 3.28)} feet"
+        d = (f"{m / 1609.34:.1f} mi" if m >= 322
+             else _t("route.feet", feet=int(m * 3.28)))
     else:
         d = f"{m / 1000:.1f} km" if m >= 300 else f"{m} m"
     s = f"{place['name']} — {d}"
