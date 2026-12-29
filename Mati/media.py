@@ -48,7 +48,8 @@ from __future__ import annotations
 
 import re
 
-from . import presets
+from . import presets, spanish
+from .spanish import media as _es
 from .text import t
 
 # ── the verb ─────────────────────────────────────────────────────────────────
@@ -241,12 +242,19 @@ def _best_match(wanted, shows, key="title"):
     filler list is reused so "of" and "the" cannot carry a match on their own.
     """
     import re as _re
+    es = spanish.on()
+    if es:
+        wanted = " ".join(w for w in spanish.plain(spanish.tidy(wanted)).split()
+                          if w not in _es.FILLER)
     want = {w.lower() for w in _re.findall(r"[\w']+", wanted or "")
             if not _FILLER.fullmatch(w) and len(w) > 2}
     if not want:
         return shows[0] if shows else None
     for sh in shows:
-        have = {w.lower() for w in _re.findall(r"[\w']+", sh.get(key) or "")}
+        name = sh.get(key) or ""
+        if es:
+            name = spanish.plain(spanish.tidy(name))
+        have = {w.lower() for w in _re.findall(r"[\w']+", name)}
         if want & have:
             return sh
     return None
@@ -535,6 +543,14 @@ def hears(text):
     Returns a dict with `verb`, and for a play request either a definite
     `kind` or `kind=None`, which means ASK.
     """
+    if _CARRIED_ON and _RESTART.match(text or ""):
+        return {"verb": "restart"}
+    if spanish.on():
+        req = _es.hears(text)
+        if req is False or (req and req["verb"] == "restart" and not _CARRIED_ON):
+            return None
+        if req:
+            return req
     req = _hears(text)
     if (req and req.get("verb") == "play"
             and _BARE_PLAY.match(" ".join((text or "").split()))):
@@ -840,12 +856,29 @@ def _ask_which(req):
     return (t("media.which"))
 
 
+# The film that was picked up where it had been left, for "from the beginning"
+# said on its own, which is what Mati has just offered.
+_CARRIED_ON = {}
+_RESTART = re.compile(
+    r"^\s*(?:please\s+)?(?:(?:play|start)\s+(?:it|that)\s+(?:again\s+)?)?"
+    r"from\s+the\s+(?:very\s+)?(?:beginning|start)(?:,?\s+please)?\s*[.!]*\s*$",
+    re.I)
+
+
 def answer(req, db_path=None):
     """Do it, and say what was done. Returns a sentence, or None."""
-    said = _answer(req, db_path=db_path)
+    restart = bool((req or {}).get("restart"))
+    if (req or {}).get("verb") == "restart":
+        said, restart = dict(_CARRIED_ON), True
+    else:
+        said = _answer(req, db_path=db_path)
     if isinstance(said, dict) and said.get("play_video"):
         from . import positions
-        said = positions.attach(said, restart=bool((req or {}).get("restart")))
+        first = said
+        said = positions.attach(said, restart=restart)
+        _CARRIED_ON.clear()
+        if said["play_video"].get("start"):
+            _CARRIED_ON.update(first)
     return said
 
 
@@ -1036,7 +1069,8 @@ def _play_mine(req, db_path=None):
 def _own_copy(req, db_path=None):
     what = (req.get("what") or "").strip()
     kind = req.get("kind")
-    if not what or kind not in (None, "track", "film") or _GENRE.fullmatch(what):
+    if (not what or kind not in (None, "track", "film") or req.get("said")
+            or _GENRE.fullmatch(what)):
         return None
     from . import local_media as L
     if not L.folders():
@@ -1061,6 +1095,8 @@ def _play_radio(req, db_path=None):
     want = req.get("genre") or req.get("what") or ""
     if not want:
         return _switch_on(db_path=db_path)
+    # What to call it in the reply, where the directory has another word for it.
+    said = req.get("said") or want
 
     found = radio.near(tag=want, limit=6) or []
     by_tag = bool(found)
@@ -1076,14 +1112,14 @@ def _play_radio(req, db_path=None):
         # meaningful against the thing that was actually searched.
         found = radio.search(want, limit=6) or []
         if found and _best_match(want, found, key="name") is None:
-            return _ask_instead(want, "station")
+            return _ask_instead(said, "station")
     if not found:
-        return _ask_instead(want, "station")
+        return _ask_instead(said, "station")
 
     # ⚠️ HELD BEFORE PLAYING, so "the next station" works even if the first
     # one fails to start.
-    radio.remember_found(found, wanted=want)
-    return _start_from(found, want, db_path=db_path)
+    radio.remember_found(found, wanted=said)
+    return _start_from(found, said, db_path=db_path)
 
 
 def _ask_instead(want, what_of="station"):

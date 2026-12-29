@@ -4,6 +4,7 @@ What a person says to Mati in Spanish, read by code. One file per feature.
     when.py    reminders, and the times in them
     clock.py   what day it is, and when the two of them talked
     projects.py  keeping a project: its aim, steps, choices and parts
+    media.py     music, radio, podcasts and films
     money.py     purchases, budgets, and a budget told in pieces
 
 Written for Mexican Spanish, not translated from the English patterns, which
