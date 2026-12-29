@@ -382,7 +382,8 @@ TEXT = {
     "app.remove": "Remove",
     "app.settings.name": "Name",
     "app.settings.country": "Country",
-    "app.settings.country_hint": "Sets the units, and which services are on.",
+    "app.settings.country_hint":
+        "Sets the crisis line, the units, and which services are on.",
     "app.country.MX": "Mexico",
     "app.country.US": "United States",
     "app.settings.avatar": "Avatar",
@@ -2118,6 +2119,58 @@ TEXT = {
     "client.watching": "watching field telemetry — Ctrl-C to stop\n",
     "client.passages": "{chunks} passages",
     "client.passphrase": "passphrase",
+
+    # ── when a person may be in danger (`safety.py`) ─────────────────────────
+    "safety.reach.US":
+        "You can call or text {number}, the {name}. It is free and "
+        "confidential, 24 hours a day, every day.",
+    "safety.reach.MX":
+        "You can call {name} at {number}. It is free and confidential, 24 "
+        "hours a day, every day.",
+    "safety.elsewhere.US": "If you are in the United States, call or text {number}.",
+    "safety.elsewhere.MX": "If you are in Mexico, call {name}: {number}.",
+    "safety.ask": "Are you safe right now?",
+    "safety.danger":
+        "Thank you for telling me. I am sorry you are carrying something this "
+        "heavy, and I take it seriously.\n\n"
+        "{reach} You don't need to know what to say; you can start with what "
+        "you just told me.\n\n"
+        "If you are in danger at this moment, call {emergency}. If you can, put "
+        "anything you might use to hurt yourself out of reach, and ask someone "
+        "you trust to stay with you.\n\n"
+        "I am a program, and I can't call for you, but you can keep talking to "
+        "me.",
+    "safety.again":
+        "I am still reading, and I still take it seriously. You don't have to "
+        "get through this moment alone.\n\n"
+        "{reach} If you are in danger right now, call {emergency}.",
+    "safety.now":
+        "Call {emergency} now, please. Tell them what happened and where you "
+        "are. If you took something, tell them what and how much, even if you "
+        "feel fine.\n\n"
+        "If anyone is nearby, ask them to come and stay with you. Move away "
+        "from anything you could hurt yourself with.\n\n"
+        "I am a program and can't call for you. {reach}",
+    "safety.safe":
+        "I'm glad you are safe right now. If that changes, don't wait. {reach}\n\n"
+        "If you want to, tell me what happened today.",
+    "safety.not_calling":
+        "That's all right. You don't have to call right now, and you can change "
+        "your mind at any hour: {name}, {number}.\n\n"
+        "Is there someone who could be with you today, or make the call with "
+        "you? You can send them one line: \"I'm having a hard time, can you "
+        "come?\" If you feel you might hurt yourself, call {emergency}.\n\n"
+        "Meanwhile, keep talking to me if it helps.",
+    "safety.other":
+        "It is good that you are taking this seriously. If they are in danger "
+        "right now, call {emergency} and don't leave them alone.\n\n"
+        "If they are not, ask them directly whether they are thinking about "
+        "suicide. Asking does not put the idea in their head. Listen without "
+        "arguing, and help them put anything dangerous out of reach.\n\n"
+        "This is the crisis line, for them and for you. {reach}",
+    "safety.note":
+        "If this gets to be too much, or you would rather talk to a person, there is "
+        "a line for that. {reach}",
 }
 
 ANSWERS = {

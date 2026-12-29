@@ -92,6 +92,7 @@ class CrisisLine(Settings):
                 self.assertEqual(region.crisis_line()["number"], "988")
                 C.save_settings(country="MX")
                 self.assertEqual(region.crisis_line(), {
+                    "country": "MX",
                     "name": "Línea de la Vida", "number": "800 911 2000",
                     "emergency": "911"})
 

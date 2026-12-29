@@ -253,7 +253,7 @@ the pointer is over the window; hold it over one to see its name.
 | **Add a voice** | a natural voice of your own, from a `.safetensors` voice file on this Mac. **Remove** deletes only the copy Mati keeps. |
 | **Media folders** | folders of your own films, music and recordings. Mati reads them when you ask and copies nothing. With no folders, **Samples** offers a Popeye cartoon and Mozart's Symphony No. 40 (about 885 MB, from the Internet Archive). |
 | **Name** | what Mati calls itself — anything you like. |
-| **Country** | where you live. Sets the units, and which services are on: store deals are for the United States only. |
+| **Country** | where you live. Sets the crisis line, the units, and which services are on: store deals are for the United States only. |
 | **Avatar** | *Animated*, *Still frame* or *Off*. |
 
 **Commands** — things to do now. Each says what it costs before you choose it.

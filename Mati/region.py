@@ -25,6 +25,10 @@ from .text import t
 # converts nothing.
 _FACTS = {
     "US": {
+        # Call, text or chat, 24 hours, free and confidential. In Spanish:
+        # press 2 on a call, or text AYUDA.
+        # https://www.samhsa.gov/mental-health/988
+        # https://988lifeline.org/interpretation-services/servicios-en-espanol/
         "crisis": {"name": "988 Suicide & Crisis Lifeline", "number": "988",
                    "emergency": "911"},
         "units": "imperial",
@@ -33,8 +37,9 @@ _FACTS = {
         "off": frozenset(),
     },
     "MX": {
-        # Free and open 24 hours, every day of the year:
+        # Free, confidential, open 24 hours, every day of the year:
         # https://www.gob.mx/conasama/articulos/linea-de-la-vida-800-911-2000
+        # https://www.morelos.gob.mx/ultimas-noticias/refuerzan-autoridades-sanitarias-medidas-de-prevencion-ante-conductas-suicidas-durante-este-fin-de-ano
         # https://www.cndh.org.mx/sites/default/files/documentos/2025-09/FRI_SEPT_10-1.pdf
         "crisis": {"name": "Línea de la Vida", "number": "800 911 2000",
                    "emergency": "911"},
@@ -53,8 +58,17 @@ def _facts():
 
 
 def crisis_line():
-    """{"name", "number", "emergency"} for the country Mati is set to."""
-    return dict(_facts()["crisis"])
+    """{"country", "name", "number", "emergency"} for the country Mati is set to."""
+    return dict(_facts()["crisis"], country=C.country())
+
+
+def other_crisis_line():
+    """The other country's line while no country has been chosen, else None.
+    Until then Mati does not know which one can be dialled."""
+    if C.country_is_chosen():
+        return None
+    other = next(c for c in _FACTS if c != C.country())
+    return dict(_FACTS[other]["crisis"], country=other)
 
 
 def service_on(name):

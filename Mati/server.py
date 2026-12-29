@@ -1440,6 +1440,26 @@ class FieldService:
         self.stats["turns"] = self.stats.get("turns", 0) + 1
         return said, dict(info, seconds=round(time.time() - t0, 2))
 
+    def _said_for_safety(self, session_id, text, said, kind, remember,
+                         on_chunk):
+        """Answer someone in danger, in code.
+
+        ⚠️ KEPT IN THE DAY'S RECORD AND NOT MADE A MEMORY. An episode surfaces
+        by itself on another day, and Mati dreams on it. The worst thing a
+        person said is not for Mati to bring up first.
+        """
+        # A reply that was typed over is not picked up again after this.
+        self._pending.pop(session_id, None)
+        out = self._said_in_code(session_id, text, said, remember, on_chunk,
+                                 time.time(),
+                                 {"action": "safety", "safety": kind})
+        try:
+            from . import speech
+            speech.say(said)
+        except Exception:
+            pass
+        return out
+
     def append_history(self, session_id, user_text, reply):
         with self._sessions_lock:
             h = self.sessions.setdefault(session_id, [])
@@ -1560,6 +1580,20 @@ class FieldService:
         # turn arriving after two quiet hours would have the night's rest and
         # the long idle work start underneath it.
         self.last_turn = time.time()
+        # ⚠️ BEFORE EVERYTHING ELSE, waking included. Someone in danger is
+        # answered at once and by code, with the field asleep, the memories
+        # locked or no model at all (`safety.py`).
+        danger = None
+        try:
+            from . import safety
+            before = self.history(session_id)
+            danger = safety.hears(text, before)
+            if danger and danger != safety.SUPPORT:
+                return self._said_for_safety(
+                    session_id, text, safety.answer(danger, before), danger,
+                    remember, on_chunk)
+        except Exception as e:
+            print(f"  [safety] skipped: {e!r}", file=sys.stderr)
         self._require_awake()
         self.last_activity = time.time()
         t0 = time.time()
@@ -1765,6 +1799,20 @@ class FieldService:
         except interruption.Interrupted:
             return self._cut_short(session_id, text, ex, stop, opener,
                                    remember, t0)
+
+        # A heavy moment: the crisis line, after what the model said and in the
+        # code's own words.
+        if danger and reply:
+            try:
+                after = safety.note(history)
+                if after:
+                    chunk("\n\n" + after)
+                    reply = f"{reply}\n\n{after}"
+                    info["safety"] = danger
+                    from . import speech as _sp
+                    _sp.enqueue(after)
+            except Exception as e:
+                print(f"  [safety] line not shown: {e!r}", file=sys.stderr)
 
         # ⚠️ A COMPLETED REPLY CLOSES THE EXCHANGE. Without this the session
         # would accumulate parts forever and every later turn would be filed as
