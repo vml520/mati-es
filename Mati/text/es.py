@@ -690,6 +690,343 @@ TEXT = {
     "app.unlock.still":
         "Siguen bajo llave. Intenta otra vez o escribe la frase de "
         "recuperación.",
+
+    # ══ the vault, the machine and the models ═══════════════════════════════════
+
+    # the vault, `python3 -m Mati.vault`
+    "vault.none":
+        "no hay nada cifrado todavía. Escribe: python3 -m Mati.vault --setup",
+    "vault.passphrase_only":
+        "estos recuerdos solo se abren con la frase: no hay llave en el"
+        " llavero, y es a propósito. Ábrelos con:\n"
+        "         python3 -m Mati.vault --unlock",
+    "vault.touch_id_failed":
+        "Touch ID no se aceptó o no está disponible. Ábrelos con la "
+        "frase de recuperación.",
+    "vault.keychain_lost":
+        "el llavero ya no tiene la llave de Mati. Usa la frase de "
+        "recuperación: python3 -m Mati.vault --unlock",
+    "vault.wrong_key": "esa llave no abre estos recuerdos",
+    "vault.unlocked": "  [vault] abierto",
+    "vault.not_adopted":
+        "  [vault] el llavero de esta Mac no tiene la llave. Mati no "
+        "puede abrir los recuerdos aquí por su cuenta hasta que "
+        "escribas:\n"
+        "         python3 -m Mati.vault --adopt",
+    "vault.kit_beside":
+        "no voy a escribir la llave en {guard}, porque ahí mismo están "
+        "los recuerdos que abre. Elige una ruta en un disco que puedas "
+        "desconectar o en un administrador de contraseñas.",
+    "vault.kit_warning":
+        "Este archivo ES la llave de los recuerdos de Mati. Quien lo "
+        "tenga puede leerlos todos. No lo guardes en la computadora "
+        "donde corre Mati. Para usarlo: python3 -m Mati.vault "
+        "--restore-kit <este archivo>",
+    "vault.not_a_kit": "{src} no es un kit de recuperación de Mati",
+    "vault.kit_nothing":
+        "aquí no hay recuerdos cifrados que este kit pueda abrir",
+    "vault.kit_other":
+        "este kit no abre ESTOS recuerdos; seguramente es de otra "
+        "instalación. No se cambió nada.",
+    "vault.adopt_locked":
+        "primero abre los recuerdos; todavía no hay llave que guardar",
+    "vault.adopt_failed":
+        "la llave se escribió en el llavero, pero no abre los "
+        "recuerdos. No cambió nada. Revisa `security "
+        "find-generic-password -s {keychain_service} -a "
+        "{keychain_account}`",
+    "vault.locked": "Los recuerdos de Mati están bajo llave",
+    "vault.exists":
+        "los recuerdos ya están cifrados. --force reemplaza la llave, y"
+        " entonces ya no se podría leer ninguno de los que tienes",
+    "vault.sealed_table":
+        "  [vault] cifrados en {table}.{col}: {done} de {count}",
+    "vault.sealed_notes":
+        "  [vault] recuerdos cifrados: {done} de {count} ({count2} ya "
+        "lo estaban)",
+    "vault.help.about": "Los recuerdos cifrados de Mati",
+    "vault.help.force":
+        "con --setup: reemplaza la llave y se pierden todos los recuerdos",
+    "vault.help.unlock":
+        "abre los recuerdos, también en el Mati que está corriendo",
+    "vault.help.export":
+        "escribe los recuerdos sin cifrar en un archivo que tú elijas",
+    "vault.help.kit":
+        "escribe la llave en un archivo que guardas EN OTRO LADO; es lo"
+        " único que te salva si pierdes el llavero y la frase",
+    "vault.help.restore":
+        "abre estos recuerdos con un kit de recuperación y regresa la "
+        "llave al llavero",
+    "vault.help.adopt":
+        "si trajiste a Mati de otra computadora: guarda la llave en el "
+        "llavero de ESTA Mac, para que Touch ID vuelva a funcionar",
+    "vault.kit.none": "  aquí no hay recuerdos cifrados para hacerles un kit",
+    "vault.touch_id.kit": "crear un kit de recuperación",
+    "vault.kit.locked":
+        "  hay que abrir los recuerdos para copiar su llave: {e}",
+    "vault.kit.written":
+        "\n"
+        "  escrito: {dest}  (modo 0600)\n\n"
+        "  ⚠️ ESTE ARCHIVO ES LA LLAVE. Quien lo tenga puede leer todos"
+        " los\n"
+        "  recuerdos, sin frase y sin Touch ID. Solo sirve si vive "
+        "donde esta\n"
+        "  computadora no está: un disco que puedas desconectar, un\n"
+        "  administrador de contraseñas, un papel en un cajón.\n\n"
+        "  Sácalo de esta computadora ahora mismo y borra la copia de "
+        "aquí.\n\n"
+        "  Para usarlo después:  python3 -m Mati.vault --restore-kit "
+        "<ruta>",
+    "vault.kit.opened": "  el kit abrió los recuerdos",
+    "vault.kit.not_saved":
+        "  se abrieron, pero no se pudo actualizar el llavero: {e}\n"
+        "  los recuerdos se pueden leer en este proceso; Touch ID sigue"
+        " sin funcionar",
+    "vault.kit.adopted": "  listo: Touch ID vuelve a funcionar en esta Mac",
+    "vault.adopt.already": "  el llavero de esta Mac ya tiene la llave",
+    "vault.adopt.intro":
+        "  Mati llegó aquí desde otra computadora, así que Touch ID "
+        "todavía no\n"
+        "  tiene con qué abrir. Escribe la frase de recuperación para "
+        "guardar la\n"
+        "  llave en esta Mac.\n",
+    "vault.adopt.wrong": "\n  esa frase no abrió los recuerdos: {e}",
+    "vault.adopt.not_saved":
+        "\n  se abrieron, pero no se pudo actualizar el llavero: {e}",
+    "vault.adopt.done":
+        "  listo: de ahora en adelante Touch ID funciona en esta Mac",
+    "vault.status.opens": "  se abre con   : ",
+    "vault.status.touch_id": "el llavero, después de tu huella",
+    "vault.status.keychain":
+        "el llavero, sin pedirte nada, cuando Mati arranca",
+    "vault.status.passphrase":
+        "la frase, que escribes cada vez que Mati arranca",
+    "vault.status.key_none":
+        "  llave         : ninguna en el llavero, a propósito",
+    "vault.status.carried":
+        "  <- ¿lo trajiste de otra computadora? usa --adopt",
+    "vault.status.memories": "  recuerdos     : {enc}/{count} cifrados",
+    "vault.status.tightened": "  permisos      : {name} {was} -> 0o600",
+    "vault.setup.done":
+        "  Los recuerdos de Mati ya están cifrados.\n\n"
+        "  FRASE DE RECUPERACIÓN. Anótala ahora mismo:\n\n"
+        "      {phrase}\n",
+    "vault.unlock.none": "  aquí no hay recuerdos cifrados que abrir",
+    "vault.unlock.phrase": "frase de recuperación",
+    "vault.unlock.phrase_or_return":
+        "frase de recuperación (o solo Enter, para que Mati use su "
+        "propia llave)",
+    "vault.unlock.wrong": "  esa frase no abrió los recuerdos: {e}",
+    "vault.unlock.only_phrase": "  estos recuerdos solo se abren con su frase",
+    "vault.unlock.other":
+        "  hay un Mati corriendo en el puerto {server_port}, pero es "
+        "otra instalación. No se le mandó nada",
+    "vault.touch_id.export": "exportar los recuerdos de Mati sin cifrar",
+    "vault.exported":
+        "  recuerdos escritos en {export}: {count}, SIN CIFRAR (modo 0600)",
+    "vault.touch_id.unlock": "abrir los recuerdos de Mati",
+    "vault.status.on": "  cifrado       : activado",
+    "vault.status.off": "  cifrado       : sin activar",
+    "vault.status.biometrics_on": "  biometría     : disponible",
+    "vault.status.biometrics_off": "  biometría     : no",
+    "vault.status.key_present": "  llave         : en el llavero",
+    "vault.status.key_absent": "  llave         : no está en el llavero",
+    "vault.setup.warning_touch_id":
+        "  En el día a día, Mati se abre con Touch ID. Esta frase es la\n"
+        "  ÚNICA forma de volver a entrar si se pierde el llavero, por "
+        "ejemplo\n"
+        "  si borras la Mac o cambias de computadora. No se guarda en "
+        "ningún\n"
+        "  lugar donde puedas volver a leerla, y nadie puede "
+        "recuperarla.",
+    "vault.setup.warning_keychain":
+        "  Al arrancar, Mati abre su propia llave desde tu llavero. "
+        "Esta frase\n"
+        "  es la ÚNICA forma de volver a entrar si se pierde el "
+        "llavero, por\n"
+        "  ejemplo si borras la Mac o cambias de computadora. No se "
+        "guarda en\n"
+        "  ningún lugar donde puedas volver a leerla, y nadie puede "
+        "recuperarla.",
+    "vault.unlock.not_running":
+        "  no hay ningún Mati corriendo en el puerto {port}. Arráncalo "
+        "y vuelve a correr esto",
+    "vault.unlock.right_not_running":
+        "  la frase es correcta, pero no hay ningún Mati corriendo en "
+        "el puerto {port}. Arráncalo y vuelve a correr esto",
+    "vault.unlock.already": "  Mati ya tenía abiertos los recuerdos",
+    "vault.unlock.done": "  Listo: Mati ya puede leer sus recuerdos",
+    "vault.unlock.failed": "  Los recuerdos de Mati siguen bajo llave: {error}",
+    "vault.unlock.no_reason": "no se dio ninguna razón",
+    "vault.adopt.ask": "  frase: ",
+
+    # whether this Mac can run Mati
+    "machine.not_mac": "Mati solo corre en macOS. Esto es {system}.",
+    "machine.no_ollama":
+        "No se pudo conectar con Ollama. Instálalo desde "
+        "https://ollama.com y luego escribe: ollama pull llama3.2:3b",
+    "machine.no_model":
+        "Ollama está corriendo, pero no tiene ningún modelo. Prueba "
+        "con: ollama pull llama3.2:3b",
+    "machine.no_space":
+        "Hacen falta {disk_needed_gb} GB de espacio libre y hay {disk_gb} GB.",
+    "machine.little_memory":
+        "{ram} GB de memoria es menos del mínimo de {ram_floor_gb:.0f} "
+        "GB. Aquí lo realista es un modelo 1B, y aun así las respuestas"
+        " van a ser lentas.",
+    "machine.intel":
+        "En una Mac con Intel, un modelo 3B tarda entre 55 y 102 "
+        "segundos en terminar una respuesta. Aquí eso es normal, no es "
+        "una falla.",
+    "machine.title": "\n  Esta computadora\n",
+    "machine.ok": "\n  Mati sí corre aquí.\n",
+    "machine.chip": "  {chip}, {ram} de memoria, {disk} GB libres",
+    "machine.chip_only": "  {chip}, {ram} de memoria, ?",
+    "machine.ollama_on": "  Ollama: conectado",
+    "machine.ollama_off": "  Ollama: SIN conexión",
+    "machine.models": "; modelos ({count}): {names}",
+    "machine.avatar": "  avatar de inicio: {avatar}",
+    "machine.avatar.on": "animado",
+    "machine.avatar.still": "imagen fija",
+    "machine.avatar.off": "apagado",
+
+    # when something else is using the field
+    "busy.other":
+        "{holder} (pid {pid}) está usando el campo, así que {tool} no "
+        "puede abrirlo.\n"
+        "  Si dos procesos escribieran en θ₀, uno borraría lo del otro.\n"
+        "  Ciérralo, o vuelve a correr esto con --force si sabes que ya"
+        " no está.",
+    "busy.mati":
+        "Mati está despierto y usando el campo, así que {tool} no puede"
+        " abrirlo.\n"
+        "  Si dos procesos escribieran en θ₀, uno borraría lo del otro.\n"
+        "  Pide que lo suelte:  curl -X POST "
+        "localhost:{server_port}/release\n"
+        "    (con la terminal activada en la app)\n"
+        "  O detén a Mati, o vuelve a correr esto con --force si sabes "
+        "que no está haciendo nada.",
+    "busy.something": "algo",
+    "busy.refused": "[no se puede] {error}",
+
+    # reaching the model
+    "llm.ollama_down":
+        "No logro conectarme con Ollama en {url} ({reason}).\n"
+        "  Arráncalo:        ollama serve\n"
+        "  Baja el modelo:   ollama pull {model}",
+    "llm.ollama_silent": "No logro conectarme con Ollama en {url}: {reason}",
+    "llm.ollama_unreachable":
+        "no se pudo conectar con Ollama en {url} ({reason})",
+    "llm.not_web": "'{url}' no es una dirección http ni https",
+    "llm.not_encrypted":
+        "esa dirección es http simple en internet, y la clave viajaría "
+        "sin cifrar. Usa https",
+    "llm.key_refused": "rechazó la clave",
+    "llm.key_not_allowed": "la clave no tiene permiso para usar este modelo",
+    "llm.not_found": "ese modelo o esa dirección no existe",
+    "llm.limited":
+        "el servicio está limitando el uso o la cuenta ya no tiene crédito",
+    "llm.service_down": "No logro conectarme con {label} en {url} ({reason})",
+    "llm.service_unreachable":
+        "no se pudo conectar con {label} en {url} ({reason})",
+    "llm.claude_no_key": "la conexión con Claude todavía no tiene clave",
+    "llm.claude_down": "No logro conectarme con {label} ({reason})",
+    "llm.declined": "el modelo no quiso contestar",
+    "llm.claude_unreachable": "no se pudo conectar con {label} ({reason})",
+    "llm.via_remote": "{model} por medio de {label} (en internet)",
+    "llm.not_pulled":
+        "falta bajar el modelo '{model}'. Tienes: {names}. Escribe: "
+        "ollama pull {model}",
+    "llm.no_models": "ninguno",
+    "llm.ready": "{model} está listo",
+    "llm.via_network": "{model} por medio de {label} (en esta red)",
+
+    # moving a model to the Trash
+    "trash.refused": "el Basurero no lo aceptó",
+    "trash.not_a_name": "Eso no es el nombre de un modelo.",
+    "trash.not_here": "{name} no está en el Ollama de esta Mac.",
+    "trash.no_list": "No se pudo leer la lista de archivos de {name}.",
+    "trash.in_use":
+        "{name} es el modelo que estás usando. Primero elige otro y "
+        "después manda este al Basurero.",
+    "trash.folder": "{replace} (modelo de Ollama)",
+    "trash.unfinished":
+        "Antes ya se intentó mover este modelo y no se terminó; sus "
+        "archivos están en {folder}.",
+    "trash.note":
+        "{name}, un modelo de Ollama, está en el Basurero.\n\n"
+        "Para regresarlo, mueve lo que hay en la carpeta blobs de aquí "
+        "a\n"
+        "  {list}\n"
+        "y su manifiesto a\n"
+        "  {manifest}\n\n"
+        "O descárgalo otra vez: ollama pull {name}\n",
+    "trash.stuck":
+        "{name} no se pudo mover al Basurero ({e}), y algunos de sus "
+        "archivos no se pudieron regresar; están en {folder}.",
+    "trash.failed": "{name} no se pudo mover al Basurero: {e}",
+    "trash.done":
+        "{name} ya está en el Basurero ({gb:.1f} GB). El espacio se "
+        "libera cuando lo vacías.",
+
+    # licences a model asks for
+    "licence.ask":
+        "Antes de usar {model} hay que aceptar su licencia: {name}. "
+        "Vuelve a elegirlo con la flecha junto a su nombre, o lee la "
+        "licencia con `{read}`.",
+    "licence.qwen-research.name": "Licencia de investigación de Qwen",
+    "licence.qwen-research.text":
+        "Alibaba Cloud ofrece este modelo bajo la Licencia de "
+        "investigación de Qwen (Qwen Research Licence): solo para usos "
+        "no comerciales. Para cualquier uso comercial hace falta otra "
+        "licencia, que dan ellos.",
+    "licence.qwen.name": "Licencia de Qwen",
+    "licence.qwen.text":
+        "Alibaba Cloud ofrece este modelo bajo la Licencia de Qwen "
+        "(Qwen Licence), que no es de código abierto y tiene sus "
+        "propias condiciones de uso.",
+
+    # keys for other services
+    "keys.no_connection":
+        "No hay ninguna conexión de modelo que se llame '{s}'.",
+    "keys.model": "el modelo {model} ({label})",
+    "keys.model.where": "la página de tu cuenta en ese servicio",
+    "keys.model.cost":
+        "lo cobra el servicio según lo que uses, con sus precios",
+    "keys.model.field": "una clave de API",
+    "keys.unknown":
+        "No uso ningún servicio que se llame '{service}'. Conozco "
+        "estos: {list}.",
+    "keys.no_vault":
+        "los recuerdos no están cifrados, y una clave no se debe "
+        "guardar sin cifrar. Primero escribe `python3 -m Mati.vault "
+        "--setup`",
+    "keys.touch_id.store": "guardar tu clave de {service}",
+    "keys.locked":
+        "la clave de {s} está guardada, pero los recuerdos están bajo llave",
+    "keys.needed":
+        "{what}: hace falta {field}, que sacas en {where} ({cost}). "
+        "Mati no trae ninguna clave; agrega la tuya con `/key set "
+        "{service} <valor>`.",
+    "keys.none_shipped":
+        "Mati no trae ninguna clave; todo lo que necesita una está "
+        "apagado hasta que agregues la tuya",
+    "keys.free_tier": "tiene un plan gratuito",
+    "keys.ebay.what": "anuncios de eBay, también los que están cerca de ti",
+    "keys.ebay.where":
+        "developer.ebay.com, con una cuenta gratuita de desarrollador",
+    "keys.ebay.field": "un App ID (Client ID)",
+    "keys.foursquare.what": "lugares con más detalle que OpenStreetMap",
+    "keys.foursquare.where": "location.foursquare.com/developer",
+    "keys.foursquare.field": "una API Key",
+    "keys.refused.yelp":
+        "Yelp Fusion no tiene plan gratuito: cuesta al menos 299 "
+        "dólares al mes desde 2024. Para buscar lugares, Mati usa "
+        "OpenStreetMap, que no tiene calificaciones, así que te dice "
+        "qué hay CERCA, no qué es lo mejor.",
+    "keys.refused.google":
+        "Google Places cobra por cada consulta y pide una tarjeta. "
+        "OpenStreetMap hace lo mismo gratis.",
 }
 
 ANSWERS = {

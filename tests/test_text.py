@@ -6,6 +6,7 @@ The text files, one per language, checked against each other and the code.
 Runs no model and opens no store.
 """
 
+import ast
 import io
 import json
 import os
@@ -71,15 +72,77 @@ class SameLines(unittest.TestCase):
             self.assertEqual(sorted(names), sorted(set(names)), code)
 
 
+def calls():
+    """Every `t(...)` and `answers(...)` in the code: (where, call)."""
+    root = os.path.join(HERE, "..", "Mati")
+    for folder, _, files in os.walk(root):
+        for name in files:
+            if name.endswith(".py") and os.path.basename(folder) != "text":
+                path = os.path.join(folder, name)
+                with open(path, encoding="utf-8") as f:
+                    tree = ast.parse(f.read())
+                for node in ast.walk(tree):
+                    if (isinstance(node, ast.Call)
+                            and isinstance(node.func, ast.Name)
+                            and node.func.id in ("t", "_t", "answers")
+                            and node.args):
+                        yield f"{name}:{node.lineno}", node
+
+
+def keys(node):
+    """The lines a call can ask for: names, and patterns where part of a name
+    comes from a value."""
+    if isinstance(node, ast.IfExp):
+        return keys(node.body) + keys(node.orelse)
+    if isinstance(node, ast.Constant):
+        return [re.escape(node.value)]
+    if isinstance(node, ast.JoinedStr):
+        return ["".join(re.escape(p.value) if isinstance(p, ast.Constant)
+                        else r"[\w-]+" for p in node.values)]
+    return []
+
+
 class UsedByTheCode(unittest.TestCase):
-    def test_setup_asks_only_for_lines_that_exist_and_uses_all_of_them(self):
-        with open(setup.__file__, encoding="utf-8") as f:
-            used = set(re.findall(r'"(setup\.[a-z_.]+)"', f.read()))
-        # These two are built from a value, so no search finds them whole.
-        used |= {f"setup.question.{field}" for field, _ in setup.QUESTIONS}
-        used |= {"setup.place.units.metric", "setup.place.units.imperial"}
-        have = {k for k in (*en.TEXT, *en.ANSWERS) if k.startswith("setup.")}
-        self.assertEqual(used, have)
+    def test_the_code_asks_only_for_lines_that_exist(self):
+        have = set(en.TEXT) | set(en.ANSWERS)
+        for where, call in calls():
+            for pattern in keys(call.args[0]):
+                with self.subTest(where=where, line=pattern):
+                    self.assertTrue(
+                        any(re.fullmatch(pattern, k) for k in have))
+
+    def test_the_code_gives_a_line_what_it_has_to_fill_in(self):
+        for where, call in calls():
+            given = {k.arg for k in call.keywords}
+            if call.func.id == "answers" or None in given:
+                continue
+            for pattern in keys(call.args[0]):
+                for key in (k for k in en.TEXT if re.fullmatch(pattern, k)):
+                    with self.subTest(where=where, line=key):
+                        wanted = {n for _, n, _, _ in
+                                  string.Formatter().parse(en.TEXT[key]) if n}
+                        self.assertEqual(wanted - given, set())
+
+    def test_every_line_is_used(self):
+        # A name counts as used wherever the code has it as a string, because
+        # some are kept in a table and looked up later.
+        used, patterns = set(), []
+        root = os.path.join(HERE, "..", "Mati")
+        for folder, _, files in os.walk(root):
+            for name in files:
+                if name.endswith(".py") and os.path.basename(folder) != "text":
+                    with open(os.path.join(folder, name),
+                              encoding="utf-8") as f:
+                        used |= set(re.findall(r'"([\w.-]+)"', f.read()))
+        for _, call in calls():
+            if isinstance(call.args[0], ast.JoinedStr):
+                patterns += keys(call.args[0])
+        for key in (*en.TEXT, *en.ANSWERS):
+            if key.startswith("app."):
+                continue                     # `ThePage` looks after these
+            with self.subTest(line=key):
+                self.assertTrue(key in used or any(re.fullmatch(p, key)
+                                                   for p in patterns))
 
 
 class ThePage(unittest.TestCase):

@@ -7,6 +7,7 @@ import shutil
 import urllib.request
 
 from . import config as C
+from .text import t
 
 _NAME = re.compile(r"^[a-z0-9][a-z0-9._-]*(?:/[a-z0-9][a-z0-9._-]*){0,2}"
                    r"(?::[A-Za-z0-9][A-Za-z0-9._-]*)?$")
@@ -79,7 +80,7 @@ def _trash_macos(path):
         .trashItemAtURL_resultingItemURL_error_(
             NSURL.fileURLWithPath_(path), None, None)
     if not ok:
-        raise OSError(str(err) if err else "the Trash refused it")
+        raise OSError(str(err) if err else t("trash.refused"))
     return str(url.path()) if url is not None else None
 
 
@@ -124,14 +125,14 @@ def plan(name, root=None):
     root = os.path.realpath(root or models_dir())
     parts = _parts(name)
     if not parts:
-        return {"error": "That is not a model name."}
+        return {"error": t("trash.not_a_name")}
     mf = _manifest_path(root, parts)
     if not mf or not os.path.isfile(mf):
-        return {"error": f"{name} is not in Ollama on this Mac."}
+        return {"error": t("trash.not_here", name=name)}
     try:
         mine = _digests(mf)
     except (OSError, ValueError):
-        return {"error": f"{name}'s list of files could not be read."}
+        return {"error": t("trash.no_list", name=name)}
     others = _others(root, os.path.realpath(mf))
     own = sorted(d for d in mine - others
                  if os.path.isfile(_blob(root, d)))
@@ -144,21 +145,20 @@ def trash(name, root=None, current=None, trash_fn=None, unload=True):
     root = os.path.realpath(root or models_dir())
     current = in_use() if current is None else current
     if current and _same(name, current):
-        return (False, f"{name} is the model in use. Choose another model "
-                       "first, then move this one to the Trash.", 0)
+        return (False, t("trash.in_use", name=name), 0)
     p = plan(name, root)
     if "error" in p:
         return False, p["error"], 0
     host, ns, model, tag = p["parts"]
-    label = f"{name.replace(':', ' ').replace('/', ' ')} (Ollama model)"
+    label = t("trash.folder",
+              replace=name.replace(':', ' ').replace('/', ' '))
     stage = os.path.join(root, STAGING)
     folder = os.path.join(stage, label)
     if os.path.exists(folder):
         try:
             os.rmdir(folder)
         except OSError:
-            return False, ("An earlier move of this model did not finish; "
-                           f"its files are in {folder}."), 0
+            return False, (t("trash.unfinished", folder=folder)), 0
     if unload:
         _unload(name)
     moved = []
@@ -175,11 +175,8 @@ def trash(name, root=None, current=None, trash_fn=None, unload=True):
             moved.append((src, dst))
         with open(os.path.join(folder, "README.txt"), "w") as f:
             f.write(
-                f"{name}, an Ollama model, moved to the Trash.\n\n"
-                f"To put it back, move the contents of this folder's blobs "
-                f"folder into\n  {os.path.join(root, 'blobs')}\nand its "
-                f"manifest into\n  {os.path.dirname(p['manifest'])}\n\n"
-                f"Or download it again: ollama pull {name}\n")
+                t("trash.note", name=name, list=os.path.join(root, 'blobs'),
+                  manifest=os.path.dirname(p['manifest'])))
         (trash_fn or _trash_macos)(folder)
     except Exception as e:
         stuck = []
@@ -190,15 +187,13 @@ def trash(name, root=None, current=None, trash_fn=None, unload=True):
             except OSError:
                 stuck.append(dst)
         if stuck:
-            return (False, f"{name} could not be moved to the Trash ({e}), "
-                           f"and some of its files could not be put back; "
-                           f"they are in {folder}.", 0)
+            return (False, t("trash.stuck", name=name, e=e, folder=folder), 0)
         shutil.rmtree(folder, ignore_errors=True)
         try:
             os.rmdir(stage)
         except OSError:
             pass
-        return False, f"{name} could not be moved to the Trash: {e}", 0
+        return False, t("trash.failed", name=name, e=e), 0
     d = os.path.dirname(p["manifest"])
     top = os.path.join(root, "manifests")
     while d.startswith(top + os.sep) and d != top:
@@ -212,5 +207,4 @@ def trash(name, root=None, current=None, trash_fn=None, unload=True):
     except OSError:
         pass
     gb = p["bytes"] / 1e9
-    return (True, f"Moved {name} to the Trash ({gb:.1f} GB). The space comes "
-                  "back when you empty the Trash.", p["bytes"])
+    return (True, t("trash.done", name=name, gb=gb), p["bytes"])

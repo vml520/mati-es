@@ -43,6 +43,7 @@ import urllib.error
 import urllib.request
 
 from . import config as C
+from .text import t
 
 
 LOCK_PATH = os.path.join(C.CACHE_DIR, "field.lock")
@@ -174,16 +175,10 @@ def require(tool, force=False, auto_sleep=False):
     cur = held_by()
     if cur and cur.get("pid") != os.getpid():
         raise FieldBusy(
-            f"{cur.get('holder', 'something')} (pid {cur.get('pid')}) is "
-            f"holding the field, so {tool} cannot open.\n"
-            f"  Two processes writing θ₀ would overwrite each other.\n"
-            f"  Close it, or re-run with --force if you know it is gone.")
+            t("busy.other", holder=cur.get("holder", t("busy.something")),
+              pid=cur.get('pid'), tool=tool))
     raise FieldBusy(
-        f"Mati is awake and holding the field, so {tool} cannot open.\n"
-        f"  Two processes writing θ₀ would overwrite each other.\n"
-        f"  Hand it over:  curl -X POST localhost:{C.SERVER_PORT}/release\n"
-        f"    (with the terminal switched on in the app)\n"
-        f"  Or stop it, or re-run with --force if you know it is idle.")
+        t("busy.mati", tool=tool, server_port=C.SERVER_PORT))
 
 
 def guard(tool, force=False, auto_sleep=False):
@@ -196,5 +191,5 @@ def guard(tool, force=False, auto_sleep=False):
         require(tool, force=force, auto_sleep=auto_sleep)
         return 0
     except FieldBusy as e:
-        print(f"[refused] {e}", file=sys.stderr)
+        print(t("busy.refused", error=e), file=sys.stderr)
         return 2

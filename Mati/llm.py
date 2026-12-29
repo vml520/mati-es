@@ -25,6 +25,7 @@ import urllib.error
 import urllib.request
 
 from . import config as C
+from .text import t
 
 
 class Refusal(Exception):
@@ -122,9 +123,8 @@ class LocalLLM:
                 return json.loads(r.read().decode())
         except urllib.error.URLError as e:
             raise LLMUnavailable(
-                f"Can't reach Ollama at {self.url} ({e.reason}).\n"
-                f"  Start it:   ollama serve\n"
-                f"  Pull model: ollama pull {self.model}"
+                t("llm.ollama_down", url=self.url, reason=e.reason,
+                  model=self.model)
             ) from e
 
     def reply(self, messages, max_tokens=None, **_ignored):
@@ -189,7 +189,8 @@ class LocalLLM:
                         self.last_done_reason = chunk.get("done_reason")
                         break
         except urllib.error.URLError as e:
-            raise LLMUnavailable(f"Can't reach Ollama at {self.url}: {e.reason}") from e
+            raise LLMUnavailable(t("llm.ollama_silent", url=self.url,
+                                   reason=e.reason)) from e
 
     def available(self):
         """(ok, detail) — is the server up and is the model pulled?"""
@@ -197,13 +198,14 @@ class LocalLLM:
             with urllib.request.urlopen(f"{self.url}/api/tags", timeout=5) as r:
                 tags = json.loads(r.read().decode())
         except urllib.error.URLError as e:
-            return False, f"Ollama not reachable at {self.url} ({e.reason})"
+            return False, t("llm.ollama_unreachable", url=self.url,
+                            reason=e.reason)
         names = [m.get("name", "") for m in tags.get("models", [])]
         if not any(n == self.model or n.startswith(self.model.split(":")[0])
                    for n in names):
-            return False, (f"model '{self.model}' not pulled. "
-                           f"Have: {names or 'none'}. Run: ollama pull {self.model}")
-        return True, f"{self.model} ready"
+            return False, (t("llm.not_pulled", model=self.model,
+                             names=names or t("llm.no_models")))
+        return True, t("llm.ready", model=self.model)
 
 
 # ── Remote, or any OpenAI-compatible server ──────────────────────────────────
@@ -236,10 +238,9 @@ def _check_url(url, keyed):
     import urllib.parse
     u = urllib.parse.urlparse(url or "")
     if u.scheme not in ("http", "https") or not u.hostname:
-        raise LLMUnavailable(f"'{url}' is not an http or https address")
+        raise LLMUnavailable(t("llm.not_web", url=url))
     if keyed and u.scheme == "http" and not is_local_url(url):
-        raise LLMUnavailable("that address is plain http on the internet, and "
-                             "the key would travel unencrypted — use https")
+        raise LLMUnavailable(t("llm.not_encrypted"))
 
 
 def _http_error(e, who):
@@ -252,9 +253,8 @@ def _http_error(e, who):
             msg = msg.get("message") or json.dumps(msg)
     except Exception:
         msg = ""
-    hint = {401: "the key was refused", 403: "the key may not use this model",
-            404: "no such model or address", 429: "the service is rate-limiting "
-            "or the account is out of credit"}.get(e.code, f"HTTP {e.code}")
+    hint = {401: t("llm.key_refused"), 403: t("llm.key_not_allowed"),
+            404: t("llm.not_found"), 429: t("llm.limited")}.get(e.code, f"HTTP {e.code}")
     return LLMUnavailable(f"{who}: {hint}" + (f" — {str(msg)[:160]}" if msg
                                               else ""))
 
@@ -319,8 +319,8 @@ class OpenAICompatLLM:
         except urllib.error.HTTPError as e:
             raise _http_error(e, self.label) from e
         except urllib.error.URLError as e:
-            raise LLMUnavailable(f"Can't reach {self.label} at {self.url} "
-                                 f"({e.reason})") from e
+            raise LLMUnavailable(t("llm.service_down", label=self.label,
+                                   url=self.url, reason=e.reason)) from e
 
     def reply(self, messages, max_tokens=None, **_ignored):
         text = "".join(self.stream_reply(messages, max_tokens=max_tokens))
@@ -338,9 +338,10 @@ class OpenAICompatLLM:
                 return False, str(_http_error(e, self.label))
             # Some servers do not list models; the chat route is what matters.
         except urllib.error.URLError as e:
-            return False, f"{self.label} not reachable at {self.url} ({e.reason})"
-        where = "remote" if self.remote else "on this network"
-        return True, f"{self.model} via {self.label} ({where})"
+            return False, t("llm.service_unreachable", label=self.label,
+                            url=self.url, reason=e.reason)
+        return True, t("llm.via_remote" if self.remote else "llm.via_network",
+                       model=self.model, label=self.label)
 
 
 class ClaudeLLM:
@@ -357,7 +358,7 @@ class ClaudeLLM:
 
     def __init__(self, system_prompt, model, key, url=None, label=None):
         if not key:
-            raise LLMUnavailable("the Claude connection has no key yet")
+            raise LLMUnavailable(t("llm.claude_no_key"))
         self.model, self.key = model, key
         self.url = (url or C.ANTHROPIC_URL).rstrip("/")
         self.label = label or "Claude"
@@ -427,9 +428,10 @@ class ClaudeLLM:
         except urllib.error.HTTPError as e:
             raise _http_error(e, self.label) from e
         except urllib.error.URLError as e:
-            raise LLMUnavailable(f"Can't reach {self.label} ({e.reason})") from e
+            raise LLMUnavailable(t("llm.claude_down", label=self.label,
+                                   reason=e.reason)) from e
         if self.last_done_reason == "refusal" and not said:
-            raise Refusal("refusal", "the model declined to answer")
+            raise Refusal("refusal", t("llm.declined"))
 
     def reply(self, messages, max_tokens=None, **_ignored):
         text = "".join(self.stream_reply(messages, max_tokens=max_tokens))
@@ -445,8 +447,9 @@ class ClaudeLLM:
         except urllib.error.HTTPError as e:
             return False, str(_http_error(e, self.label))
         except urllib.error.URLError as e:
-            return False, f"{self.label} not reachable ({e.reason})"
-        return True, f"{self.model} via {self.label} (remote)"
+            return False, t("llm.claude_unreachable", label=self.label,
+                            reason=e.reason)
+        return True, t("llm.via_remote", model=self.model, label=self.label)
 
 
 def for_choice(system_prompt, choice=None):

@@ -76,6 +76,7 @@ import threading
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from . import config as C
+from .text import t
 
 OPENSSL = "/usr/bin/openssl"           # ships with macOS; not the Homebrew one
 # ⚠️⚠️ NOT RENAMED WITH THE PRODUCT, AND THAT IS DELIBERATE.
@@ -326,7 +327,7 @@ def _keychain_delete():
                    capture_output=True)
 
 
-def touch_id(reason="unlock Mati's memories", timeout=60):
+def touch_id(reason=None, timeout=60):
     """Prompt for Touch ID. True if the user authenticated.
 
     Loaded dynamically so Mati needs no PyObjC framework wrapper package —
@@ -354,7 +355,7 @@ def touch_id(reason="unlock Mati's memories", timeout=60):
             out["ok"] = bool(ok)
             done.set()
 
-        ctx.evaluatePolicy_localizedReason_reply_(1, reason, reply)
+        ctx.evaluatePolicy_localizedReason_reply_(1, reason or t("vault.touch_id.unlock"), reply)
         return bool(out.get("ok")) if done.wait(timeout) else False
     except Exception:
         return False
@@ -439,14 +440,14 @@ def is_set_up():
 _key = None
 
 
-def unlock(passphrase=None, reason="unlock Mati's memories", quiet=False):
+def unlock(passphrase=None, reason=None, quiet=False):
     """Get the data key into memory. Touch ID first, passphrase as the fallback."""
     global _key
     if _key is not None:
         return _key
     doc = _read_vault()
     if doc is None:
-        raise VaultError("no vault — run: python3 -m Mati.vault --setup")
+        raise VaultError(t("vault.none"))
 
     if passphrase:
         key = _unwrap_with_passphrase(doc["wrapped"], passphrase,
@@ -457,9 +458,7 @@ def unlock(passphrase=None, reason="unlock Mati's memories", quiet=False):
         # keychain copy (see `setup(passphrase_only=True)`), so there is
         # nothing for biometrics to unwrap. Prompting anyway and failing would
         # read as a broken Touch ID rather than as the choice it was.
-        raise Locked("this vault is passphrase-only — there is no key in the "
-                     "keychain by design. Unlock with:\n"
-                     "         python3 -m Mati.vault --unlock")
+        raise Locked(t("vault.passphrase_only"))
     else:
         # ⚠️ THE FINGERPRINT IS ASKED FOR ONLY WHERE SETUP PROMISED IT. A
         # vault made on a Mac with no Touch ID records `touch_id: False`, and
@@ -467,19 +466,17 @@ def unlock(passphrase=None, reason="unlock Mati's memories", quiet=False):
         # start with a key sitting in the keychain it was allowed to read.
         # A vault with no record predates the choice and keeps the prompt.
         if doc["keychain"].get("touch_id", True) and not touch_id(reason):
-            raise Locked("Touch ID declined or unavailable. Unlock with the "
-                         "recovery passphrase instead.")
+            raise Locked(t("vault.touch_id_failed"))
         hex_key = _keychain_get()
         if not hex_key:
-            raise Locked("the keychain no longer holds Mati's key. Use the "
-                         "recovery passphrase: python3 -m Mati.vault --unlock")
+            raise Locked(t("vault.keychain_lost"))
         key = bytes.fromhex(hex_key)
 
     if not _opens_canary(key, doc):
-        raise VaultError("that key does not open this vault")
+        raise VaultError(t("vault.wrong_key"))
     _key = key
     if not quiet:
-        print("  [vault] unlocked", file=sys.stderr)
+        print(t("vault.unlocked"), file=sys.stderr)
         # A passphrase unlock on a machine whose keychain has no copy is the
         # signature of an install that has just been carried here. Say so
         # once, rather than letting the user conclude Touch ID is broken.
@@ -487,9 +484,7 @@ def unlock(passphrase=None, reason="unlock Mati's memories", quiet=False):
         # mode IS; suggesting `--adopt` there would talk someone into undoing
         # the choice they made at setup.
         if passphrase and "keychain" in doc and not adopted():
-            print("  [vault] this Mac's keychain does not hold the key — "
-                  "Mati cannot open itself here until you run:\n"
-                  "         python3 -m Mati.vault --adopt", file=sys.stderr)
+            print(t("vault.not_adopted"), file=sys.stderr)
     return _key
 
 
@@ -594,18 +589,14 @@ def recovery_kit(path):
            for g in guards):
         guard = os.path.dirname(os.path.abspath(VAULT_PATH))
         raise VaultError(
-            f"refusing to write the key into {guard} — it sits beside the "
-            f"vault it opens. Choose a path on a drive you remove, or in a "
-            f"password manager.")
+            t("vault.kit_beside", guard=guard))
 
     doc = _read_vault() or {}
     body = {
         "kind": KIT_HEADER,
         "data_key_hex": k.hex(),
         "canary": doc.get("canary"),
-        "note": ("This file IS Mati's vault. Anyone holding it can read every "
-                 "memory. Keep it off the machine Mati runs on. To use it: "
-                 "python3 -m Mati.vault --restore-kit <this file>"),
+        "note": (t("vault.kit_warning")),
     }
     # ⚠️ 0600 BEFORE THE BYTES, not after. Creating world-readable and
     # tightening afterwards leaves a window, and this is key material.
@@ -630,20 +621,19 @@ def restore_kit(path):
     with open(src, encoding="utf-8") as f:
         body = _json.load(f)
     if body.get("kind") not in KNOWN_KIT_HEADERS:
-        raise VaultError(f"{src} is not an Mati recovery kit")
+        raise VaultError(t("vault.not_a_kit", src=src))
     k = bytes.fromhex(body["data_key_hex"])
 
     doc = _read_vault()
     if not doc:
-        raise VaultError("there is no vault here for this kit to open")
+        raise VaultError(t("vault.kit_nothing"))
     # ⚠️ A WRONG KEY RAISES RATHER THAN RETURNING THE WRONG TEXT, so comparing
     # the result was not enough — the real failure arrived as a decryption
     # error and escaped as something the caller could not interpret. Both
     # outcomes mean the same thing and both say so.
     if not _opens_canary(k, doc):
         raise VaultError(
-            "this kit does not open THIS vault — it is probably from another "
-            "install. Nothing was changed.")
+            t("vault.kit_other"))
     _key = k
     return True
 
@@ -667,16 +657,15 @@ def adopt():
     something back off a drive, that default would be wrong.
     """
     if _key is None:
-        raise Locked("unlock first — there is no key to adopt")
+        raise Locked(t("vault.adopt_locked"))
     # ⚠️ VERIFY THE WRITE. A keychain write can be refused or silently dropped,
     # and reporting success over a keychain that has not changed would tell the
     # person Mati will open itself here when it will not.
     _keychain_set(_key.hex())
     if not adopted():
         raise VaultError(
-            "the key was written to the keychain but does not open the vault "
-            "— nothing has changed. Check `security find-generic-password -s "
-            f"{KEYCHAIN_SERVICE} -a {KEYCHAIN_ACCOUNT}`")
+            t("vault.adopt_failed", keychain_service=KEYCHAIN_SERVICE,
+              keychain_account=KEYCHAIN_ACCOUNT))
     return True
 
 
@@ -698,7 +687,7 @@ def lock():
 
 def key():
     if _key is None:
-        raise Locked("Mati's memories are locked")
+        raise Locked(t("vault.locked"))
     return _key
 
 
@@ -762,8 +751,7 @@ def setup(force=False, passphrase_only=False, presence_check=True):
     """
     global _key
     if is_set_up() and not force:
-        raise VaultError("a vault already exists — --force replaces it, which "
-                         "makes every existing memory unreadable")
+        raise VaultError(t("vault.exists"))
     data_key = secrets.token_bytes(32)
     passphrase = make_passphrase()
     salt = secrets.token_bytes(16)
@@ -1089,8 +1077,8 @@ def migrate_tables(db_path=None, verbose=True):
                              (seal(val), rid))
                 done += 1
             if done and verbose:
-                print(f"  [vault] sealed {done} of {len(rows)} in "
-                      f"{table}.{col}", file=sys.stderr)
+                print(t("vault.sealed_table", done=done, count=len(rows),
+                        table=table, col=col), file=sys.stderr)
             total += done
         conn.commit()
     finally:
@@ -1118,8 +1106,8 @@ def migrate(db_path=None, verbose=True):
     finally:
         conn.close()
     if verbose:
-        print(f"  [vault] encrypted {done} of {len(rows)} bodies "
-              f"({len(rows)-done} already were)", file=sys.stderr)
+        print(t("vault.sealed_notes", done=done, count=len(rows),
+                count2=len(rows) - done), file=sys.stderr)
     return done
 
 
@@ -1182,46 +1170,36 @@ def unlock_running(passphrase=None, timeout=90):
 # ─────────────────────────────────────────────────────────────────────────────
 
 def main():
-    ap = argparse.ArgumentParser(description="Mati's memory vault")
+    ap = argparse.ArgumentParser(description=t("vault.help.about"))
     ap.add_argument("--setup", action="store_true")
     ap.add_argument("--force", action="store_true",
-                    help="with --setup: replace the key, losing every memory")
+                    help=t("vault.help.force"))
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--unlock", action="store_true",
-                    help="open the vault, and the Mati that is running")
+                    help=t("vault.help.unlock"))
     ap.add_argument("--export", metavar="PATH",
-                    help="write decrypted memories to a file you choose")
+                    help=t("vault.help.export"))
     ap.add_argument("--recovery-kit", metavar="PATH",
-                    help="write the key to a file you keep ELSEWHERE — the "
-                         "only thing that survives losing both the keychain "
-                         "and the passphrase")
+                    help=t("vault.help.kit"))
     ap.add_argument("--restore-kit", metavar="PATH",
-                    help="open this vault with a recovery kit and put the key "
-                         "back in the keychain")
+                    help=t("vault.help.restore"))
     ap.add_argument("--adopt", action="store_true",
-                    help="after carrying Mati here: teach THIS Mac's keychain "
-                         "the key, so Touch ID works again")
+                    help=t("vault.help.adopt"))
     args = ap.parse_args()
 
     if args.recovery_kit:
         if not is_set_up():
-            print("  there is no vault here to make a kit for"); return 1
+            print(t("vault.kit.none")); return 1
         if not unlocked():
             try:
-                unlock(reason="write a recovery kit")
+                unlock(reason=t("vault.touch_id.kit"))
             except Exception as e:
-                print(f"  the vault must be open to copy its key: {e}"); return 1
+                print(t("vault.kit.locked", e=e)); return 1
         try:
             dest = recovery_kit(args.recovery_kit)
         except Exception as e:
             print(f"  {e}"); return 1
-        print(f"\n  written: {dest}  (mode 0600)")
-        print("\n  ⚠️ THIS FILE IS THE VAULT. Anyone holding it reads every")
-        print("  memory — no passphrase, no Touch ID. It is worth having only")
-        print("  if it lives somewhere this machine is not: a drive you")
-        print("  remove, a password manager, paper in a drawer.")
-        print("\n  Move it off this machine now, then delete the copy here.")
-        print(f"\n  To use it later:  python3 -m Mati.vault --restore-kit <path>")
+        print(t("vault.kit.written", dest=dest))
         return 0
 
     if args.restore_kit:
@@ -1229,59 +1207,58 @@ def main():
             restore_kit(args.restore_kit)
         except Exception as e:
             print(f"  {e}"); return 1
-        print("  the kit opened this vault")
+        print(t("vault.kit.opened"))
         try:
             adopt()
         except Exception as e:
-            print(f"  opened, but the keychain was not updated: {e}")
-            print("  the memories are readable in this process; Touch ID is not fixed")
+            print(t("vault.kit.not_saved", e=e))
             return 1
-        print("  adopted — Touch ID works again on this Mac")
+        print(t("vault.kit.adopted"))
         return 0
 
     if args.adopt:
         import getpass
         if adopted():
-            print("  this Mac's keychain already holds the key")
+            print(t("vault.adopt.already"))
             return 0
-        print("  Mati was carried here, so Touch ID has nothing to unlock "
-              "with yet.\n  Enter the recovery passphrase to teach this Mac "
-              "the key.\n")
+        print(t("vault.adopt.intro"))
         try:
-            unlock(passphrase=getpass.getpass("  passphrase: ").strip(),
+            unlock(passphrase=getpass.getpass(t("vault.adopt.ask")).strip(),
                    quiet=True)
         except Exception as e:
             # ⚠️ SAY WHICH STEP FAILED. A wrong passphrase and a failed
             # keychain write are different problems with different fixes, and
             # this printed neither.
-            print(f"\n  that passphrase did not open the vault: {e}")
+            print(t("vault.adopt.wrong", e=e))
             return 1
         try:
             adopt()
         except Exception as e:
-            print(f"\n  unlocked, but the keychain was not updated: {e}")
+            print(t("vault.adopt.not_saved", e=e))
             return 1
-        print("  adopted — Touch ID will work on this Mac from now on")
+        print(t("vault.adopt.done"))
         return 0
 
     if args.status or not any((args.setup, args.unlock, args.export, args.adopt)):
         doc = _read_vault()
         mode = unlock_method()
-        print(f"  vault        : {'set up' if doc else 'not set up'}")
+        print(t("vault.status.on" if doc else "vault.status.off"))
         if mode:
-            print(f"  opens with   : " + {
-                "touch_id": "the keychain, after a fingerprint",
-                "keychain": "the keychain, by itself when Mati starts",
-                "passphrase": "the passphrase, typed each time Mati starts",
+            print(t("vault.status.opens") + {
+                "touch_id": t("vault.status.touch_id"),
+                "keychain": t("vault.status.keychain"),
+                "passphrase": t("vault.status.passphrase"),
             }[mode])
-        print(f"  biometrics   : {'available' if biometrics_available() else 'no'}")
+        print(t("vault.status.biometrics_on" if biometrics_available()
+                else "vault.status.biometrics_off"))
         if mode == "passphrase":
-            print("  keychain key : none, by design")
+            print(t("vault.status.key_none"))
         else:
             held = bool(_keychain_get())
-            print(f"  keychain key : {'present' if held else 'absent'}"
+            print(t("vault.status.key_present" if held
+                    else "vault.status.key_absent")
                   + ("" if held or not doc else
-                     "  <- carried here? run --adopt"))
+                     t("vault.status.carried")))
         if doc:
             import sqlite3
             from . import bridge
@@ -1289,9 +1266,9 @@ def main():
             bodies = [r[0] for r in conn.execute("SELECT body FROM notes")]
             conn.close()
             enc = sum(1 for b in bodies if is_encrypted(b))
-            print(f"  memories     : {enc}/{len(bodies)} encrypted")
+            print(t("vault.status.memories", enc=enc, count=len(bodies)))
         for name, was in harden_permissions():
-            print(f"  tightened    : {name} {was} -> 0o600")
+            print(t("vault.status.tightened", name=name, was=was))
         return 0
 
     if args.setup:
@@ -1302,27 +1279,20 @@ def main():
         n = migrate()
         harden_permissions()
         print("\n" + "=" * 62)
-        print("  Mati's memories are now encrypted.")
-        print("\n  RECOVERY PASSPHRASE — write this down now:\n")
-        print(f"      {phrase}\n")
-        print("  " + ("Touch ID unlocks Mati day to day." if touch else
-                     "Mati opens its own key from your keychain when it starts.")
-              + " This passphrase is the")
-        print("  ONLY way back if the keychain is lost — a wiped Mac or a new")
-        print("  machine. It is not stored anywhere you can read it again,")
-        print("  and nothing can recover it.")
+        print(t("vault.setup.done", phrase=phrase))
+        print(t("vault.setup.warning_touch_id" if touch
+                else "vault.setup.warning_keychain"))
         print("=" * 62)
-        print(f"\n  {n} existing memories encrypted.")
+        print(t("setup.vault.migrated", count=n))
         return 0
 
     if args.unlock:
         import getpass
         mode = unlock_method()
         if mode is None:
-            print("  there is no vault here to unlock"); return 1
-        ask = ("recovery passphrase" if mode == "passphrase" else
-               "recovery passphrase (or just return, to have Mati open "
-               "its own key)")
+            print(t("vault.unlock.none")); return 1
+        ask = (t("vault.unlock.phrase") if mode == "passphrase" else
+               t("vault.unlock.phrase_or_return"))
         phrase = getpass.getpass(f"  {ask}: ").strip()
         if phrase:
             # ⚠️ CHECKED HERE FIRST, so a mistyped passphrase is never sent
@@ -1330,31 +1300,30 @@ def main():
             try:
                 unlock(passphrase=phrase, quiet=True)
             except Exception as e:
-                print(f"  that passphrase did not open the vault: {e}")
+                print(t("vault.unlock.wrong", e=e))
                 return 1
         elif mode == "passphrase":
-            print("  this vault opens only with its passphrase"); return 1
+            print(t("vault.unlock.only_phrase")); return 1
         out = unlock_running(phrase or None)
         if not out.get("running"):
-            print("  " + ("the passphrase is right, but " if phrase else "")
-                  + f"no Mati is running on port {C.SERVER_PORT} — start it, "
-                  "then run this again")
+            print(t("vault.unlock.right_not_running" if phrase
+                    else "vault.unlock.not_running", port=C.SERVER_PORT))
             return 0 if phrase else 1
         if not out.get("same_vault"):
-            print(f"  a Mati is running on port {C.SERVER_PORT}, but it is a "
-                  "different install — nothing was sent to it")
+            print(t("vault.unlock.other", server_port=C.SERVER_PORT))
             return 1
         if out.get("unlocked"):
-            print("  Mati is unlocked" + (" — it already was" if out.get("already")
-                                          else " and can read its memories now"))
+            print(t("vault.unlock.already" if out.get("already")
+                    else "vault.unlock.done"))
             return 0
-        print(f"  Mati stayed locked: {out.get('error') or 'no reason given'}")
+        print(t("vault.unlock.failed",
+                error=out.get("error") or t("vault.unlock.no_reason")))
         return 1
 
     if args.export:
         import sqlite3
         from . import bridge
-        unlock(reason="export Mati's memories in the clear")
+        unlock(reason=t("vault.touch_id.export"))
         conn = sqlite3.connect(bridge.NOTES_DB_PATH)
         rows = conn.execute(
             "SELECT note_id, source, body FROM notes ORDER BY note_id").fetchall()
@@ -1363,8 +1332,7 @@ def main():
             for note_id, source, body in rows:
                 f.write(f"--- #{note_id} [{source}] ---\n{open_body(body)}\n\n")
         os.chmod(args.export, 0o600)
-        print(f"  {len(rows)} memories written to {args.export} IN THE CLEAR "
-              f"(mode 0600)")
+        print(t("vault.exported", count=len(rows), export=args.export))
         return 0
     return 0
 
