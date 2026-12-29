@@ -1546,6 +1546,7 @@ TEXT = {
     # reminders
     "reminder.today": " a las {d:%H:%M}",
     "reminder.on": " el {d:%a %-d %b} a las {d:%H:%M}",
+    "reminder.nameless": "eso que me dijiste",
     "reminder.line": "Me pediste que te recordara{when}: {what}.",
 
     # the calendar
@@ -1835,7 +1836,7 @@ TEXT = {
     "server.text_or_path": "hace falta un texto o una ruta",
     "server.untitled": "un documento sin título",
     "server.no_time": "no entendí la hora",
-    "server.say_when": "di cuándo, por ejemplo 'in 2 hours' o 'at 3pm'",
+    "server.say_when": "di cuándo, por ejemplo “en 2 horas” o “a las 3 de la tarde”",
     "server.standing_in": ", mientras tanto",
     "desk.done_one": "Listo, ya lo quité de mi escritorio.",
     "desk.done_many": "Listo, ya los quité de mi escritorio.",

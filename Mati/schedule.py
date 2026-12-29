@@ -56,7 +56,8 @@ import sqlite3
 import sys
 import time
 from datetime import datetime, timedelta
-from . import vault, accents
+from . import vault, accents, spanish
+from .spanish import when as _es
 from .text import t
 from .text import told as T
 from .text.told import told
@@ -152,6 +153,7 @@ _AT = re.compile(r"\bat\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", re.I)
 _WORDS = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
 _UNITS = {"minute": 60, "min": 60, "hour": 3600, "hr": 3600,
           "day": 86400, "week": 604800}
+_ENGLISH_TIME = re.compile(r"\b(?:at|on|in|next|this|tomorrow|tonight)\b", re.I)
 # Named times of day, resolved against the user's clock rather than guessed.
 _NAMED = {"tonight": 20, "this evening": 20, "the evening": 20,
           "the morning": 9, "tomorrow morning": 9, "midday": 12, "noon": 12,
@@ -164,6 +166,12 @@ def read_time(text, now=None):
     None means "I could not read it", and the caller must refuse rather than
     approximate — see the module docstring.
     """
+    # ⚠️ NOT FOR ENGLISH WORDS. "Tomorrow at 5 pm" has a "5 pm" that Spanish
+    # reads too, and it would lose the "tomorrow".
+    if spanish.on() and not _ENGLISH_TIME.search(text or ""):
+        got = _es.read(text, now)
+        if got is not None:
+            return got
     now = datetime.fromtimestamp(now or time.time())
     low = " ".join((text or "").lower().split())
 
@@ -310,6 +318,10 @@ def read_reminder(text, now=None):
     whose time could not be read — the caller should say so rather than
     silently picking a time.
     """
+    if spanish.on():
+        got = _es.reminder(text, now)
+        if got:
+            return got[0] or t("reminder.nameless"), got[1]
     m = _REMIND.search(text or "")
     if not m:
         return None
@@ -340,7 +352,14 @@ def read_reminder(text, now=None):
         r"|on\s+\d{1,2}(?:st|nd|rd|th)"
         r")\b", "", what, flags=re.I)
     what = re.sub(r"^\s*(?:about|to)\s+", "", what.strip(), flags=re.I)
-    return " ".join(what.split()).strip(" .,") or "that thing", when
+    return " ".join(what.split()).strip(" .,") or t("reminder.nameless"), when
+
+
+def asks_to_repeat(text):
+    """Was the reminder asked for every day, every Monday? One is kept once,
+    so it is not taken on. ⚠️ KNOWN IN SPANISH ONLY; in English "every
+    Monday" is read as one Monday."""
+    return spanish.on() and _es.repeats(text)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -464,6 +483,12 @@ _ASKING_OPENERS = (
 )
 
 
+_ASKING_ES = re.compile(
+    r"\W*(?:y\s+)?(?:(?:a|de|en|con|por|para|desde)\s+)?(?:que|quien(?:es)?"
+    r"|cual(?:es)?|como|cuando|donde|cuant[oa]s?|puedes|podrias|sabes|conoces"
+    r"|crees|deberia|dime|dame|explica(?:me)?|cuentame|platicame|es|son|hay)\b")
+
+
 def user_is_asking(user_text):
     """Is this turn the person asking Mati something?
 
@@ -480,6 +505,8 @@ def user_is_asking(user_text):
     if not t:
         return False
     if "?" in t:
+        return True
+    if spanish.on() and _ASKING_ES.match(spanish.plain(t)):
         return True
     return any(t.startswith(o) for o in _ASKING_OPENERS)
 
@@ -558,6 +585,21 @@ _START_ASKING = (
 )
 
 
+# Without accents. ⚠️ "NO ME PREGUNTES" ALONE IS NOT ONE: "no me preguntes por
+# qué" is only a way of speaking.
+_STOP_ASKING_ES = re.compile(
+    r"\b(?:deja\s+de\s+(?:hacerme\s+(?:tantas\s+)?preguntas|preguntarme|hacer\s+preguntas)"
+    r"|(?:ya\s+)?no\s+(?:me\s+hagas|quiero|hagas)\s+(?:mas\s+|tantas\s+)?preguntas"
+    r"|ya\s+no\s+(?:me\s+preguntes|puedes\s+(?:hacerme\s+preguntas|preguntarme))"
+    r"|no\s+me\s+preguntes\s+(?:mas|nada|cosas)|(?:no|ni)\s+mas\s+preguntas"
+    r"|basta\s+de\s+preguntas)\b(?!\s+(?:por\s+que|como|sobre|de)\b)")
+_START_ASKING_ES = re.compile(
+    r"\b(?:(?:ya\s+)?puedes\s+(?:volver\s+a\s+)?(?:hacerme\s+preguntas|preguntarme)"
+    r"|vuelve\s+a\s+(?:hacerme\s+preguntas|preguntarme)"
+    r"|hazme\s+preguntas\s+(?:otra\s+vez|de\s+nuevo|cuando\s+quieras)"
+    r"|preguntame\s+(?:otra\s+vez|de\s+nuevo|cuando\s+quieras|lo\s+que\s+quieras))\b")
+
+
 def reads_ask_control(user_text, db_path=None):
     """Did the person just turn Mati's questions off, or back on?
 
@@ -566,6 +608,13 @@ def reads_ask_control(user_text, db_path=None):
     t = " ".join((user_text or "").lower().split())
     if not t:
         return None
+    if spanish.on():
+        said = spanish.plain(spanish.tidy(user_text))
+        # Off first: "ya no puedes hacerme preguntas" has both in it.
+        for rx, value in ((_STOP_ASKING_ES, "off"), (_START_ASKING_ES, "on")):
+            if rx.search(said):
+                set_consent("ask.questions", value, db_path=db_path)
+                return value
     for phrase in _START_ASKING:              # checked first: "ask again"
         if phrase in t:                       # contains "ask", so order matters
             set_consent("ask.questions", "on", db_path=db_path)
@@ -853,7 +902,8 @@ def main():
         return 0
 
     if args.remind:
-        when = read_time(f"in {args.in_}" if args.in_ else args.remind)
+        when = (read_time(f"in {args.in_}") or read_time(args.in_)
+                if args.in_ else read_time(args.remind))
         if when is None:
             print("  I could not read a time from that, so I have not taken "
                   "it on.\n  Try: --in \"2 hours\"")

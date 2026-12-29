@@ -1441,6 +1441,7 @@ TEXT = {
     # reminders
     "reminder.today": " at {d:%H:%M}",
     "reminder.on": " on {d:%a %-d %b} at {d:%H:%M}",
+    "reminder.nameless": "that thing",
     "reminder.line": "You asked me to remind you{when}: {what}.",
 
     # the calendar

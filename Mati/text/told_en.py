@@ -366,6 +366,10 @@ and off-topic goes — it is a real place, and the thing is not lost.
         "They asked to be reminded of something but "
         "you could not tell WHEN. Say so plainly and ask for a time — do "
         "not guess one, and do not pretend you have it.",
+    "turn.reminder_repeats":
+        "They asked for a reminder that repeats. You can only keep one for a "
+        "single moment, so you have NOT taken it on. Say so plainly and offer "
+        "to take one for the next time.",
     "turn.reminder_set":
         "You will raise this at "
         "{weekday} {clock}. "
@@ -589,6 +593,10 @@ the question. One or two sentences.""",
         "earlier memory surfaced. Say that, and say what you make of the passage "
         "on its own. Two sentences at most. Do not describe a memory: you have "
         "not been given one, so any you name would be invented.",
+
+    "clock.computed":
+        "This was COMPUTED from the computer's clock and the record's dates. "
+        "It is correct: state it plainly and do not contradict it.",
 
     # ── planning a task ──────────────────────────────────────────────────────
     "plan.questions":
