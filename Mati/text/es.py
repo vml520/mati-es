@@ -1392,12 +1392,12 @@ TEXT = {
         "Tengo otra pregunta pendiente contigo. Contéstala y luego "
         "vuelve a decirme cuáles guardo dentro de {title}.",
     "projects.none":
-        "Todavía no hay ningún proyecto abierto. Di “make this a "
-        "project” cuando quieras guardar uno.",
+        "Todavía no hay ningún proyecto abierto. Di “haz de esto un "
+        "proyecto” cuando quieras guardar uno.",
     "projects.name_one": "\nDime el nombre de uno y te lo muestro.",
     "projects.already": "{title} ya es un proyecto.",
     "projects.ask.keep":
-        "¿Guardo {title} como {noun}? Di que sí, o “call it …” para "
+        "¿Guardo {title} como {noun}? Di que sí, o “llámalo …” para "
         "ponerle otro nombre.",
     "projects.busy_keep":
         "Tengo otra pregunta pendiente contigo. Contéstala y luego "
@@ -1437,7 +1437,7 @@ TEXT = {
     "projects.kept": "Guardado: {title}.{noted} ",
     "projects.tell_aim_show":
         "Dime a qué quieres llegar y lo tendré presente. Cuando quieras"
-        " ver cómo va, di “show the {noun}”.",
+        " ver cómo va, di “muéstrame mi {noun}”.",
     "projects.finished":
         "{title}: lo marqué como terminado. Se queda en el registro.",
     "projects.withdrawn":
@@ -1446,7 +1446,7 @@ TEXT = {
     "projects.kept_many": "Guardados como proyectos: {names}.{first} ",
     "projects.planning":
         "Gracias, eso era lo que necesitaba. Estoy armando el plan para"
-        " {title}; en un minuto más o menos di “show the project” para "
+        " {title}; en un minuto más o menos di “muéstrame el proyecto” para "
         "verlo.",
     "projects.already_under_one": "{names} ya está dentro de {title}.",
     "projects.already_under_many": "{names} ya están dentro de {title}.",

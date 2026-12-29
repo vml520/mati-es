@@ -3,6 +3,7 @@ What a person says to Mati in Spanish, read by code. One file per feature.
 
     when.py    reminders, and the times in them
     clock.py   what day it is, and when the two of them talked
+    projects.py  keeping a project: its aim, steps, choices and parts
 
 Written for Mexican Spanish, not translated from the English patterns, which
 stay where they are. ⚠️ WITH THE LANGUAGE SET TO SPANISH, THESE ARE TRIED FIRST
@@ -53,3 +54,46 @@ def is_question(text):
 
 # Said before or after a request without being part of it.
 POLITE = r"(?:por\s+favor|porfavor|porfis?|porfa|gracias|please)"
+
+# ── patterns that keep the person's own spelling ────────────────────────────
+
+_EITHER = {"a": "aá", "e": "eé", "i": "ií", "o": "oó", "u": "uúü", "n": "nñ"}
+
+
+def rx(pattern):
+    """Compile a pattern written without accents to match with or without.
+
+    For patterns that pick out something to keep, such as a title: what they
+    find is in the text as typed. Used on the same text as the English ones.
+    """
+    out, i, inside = [], 0, False
+    while i < len(pattern):
+        c = pattern[i]
+        if c == "\\":
+            out.append(pattern[i:i + 2])
+            i += 2
+            continue
+        if pattern.startswith("(?P<", i) or pattern.startswith("(?P=", i):
+            end = pattern.index(">" if pattern[i + 3] == "<" else ")", i) + 1
+            out.append(pattern[i:end])
+            i = end
+            continue
+        if c == "[":
+            inside = True
+        elif c == "]":
+            inside = False
+        both = _EITHER.get(c)
+        # "a-z" in a class takes the accented letters too.
+        if inside and pattern.startswith("a-z", i):
+            out.append("a-záéíóúüñ")
+            i += 3
+            continue
+        out.append(c if not both else both if inside else f"[{both}]")
+        i += 1
+    return re.compile("".join(out), re.I)
+
+
+def search(spanish_rx, english_rx, text):
+    """The Spanish pattern first, when the language is Spanish."""
+    text = text or ""
+    return (spanish_rx.search(text) if on() else None) or english_rx.search(text)
