@@ -1048,6 +1048,17 @@
   </div>
 
   <div class="switchrow">
+    <!-- Where the person lives, apart from the language they read. The server
+         sends the country in force, so this always shows a real one. -->
+    <span><label for="country">Country</label>
+      <p class="hint">Sets the units, and which services are on.</p></span>
+    <select id="country" class="pick">
+      <option value="MX" selected>Mexico</option>
+      <option value="US">United States</option>
+    </select>
+  </div>
+
+  <div class="switchrow">
     <label for="avatarMode">Avatar</label>
     <select id="avatarMode" class="pick">
       <option value="on" selected>Animated</option>
@@ -1568,7 +1579,7 @@
   const SETTING_IDS = { termOn: "terminal_enabled", notifyOn: "notify_on_reply",
                         voiceOn: "voice_on", replyLen: "reply_length",
                         avatarMode: "avatar", assistantName: "assistant_name",
-                        voiceName: "voice_name",
+                        voiceName: "voice_name", country: "country",
                         voiceRate: "voice_rate" };
 
   async function loadSettings() {

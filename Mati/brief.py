@@ -309,7 +309,8 @@ def _due_phrase(due):
         return " — due tomorrow"
     if days <= 6:
         return f" by {d.strftime('%A')}"
-    return f" by {d.strftime('%-d %B')}"
+    from . import region
+    return f" by {region.date(d)}"
 
 
 def block(db_path=None):

@@ -2830,7 +2830,19 @@ class FieldService:
 # the settings JSON, which is not a choice anyone makes.
 _APP_SETTINGS = ("terminal_enabled", "notify_on_reply", "voice_on",
                  "assistant_name", "headlines", "voice_rate", "local_model",
-                 "voice_name", "avatar", "reply_length")
+                 "voice_name", "avatar", "reply_length",
+                 "language", "country")
+
+
+def _app_settings():
+    """What the app is shown. Language and country are the ones in force, so
+    the page never shows a blank where a starting value is being used."""
+    from . import config as _c
+    st = _c._settings()
+    out = {k: st.get(k) for k in _APP_SETTINGS}
+    out.update(language=_c.language(), country=_c.country())
+    return out
+
 
 # `/sleep`, `/wake` and `/rest` are not in this set: they are things a person
 # does to their own Mati — "go to sleep now", "wake up" — not field mechanics.
@@ -3232,9 +3244,7 @@ class Handler(BaseHTTPRequestHandler):
             # imprint strength and reindex cadence are
             # measured and load-bearing, not preferences.
             try:
-                from . import config as _c
-                st = _c._settings()
-                return self._json({k: st.get(k) for k in _APP_SETTINGS})
+                return self._json(_app_settings())
             except Exception as e:                           # noqa: BLE001
                 return self._json({"error": str(e)}, 500)
         if path == "/library":
@@ -3401,6 +3411,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": f"not a setting: {bad}"}, 400)
             try:
                 from . import config as _c
+                # ⚠️ REFUSED, NOT IGNORED. A country that is not known falls
+                # back to the starting one, and with it the crisis line.
+                for k, known in (("language", _c.LANGUAGES),
+                                 ("country", _c.COUNTRIES)):
+                    if k in body and body[k] not in known:
+                        return self._json(
+                            {"error": f"{k} must be one of {list(known)}"}, 400)
                 _c.save_settings(**body)
                 # ⚠️ TURNING THE VOICE OFF MUST TAKE EFFECT NOW. The setting is
                 # read at the START of a reply, so without this a person who
@@ -3418,8 +3435,7 @@ class Handler(BaseHTTPRequestHandler):
                         _sp.drain()
                     except Exception:
                         pass
-                st = _c._settings()
-                return self._json({k: st.get(k) for k in _APP_SETTINGS})
+                return self._json(_app_settings())
             except Exception as e:                           # noqa: BLE001
                 return self._json({"error": str(e)}, 500)
         if path == "/model":

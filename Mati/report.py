@@ -235,6 +235,7 @@ def _reminders_today(db_path=None):
                                            db_path=db_path)
     except Exception:
         return []
+    from . import region
     today = _dt.datetime.now().astimezone().date()
     out = []
     for it in items:
@@ -244,7 +245,7 @@ def _reminders_today(db_path=None):
         d = _dt.datetime.fromtimestamp(it["due_at"]).astimezone() \
             if it.get("due_at") else None
         when = ("" if d is None else f"{d:%H:%M}" if d.date() == today
-                else f"{d:%a %-d %b} {d:%H:%M} (missed)")
+                else f"{d:%a} {region.date(d, short=True)} {d:%H:%M} (missed)")
         out.append(f"{when} — {_clip(what)}" if when else _clip(what))
     return out
 
