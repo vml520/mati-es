@@ -36,6 +36,7 @@ import xml.etree.ElementTree as ET
 from . import bridge
 from . import outbound
 from . import config as C
+from .text import t as _t
 
 SOURCE = "world"
 UA = C.USER_AGENT
@@ -86,7 +87,7 @@ def is_public_url(url):
     # resolves to 127.0.0.1 passes here and is refused there.
     u = urllib.parse.urlparse(url or "")
     if u.scheme not in ("http", "https") or not u.hostname:
-        return False, "that has to be an http or https address"
+        return False, _t("outbound.need_http")
     why = outbound.host_refused(u.hostname)
     if why:
         return False, why
@@ -109,12 +110,12 @@ def subscribe(url, name=None):
     host = u.hostname.lower()
     have = feeds()
     if any(f["url"] == url for f in have):
-        return True, "already subscribed"
+        return True, _t("feeds.already")
     have.append({"url": url, "name": name or host, "added": bridge._now()})
     os.makedirs(os.path.dirname(FEEDS_PATH), exist_ok=True)
     with open(FEEDS_PATH, "w", encoding="utf-8") as fh:
         json.dump(have, fh, indent=1)
-    return True, f"subscribed to {name or host}"
+    return True, _t("feeds.added", name=name or host)
 
 
 # ── turning a page someone pasted into a feed ────────────────────────────────
@@ -182,7 +183,7 @@ def discover_feed(page_url, timeout=NET_TIMEOUT):
             head = b"".join(chunks).decode("utf-8", "replace")
             final = r.geturl()
     except Exception as e:                                   # noqa: BLE001
-        return None, f"that page could not be read ({type(e).__name__})"
+        return None, _t("feeds.page_down", name=type(e).__name__)
 
     # ⚠️ A redirect can leave the allow-list — check where we ACTUALLY landed.
     ok, why = is_public_url(final)
@@ -191,7 +192,7 @@ def discover_feed(page_url, timeout=NET_TIMEOUT):
 
     # Some sites ARE the feed already.
     if head.lstrip()[:400].lower().startswith(("<?xml", "<rss", "<feed")):
-        return page_url, "that page is already a feed"
+        return page_url, _t("feeds.is_one")
 
     cut = head.split("</head>", 1)[0]
     for tag in _FEED_LINK.findall(cut):
@@ -200,18 +201,18 @@ def discover_feed(page_url, timeout=NET_TIMEOUT):
             continue
         href = m.group(1).replace("&amp;", "&").strip()
         if href:
-            return urllib.parse.urljoin(final, href), "the page publishes one"
+            return urllib.parse.urljoin(final, href), _t("feeds.published")
 
     for pat, tmpl in _PATTERNS:
         m = pat.match(final)
         if not m:
             continue
         if tmpl:
-            return tmpl.format(m.group(1)), "a known feed address for that site"
+            return tmpl.format(m.group(1)), _t("feeds.known")
         joined = final + ("&" if "?" in final else "?") + "feed=rss2"
-        return joined, "a known feed address for that site"
+        return joined, _t("feeds.known")
 
-    return None, "that page does not publish a feed"
+    return None, _t("feeds.none")
 
 
 _OG = re.compile(
@@ -265,7 +266,7 @@ def preview(page_url, timeout=NET_TIMEOUT):
             head = b"".join(chunks).decode("utf-8", "replace")
             final = r.geturl()
     except Exception as e:                                   # noqa: BLE001
-        return None, f"that page could not be read ({type(e).__name__})"
+        return None, _t("feeds.page_down", name=type(e).__name__)
 
     ok, why = is_public_url(final)
     if not ok:
@@ -279,7 +280,7 @@ def preview(page_url, timeout=NET_TIMEOUT):
         tags.setdefault(k.lower(), v.strip())
     if not tags:
         # ⚠️ A page with no OpenGraph is not a broken page.
-        return None, "that page says nothing about itself"
+        return None, _t("feeds.silent")
     import html as _html
     from . import untrusted
     # ⚠️ OpenGraph tags are written by whoever owns the page.
@@ -338,12 +339,12 @@ def read(feed_url, limit=20):
         with outbound.urlopen(req, timeout=NET_TIMEOUT) as r:
             raw = r.read()
     except Exception as e:                                   # noqa: BLE001
-        raise FeedUnavailable(f"could not reach {feed_url} "
-                              f"({type(e).__name__})") from e
+        raise FeedUnavailable(_t("feeds.down", feed_url=feed_url,
+                                 name=type(e).__name__)) from e
     try:
         root = ET.fromstring(raw)
     except ET.ParseError as e:
-        raise FeedUnavailable(f"{feed_url} is not readable XML") from e
+        raise FeedUnavailable(_t("feeds.bad", feed_url=feed_url)) from e
 
     feed_name = _text(root.find("channel") or root, "title") or feed_url
     out = []

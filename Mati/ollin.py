@@ -483,7 +483,8 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
                 # ⚠️ SAY SO RATHER THAN FALL THROUGH. Dropping into the model
                 # would answer "say that again" with a NEW answer, which is
                 # exactly what a replay must not do.
-                again = "I do not have an earlier reply to show you yet."
+                from . import continuity as _cont
+                again = _cont.nothing_to_repeat()
                 info["replayed"] = False
             else:
                 info["replayed"] = True
@@ -1601,9 +1602,8 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
             # with an "I was asked:" and no "I said:".
             if not reply.strip():
                 info['empty_second_pass'] = True
-                reply = ("I went looking for that and came back with nothing I "
-                         "can stand behind. Ask me again with a word you are "
-                         "sure is in it, or tell me and I will keep it.")
+                from . import continuity as _cont
+                reply = _cont.came_back_empty()
                 if on_chunk is not None:
                     on_chunk(reply)
     else:

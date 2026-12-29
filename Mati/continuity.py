@@ -33,6 +33,7 @@ import os
 import re
 import sqlite3
 import time
+from .text import t as _t, tn as _tn
 
 # ⚠️ TWO CONDITIONS, BOTH REQUIRED: this has to be a question ABOUT Mati's
 # memory, not a question that merely contains the word "remember". "Remind me
@@ -167,15 +168,15 @@ def _span(seconds):
     days = seconds / 86400.0
     if days < 1.5:
         hours = max(1, int(round(seconds / 3600.0)))
-        return f"{hours} hour" + ("s" if hours != 1 else "")
+        return _tn("memory.hours", hours)
     if days < 14:
         d = int(round(days))
-        return f"{d} day" + ("s" if d != 1 else "")
+        return _tn("memory.days", d)
     if days < 70:
         w = int(round(days / 7.0))
-        return f"{w} week" + ("s" if w != 1 else "")
+        return _tn("memory.weeks", w)
     m = int(round(days / 30.44))
-    return f"{m} month" + ("s" if m != 1 else "")
+    return _tn("memory.months", m)
 
 
 def facts(db_path=None):
@@ -235,9 +236,8 @@ def line(db_path=None, now=None):
     if facts(db_path) is None:
         # ⚠️ STILL NOT A DENIAL. An empty store means nothing has happened
         # yet, which is a different sentence from "I cannot remember".
-        return ("This is our first conversation, so there is nothing in it "
-                "yet — but what we say stays with me.")
-    return "Yes. What we say stays with me between conversations."
+        return _t("memory.first")
+    return _t("memory.kept")
 
 
 def asks_how_many(text_in):
@@ -257,8 +257,19 @@ def count_line(db_path=None, now=None):
     if f is None:
         return None
     age = _age_of(f["first"], time.time() if now is None else now)
-    return (f"{f['kept']:,}"
-            + (f", going back about {age}" if age else "") + ".")
+    if not age:
+        return f"{f['kept']:,}."
+    return _t("memory.count", kept=f["kept"], age=age)
+
+
+def nothing_to_repeat():
+    """Asked to say it again, before there is anything to say again."""
+    return _t("memory.no_reply_yet")
+
+
+def came_back_empty():
+    """Said when the model looked a memory up and then wrote nothing."""
+    return _t("memory.came_back_empty")
 
 
 def _age_of(stamp, now):

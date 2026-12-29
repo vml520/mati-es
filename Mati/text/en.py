@@ -1664,6 +1664,330 @@ TEXT = {
         "It's on my desk: “{title}” — {words:,} words, {count} "
         "sections. I have not read it into memory; I can look at any "
         "part of it while we talk. What would you like to start with?",
+
+    # ══ the server's messages, the voices, dictation, questions, greetings and feeds ═══
+
+    # what the server answers
+    "server.field_held":
+        "\n"
+        "  {holder} (pid {pid}) is holding the field.\n"
+        "  Close it first — two processes writing θ₀ overwrite each "
+        "other.\n",
+    "server.unlock_reason": "unlock Mati's memories",
+    "server.no_vault": "there is no vault",
+    "server.too_many_tries":
+        "too many wrong passphrases — wait a minute and try again",
+    "server.no_successor":
+        "could not launch a successor ({e}); nothing was stopped",
+    "server.restarting":
+        "stopping now; a fresh one will take about two minutes to wake",
+    "server.restart_locked":
+        "this Mac's keychain does not hold the key, so the new server "
+        "will not be able to read your memories until you unlock it",
+    "server.held_by":
+        "the field is held by {who} — close it and Mati will take it back.",
+    "server.something": "something else",
+    "server.not_taken_back": "Mati could not take the field back. POST /wake.",
+    "server.terminal_off": "the terminal is switched off",
+    "server.terminal_how": "Settings → Show terminal, in the Mati app",
+    "voices.too_large": "That file is far larger than a voice file.",
+    "dictation.too_long": "That recording is longer than two minutes.",
+    "server.model_missing": "that model is not in Ollama on this Mac",
+    "server.no_connection": "no such connection",
+    "server.licence": "its licence has to be agreed to",
+    "server.model_unusable": "it could not be used",
+    "server.model_needs": "a kind and a model name are needed",
+    "server.claude_key": "Claude needs an API key",
+    "server.warning_first": "the warning has to be accepted first",
+    "server.key_not_stored": "the key could not be stored: {e}",
+    "server.not_that_model": "that is not the model in use",
+    "voices.not_whole": "That file did not arrive whole.",
+    "dictation.not_whole": "That recording did not arrive whole.",
+    "server.nothing_to_read": "nothing to read",
+    "server.rtf":
+        "that is RTF, not text. Convert it first:  textutil -convert "
+        "txt <file>",
+    "server.pasted": "pasted text",
+    "server.no_file": "no file at {src!r}",
+    "server.which_work": "which work?",
+    "server.no_match": "nothing matches {title!r}",
+    "server.would_delete":
+        "{n} passages across {count} work(s) would be deleted for good."
+        " Send again with confirm to do it.",
+    "folders.not_opened":
+        "The folder chooser did not open. Say “add ~/Movies to my media"
+        " folders” instead.",
+    "server.samples": "Fetching the samples — about {total_mb} MB.",
+    "server.which_one": "which one? n starts at 1",
+    "server.cannot_read": "cannot read: {e}",
+    "server.text_or_path": "text or path required",
+    "server.untitled": "an untitled document",
+    "server.no_time": "could not read a time",
+    "server.say_when": "say when, e.g. 'in 2 hours' or 'at 3pm'",
+    "server.standing_in": " — standing in",
+    "desk.done_one": "All right — I've cleared it from my desk.",
+    "desk.done_many": "All right — I've cleared them from my desk.",
+
+    # the natural voices
+    "voices.only_mac": "they run only on a Mac",
+    "voices.old_macos": "they need macOS 15 or later",
+    "voices.other_chip": "this Mac's processor is not one they are built for",
+    "voices.old_chip": "this Mac's processor is too old for them",
+    "voices.unsupported": "Not available on this Mac: {supported}.",
+    "voices.fetching":
+        "Downloading, once: {done:.0f} of {total:.0f} MB. This Mac's "
+        "voice speaks meanwhile.",
+    "voices.failed":
+        "The download failed ({error}). This Mac's voice speaks "
+        "meanwhile; choose one to try again.",
+    "voices.missing":
+        "Made on this Mac. Choosing one downloads them once, about "
+        "{download_mb} MB.",
+    "voices.ready": "Made on this Mac; nothing you hear leaves it.",
+    "voices.file_large": "a file was larger than it should be",
+    "voices.file_sum": "a file did not match its checksum",
+    "voices.no_program": "the program was not in the download",
+    "voices.mine": "My voice",
+    "voices.empty": "That file is empty.",
+    "voices.recording":
+        "That is a recording, not a voice file. This model cannot make "
+        "a voice from a recording on this Mac; it takes a .safetensors "
+        "voice file.",
+    "voices.not_voice": "That is not a voice file.",
+    "voices.not_safetensors": "That is not a voice file (a .safetensors file).",
+    "voices.holds_none": "That file holds no voice.",
+    "voices.holds_other": "That file holds something other than a voice.",
+    "voices.damaged": "That file is damaged.",
+    "voices.not_yet":
+        "The natural voices are not on this Mac yet, so the file cannot"
+        " be tried. They are downloading now; add it again in a minute.",
+    "voices.name_taken":
+        "There is already a voice called {name}. Rename the file and "
+        "add it again.",
+    "voices.already": "That voice is already here.",
+    "voices.unusable": "That file is not a voice this model can use.",
+    "voices.not_yours": "That is not one of the voices you added.",
+    "voices.added": "Added {name}.",
+    "voices.removed": "Removed {name}.",
+    "voices.that": "that voice",
+
+    # dictation
+    "dictation.needs_tools":
+        "Dictation needs Apple's Command Line Tools: run xcode-select "
+        "--install in Terminal.",
+    "dictation.build_slow": "Building the recognizer took too long.",
+    "dictation.no_reason": "no reason given",
+    "dictation.not_built": "The recognizer did not build: {last}",
+    "dictation.not_signed": "The recognizer could not be signed: {last}",
+    "dictation.not_audio": "That was not a recording.",
+    "dictation.no_answer": "No answer from the recognizer.",
+    "dictation.stopped": "The recognizer stopped without an answer.",
+    "dictation.not_heard": "Not recognised.",
+
+    # what Mati asks once, and what it says to the answer
+    "asks.never": "All right — I will not ask again.",
+    "asks.place.kept":
+        "{label} — I will remember that. Ask me about the weather "
+        "whenever you like.",
+    "asks.voice.default":
+        " I will use {assistant_name}'s default voice; there are "
+        "{count} to choose from in settings.",
+    "asks.voice.on": "I will read my replies out loud from now on.",
+    "asks.idle.on":
+        "I will use quiet moments to tidy what I know. Nothing leaves "
+        "this machine, and you can stop it in settings.",
+    "asks.idle.off": "I will stay idle unless you ask me for something.",
+    "asks.interrupt.on":
+        "I will speak up when something is due. Not during quiet hours "
+        "— those win over this.",
+    "asks.interrupt.off": "I will keep things until you ask.",
+    "asks.reading.how":
+        "Good — drop a plain text file in the library terminal with "
+        "`read <path>`, and I will tell you how long it will take "
+        "before I start.",
+    "asks.encyclopedia.how":
+        "Good. Two things, both one-off: install kiwix-serve, and put a"
+        " .zim file in my encyclopedias folder — Encyclopedia, under "
+        "Commands, shows you where it is and what is missing. The "
+        "subject builds are small; mathematics is under 60 MB. Nothing "
+        "about it goes online once it is there.",
+    "asks.encyclopedia.off":
+        "All right — I will answer from what I know instead.",
+    "asks.encyclopedia.ask":
+        "I do not have an encyclopedia on this machine, so I answered "
+        "from memory. Would you like me to be able to look things up "
+        "offline?",
+    "asks.place.ask":
+        "Where are you? I only need it once, and it stays on this machine.",
+    "asks.voice.ask": "Would you like me to read my replies out loud?",
+    "asks.idle.ask":
+        "May I use quiet moments to go over what I know? It costs "
+        "battery, and nothing leaves this machine.",
+    "asks.interrupt.ask":
+        "Something is due. May I tell you when things come up, or "
+        "should I wait until you ask?",
+    "asks.reading.ask":
+        "Is there anything you would like me to read? I can study a "
+        "text file in the background.",
+
+    # what Mati says before a reply, and instead of one
+    "clarify.ask":
+        "Before I answer — I've had this wrong before, and what you "
+        "told me was: “{said}”  Is that still right?",
+    "voice.none_fits":
+        "I do keep memories between conversations, and {n} of them "
+        "surfaced just now. I can't tie any of them to what you're "
+        "asking, though. Give me a word from it?",
+    "voice.none_here":
+        "I keep memories between conversations — that part is real. I "
+        "just don't have anything on hand for this one. Tell me a "
+        "detail and I'll look again.",
+    "memory.first":
+        "This is our first conversation, so there is nothing in it yet "
+        "— but what we say stays with me.",
+    "memory.kept": "Yes. What we say stays with me between conversations.",
+    "memory.count": "{kept:,}, going back about {age}.",
+    "memory.no_reply_yet": "I do not have an earlier reply to show you yet.",
+    "memory.came_back_empty":
+        "I went looking for that and came back with nothing I can stand"
+        " behind. Ask me again with a word you are sure is in it, or "
+        "tell me and I will keep it.",
+    "memory.hours_one": "{count} hour",
+    "memory.hours_many": "{count} hours",
+    "memory.days_one": "{count} day",
+    "memory.days_many": "{count} days",
+    "memory.weeks_one": "{count} week",
+    "memory.weeks_many": "{count} weeks",
+    "memory.months_one": "{count} month",
+    "memory.months_many": "{count} months",
+    "segue.urgent": "Before you go — you asked me to tell you: {body}",
+
+    # how long something would take to read
+    "intake.short": "That is short — {words} words. I can take it in now.",
+    "intake.hours": "about {wall:.0f} hours",
+    "intake.days": "about {wall:.1f} days",
+    "intake.long":
+        "That is {words:,} words, roughly {passages:,} passages. "
+        "Reading it properly takes {when} of quiet time, because I take"
+        " each passage in separately and only while nothing else is "
+        "happening. I can summarise it now and read it in the "
+        "background.",
+
+    # greetings
+    "greet.morning": "Good morning",
+    "greet.afternoon": "Good afternoon",
+    "greet.evening": "Good evening",
+    "greet.hello": "Hello",
+    "rapport.hello": "{hello}. I am here.",
+    "rapport.hello_name": "{hello}, {who}. I am here.",
+    "rapport.who_i_am":
+        "I am {name}. I run entirely on this computer, I make no "
+        "outbound network connections by default, and what I hold is "
+        "stored here and changes as we talk.",
+    "rapport.you_are": "You are {who}.",
+    "rapport.no_name":
+        "I do not have your name yet — tell me and I will keep it.",
+    "rapport.name_missed":
+        "Hello. I did not catch the name — say it again and I will keep it.",
+    "rapport.taken":
+        "Hello, {said}. I will file this under your name; I have no way"
+        " to check it, so I am taking your word.",
+
+    # what Mati says while it thinks
+    "smalltalk.hey": "Hey.",
+    "smalltalk.hi": "Hi.",
+    "smalltalk.hello": "Hello.",
+    "smalltalk.hey_there": "Hey there.",
+    "smalltalk.think": "Let me think.",
+    "smalltalk.hm": "Hm.",
+    "smalltalk.sit": "Let me sit with that a second.",
+    "smalltalk.sure": "Sure thing.",
+    "smalltalk.of_course": "Of course.",
+    "smalltalk.right": "Right.",
+    "smalltalk.on_it": "On it.",
+    "smalltalk.look": "Let me look.",
+    "smalltalk.here": "Here you go.",
+    "smalltalk.moment": "One moment.",
+    "smalltalk.second": "Give me a second.",
+    "smalltalk.together": "Let me pull that together.",
+
+    # a voice's own demo, and what is on the screen
+    "speech.this_voice": "this voice",
+    "speech.demo_added": "Hello! This is {who}, the voice you added.",
+    "speech.demo": "Hello! I'm {who}. This is how I sound.",
+    "speech.demo_mac": "Hello! My name is {name}.",
+    "speech.code": "some code",
+    "speech.screen": "It is on the screen.",
+    "speech.there_is": "There's {bits} on the screen.",
+    "speech.list_one": "a list of {count}",
+    "speech.list_many": "a list of {count}",
+    "speech.table_one": "a table with {count} row",
+    "speech.table_many": "a table with {count} rows",
+
+    # the encyclopedia on this machine
+    "encyclopedia.not_http":
+        "the encyclopedia must be plain http on this machine, not {scheme!r}",
+    "encyclopedia.not_here":
+        "the encyclopedia must be on this machine; {host!r} is somewhere else",
+    "encyclopedia.none":
+        "I have no encyclopedia. It needs the kiwix-serve program and "
+        "at least one .zim file — I ship neither, and nothing about "
+        "this goes online once it is set up.",
+    "encyclopedia.no_files":
+        "kiwix-serve is installed, but there are no .zim files in "
+        "{zim_dir} yet.",
+    "encyclopedia.no_program_one":
+        "I can see {count} encyclopedia file but not the kiwix-serve "
+        "program needed to read them.",
+    "encyclopedia.no_program_many":
+        "I can see {count} encyclopedia files but not the kiwix-serve "
+        "program needed to read them.",
+    "encyclopedia.have_one":
+        "I have {count} offline encyclopedia here — {names} — {mb:.0f} "
+        "MB in all, and I can search the full text without going "
+        "online.",
+    "encyclopedia.have_many":
+        "I have {count} offline encyclopedias here — {names} — {mb:.0f}"
+        " MB in all, and I can search the full text without going "
+        "online.",
+    "encyclopedia.kind.mini": "article introductions",
+    "encyclopedia.kind.nopic": "full text",
+    "encyclopedia.kind.maxi": "full text with pictures",
+    "encyclopedia.when": "{month} {year}",
+    "encyclopedia.title":
+        "Encyclopedia of {subject} ({source}, {what}, {when})",
+
+    # addresses and news feeds
+    "outbound.no_host": "that has no host",
+    "outbound.local": "that address is on this machine, not the world",
+    "outbound.resolves_local": "{host} resolves to this machine or its network",
+    "outbound.unresolved": "{host} did not resolve",
+    "outbound.no_connection": "could not connect to {host}",
+    "outbound.only_http": "only http and https addresses",
+    "outbound.need_http": "that has to be an http or https address",
+    "outbound.not_found": "that address could not be found ({name})",
+    "feeds.already": "already subscribed",
+    "feeds.added": "subscribed to {name}",
+    "feeds.page_down": "that page could not be read ({name})",
+    "feeds.is_one": "that page is already a feed",
+    "feeds.published": "the page publishes one",
+    "feeds.known": "a known feed address for that site",
+    "feeds.none": "that page does not publish a feed",
+    "feeds.silent": "that page says nothing about itself",
+    "feeds.down": "could not reach {feed_url} ({name})",
+    "feeds.bad": "{feed_url} is not readable XML",
+
+    # what the picture is doing, as its tooltip
+    "expression.attending": "you have my attention",
+    "expression.thinking": "working on it",
+    "expression.away": "busy with something of its own",
+    "expression.dreaming": "dream cycle running; NOT the idle animation",
+    "expression.asleep":
+        "asleep — the field is snapshotted and let go, but Mati is still here",
+    "expression.shutdown":
+        "not running — memories snapshotted, safe to copy away",
+    "expression.locked": "vault sealed, waiting to be let in",
+    "expression.idle": "awake, nothing in hand",
 }
 
 ANSWERS = {

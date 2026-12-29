@@ -35,6 +35,7 @@ import socket
 import urllib.error
 import urllib.parse
 import urllib.request
+from .text import t
 
 
 class Refused(OSError):
@@ -76,15 +77,15 @@ def host_refused(host):
     """
     h = (host or "").strip().lower().strip("[]").rstrip(".")
     if not h:
-        return "that has no host"
+        return t("outbound.no_host")
     ip = literal_ip(h)
     if ip is not None:
         return None if _is_world(ip) else (
-            "that address is on this machine, not the world")
+            t("outbound.local"))
     if (h == "localhost" or h.endswith(".localhost") or h.endswith(".local")
             or h.endswith(".internal") or h.endswith(".lan")
             or h.endswith(".home.arpa") or "." not in h):
-        return "that address is on this machine, not the world"
+        return t("outbound.local")
     return None
 
 
@@ -101,10 +102,10 @@ def resolve_public(host, port):
     out = []
     for family, _type, _proto, _name, sockaddr in infos:
         if not _is_world(ipaddress.ip_address(sockaddr[0].split("%")[0])):
-            raise Refused(f"{host} resolves to this machine or its network")
+            raise Refused(t("outbound.resolves_local", host=host))
         out.append((family, sockaddr))
     if not out:
-        raise Refused(f"{host} did not resolve")
+        raise Refused(t("outbound.unresolved", host=host))
     return out
 
 
@@ -125,7 +126,7 @@ def _connect_public(address, timeout=socket._GLOBAL_DEFAULT_TIMEOUT,
         except OSError as e:
             err = e
             sock.close()
-    raise err or Refused(f"could not connect to {host}")
+    raise err or Refused(t("outbound.no_connection", host=host))
 
 
 class _HTTPConnection(http.client.HTTPConnection):
@@ -176,7 +177,7 @@ def urlopen(url, data=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
     target = url.full_url if isinstance(url, urllib.request.Request) else url
     scheme = urllib.parse.urlparse(target).scheme.lower()
     if scheme not in ("http", "https"):
-        raise urllib.error.URLError(Refused("only http and https addresses"))
+        raise urllib.error.URLError(Refused(t("outbound.only_http")))
     return _OPENER.open(url, data=data, timeout=timeout)
 
 
@@ -185,12 +186,12 @@ def check_url(url):
     itself — a media player. Resolves the name; refuses anything local."""
     u = urllib.parse.urlparse(url or "")
     if u.scheme.lower() not in ("http", "https") or not u.hostname:
-        return False, "that has to be an http or https address"
+        return False, t("outbound.need_http")
     try:
         resolve_public(u.hostname, u.port or (443 if u.scheme == "https"
                                               else 80))
     except Refused as e:
         return False, str(e)
     except OSError as e:
-        return False, f"that address could not be found ({type(e).__name__})"
+        return False, t("outbound.not_found", name=type(e).__name__)
     return True, "ok"

@@ -130,7 +130,7 @@ def answer(text_in):
     # Only now: a decline the handler had no specific use for.
     if _declined(text):
         clear()
-        return "All right — I will not ask again."
+        return t("asks.never")
     return None                      # stays pending; nothing stored
 
 
@@ -155,8 +155,7 @@ def _place(text):
     label = weather.set_place(text)
     if not label:
         return None
-    return (f"{label} — I will remember that. Ask me about the weather "
-            "whenever you like.")
+    return (t("asks.place.kept", label=label))
 
 
 _YES = ("yes", "yeah", "yep", "sure", "ok", "okay", "please", "go ahead",
@@ -204,9 +203,9 @@ def _voice(text):
     from . import config as _C, speech
     _C.save_settings(voice_on=True)
     got = speech.voices()
-    extra = f" I will use {_C.assistant_name()}'s default voice; " \
-            f"there are {len(got)} to choose from in settings." if got else ""
-    return "I will read my replies out loud from now on." + extra
+    extra = t("asks.voice.default", assistant_name=_C.assistant_name(),
+              count=len(got)) if got else ""
+    return t("asks.voice.on") + extra
 
 
 @handler("idle")
@@ -221,9 +220,8 @@ def _idle(text):
         return None
     _C.save_settings(idle_work=bool(yes))
     if yes:
-        return ("I will use quiet moments to tidy what I know. Nothing "
-                "leaves this machine, and you can stop it in settings.")
-    return "I will stay idle unless you ask me for something."
+        return (t("asks.idle.on"))
+    return t("asks.idle.off")
 
 
 @handler("interrupt")
@@ -238,9 +236,8 @@ def _interrupt(text):
     for kind in ("interrupt.reminder", "interrupt.finding"):
         schedule.set_consent(kind, "on" if yes else "off")
     if yes:
-        return ("I will speak up when something is due. Not during quiet "
-                "hours — those win over this.")
-    return "I will keep things until you ask."
+        return (t("asks.interrupt.on"))
+    return t("asks.interrupt.off")
 
 
 @handler("reading")
@@ -249,9 +246,7 @@ def _reading(text):
     chunk means a book is hours of background work, and someone who says yes
     deserves to know that before it begins rather than after."""
     if _said_yes(text):
-        return ("Good — drop a plain text file in the library terminal with "
-                "`read <path>`, and I will tell you how long it will take "
-                "before I start.")
+        return (t("asks.reading.how"))
     return None
 
 
@@ -265,14 +260,10 @@ def _encyclopedia(text):
     from . import config as _C
     if _said_yes(text):
         _C.save_settings(encyclopedia_wanted=True)
-        return ("Good. Two things, both one-off: install kiwix-serve, and put "
-                "a .zim file in my encyclopedias folder — Encyclopedia, under "
-                "Commands, shows you where it is and what is missing. The "
-                "subject builds are small; mathematics is under 60 MB. Nothing "
-                "about it goes online once it is there.")
+        return (t("asks.encyclopedia.how"))
     if _declined(text):
         _C.save_settings(encyclopedia_wanted=False)
-        return "All right — I will answer from what I know instead."
+        return t("asks.encyclopedia.off")
     return None
 
 
@@ -324,9 +315,7 @@ def ask_encyclopedia_if_needed():
         return False
     _C.save_settings(encyclopedia_asked=True)
     return raise_("encyclopedia",
-                  "I do not have an encyclopedia on this machine, so I "
-                  "answered from memory. Would you like me to be able to "
-                  "look things up offline?")
+                  t("asks.encyclopedia.ask"))
 
 
 def ask_place_if_needed():
@@ -334,8 +323,7 @@ def ask_place_if_needed():
     from . import weather
     if weather.where():
         return False
-    return raise_("place", "Where are you? I only need it once, and it stays "
-                           "on this machine.")
+    return raise_("place", t("asks.place.ask"))
 
 
 def ask_voice_if_needed():
@@ -350,7 +338,7 @@ def ask_voice_if_needed():
     if exchanges_today() < AFTER_VOICE:
         return False
     _C.save_settings(voice_asked=True)
-    return raise_("voice", "Would you like me to read my replies out loud?")
+    return raise_("voice", t("asks.voice.ask"))
 
 
 def ask_idle_if_needed():
@@ -360,8 +348,7 @@ def ask_idle_if_needed():
     if s.get("idle_work") is not None or s.get("idle_asked"):
         return False
     _C.save_settings(idle_asked=True)
-    return raise_("idle", "May I use quiet moments to go over what I know? "
-                          "It costs battery, and nothing leaves this machine.")
+    return raise_("idle", t("asks.idle.ask"))
 
 
 def ask_interrupt_if_needed():
@@ -374,8 +361,7 @@ def ask_interrupt_if_needed():
            ("interrupt.reminder", "interrupt.finding")):
         return False
     _C.save_settings(interrupt_asked=True)
-    return raise_("interrupt", "Something is due. May I tell you when things "
-                               "come up, or should I wait until you ask?")
+    return raise_("interrupt", t("asks.interrupt.ask"))
 
 
 def ask_reading_if_needed():
@@ -386,8 +372,7 @@ def ask_reading_if_needed():
     if exchanges_today() < AFTER_READING:
         return False
     _C.save_settings(reading_asked=True)
-    return raise_("reading", "Is there anything you would like me to read? "
-                             "I can study a text file in the background.")
+    return raise_("reading", t("asks.reading.ask"))
 
 
 def main(argv=None):

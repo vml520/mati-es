@@ -36,6 +36,7 @@ step counts into episodes). This is defence in depth, not a substitute.
 """
 
 import re
+from .text import t
 
 # Tokens that only appear in a reply because the block put them there. `basin`
 # and `coherence` are ordinary English words, which is a real risk — mitigated
@@ -327,12 +328,8 @@ def _instead_of_denial(memories=None):
     """
     if memories:
         n = int(memories)
-        return (f"I do keep memories between conversations, and "
-                f"{n} of them surfaced just now. I can't tie any of them to "
-                f"what you're asking, though. Give me a word from it?")
-    return ("I keep memories between conversations — that part is real. "
-            "I just don't have anything on hand for this one. "
-            "Tell me a detail and I'll look again.")
+        return (t("voice.none_fits", n=n))
+    return (t("voice.none_here"))
 
 
 # ── The safeguards, as switches (`model_settings`) ──────────────────────────

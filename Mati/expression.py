@@ -43,8 +43,11 @@ arrives the moment has passed. A frontend raises it locally on first
 keystroke.
 
 ⚠️ **NO LEGEND, EVER.** If a user has to be told what a state means, it
-failed. `meaning` is for developers and the record; it must not be rendered.
+failed. `meaning` is for developers and the record. The window shows it only as
+the tooltip of the picture, in the person's language (`expression.<clip>`).
 """
+
+from .text import t
 
 # ── the clips ───────────────────────────────────────────────────────────────
 #
@@ -351,6 +354,7 @@ def read(stage=None, info=None, was=None):
         name = "shutdown"
 
     out = {"name": name, "clip": name, **CLIPS[name]}
+    out["meaning"] = t(f"expression.{name}")
     # `also` kept as the key so nothing downstream has to change, but it now
     # carries MOMENT names ("challenging"), not clip names ("standing").
     out["also"] = moments

@@ -70,6 +70,7 @@ import sqlite3
 import time
 
 from . import bridge, schedule, accents
+from .text import t as _t
 
 URGENT = "urgent"
 WAITING = "waiting"
@@ -368,7 +369,7 @@ def line(offer):
     # `schedule.pending` — things the person ASKED to be told. A reminder that
     # is not said is not a reminder, so these are not recitation and they stay.
     if offer["tier"] == URGENT:
-        return f"Before you go — you asked me to tell you: {body}"
+        return _t("segue.urgent", body=body)
     if offer["tier"] == WAITING:
         # ⚠️ NO "Since it came up —" PREFIX. This tier is a SCHEDULED delivery
         # from `schedule.pending`, selected because it was DUE, not because it
