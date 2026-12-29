@@ -7,6 +7,7 @@ Runs no model and opens no store.
 """
 
 import io
+import json
 import os
 import re
 import string
@@ -79,6 +80,49 @@ class UsedByTheCode(unittest.TestCase):
         used |= {"setup.place.units.metric", "setup.place.units.imperial"}
         have = {k for k in (*en.TEXT, *en.ANSWERS) if k.startswith("setup.")}
         self.assertEqual(used, have)
+
+
+class ThePage(unittest.TestCase):
+    """`app/index.html`, which the server fills in with the `app.` lines."""
+
+    def setUp(self):
+        with open(os.path.join(HERE, "..", "app", "index.html"),
+                  encoding="utf-8") as f:
+            self.source = f.read()
+        self.lines = {k for k in en.TEXT if k.startswith("app.")}
+
+    def test_it_asks_only_for_lines_that_exist_and_uses_all_of_them(self):
+        used = set(re.findall(r"\{\{(app\.[\w.]+)\}\}", self.source))
+        used |= set(re.findall(r'"(app\.[\w.]+\w)"', self.source))
+        used.discard("app.webmanifest")          # a file, not a line
+        for stem in re.findall(r'\bTn\("(app\.[\w.]+)"', self.source):
+            used -= {stem}
+            used |= {stem + "_one", stem + "_many"}
+        fired = re.search(r"WHAT_FIRED = \[(.*?)\]", self.source, re.S).group(1)
+        used |= {"app.fired." + k for k in re.findall(r'"(\w+)"', fired)}
+        self.assertEqual(used, self.lines)
+
+    def test_its_lines_have_no_format_the_script_cannot_do(self):
+        for code, m in text.LANGUAGES.items():
+            for key in self.lines:
+                with self.subTest(language=code, line=key):
+                    self.assertEqual(re.findall(r"\{[^{}]*\W[^{}]*\}|\{\{|\}\}",
+                                                m.TEXT[key]), [])
+
+    def test_nothing_is_left_to_fill_in_and_the_script_gets_its_table(self):
+        for code in text.LANGUAGES:
+            with self.subTest(language=code), \
+                    mock.patch.object(config, "language", return_value=code):
+                got = text.page(self.source)
+                self.assertNotRegex(got, r"\{\{[\w.]+\}\}")
+                table = re.search(r'id="text">(.*?)</script>', got, re.S)
+                self.assertEqual(set(json.loads(table.group(1))), self.lines)
+
+    def test_a_line_cannot_put_markup_in_the_page(self):
+        nasty = "</script><img src=x onerror=alert(1)>"
+        with mock.patch.dict(text.es.TEXT, {"app.done": nasty}), \
+                mock.patch.object(config, "language", return_value="es"):
+            self.assertNotIn(nasty, text.page(self.source))
 
 
 class InSpanish(unittest.TestCase):
