@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import re
 import sys
+from .text import t, tn
 
 # ── money ────────────────────────────────────────────────────────────────────
 # ⚠️ INTEGER CENTS THROUGHOUT, and never float dollars. The accountant's rule,
@@ -323,13 +324,13 @@ def missing(held):
     gaps = []
     for it in held.get("items", {}).values():
         if it["cents"] is None:
-            gaps.append(f"what you want to allow for {it['name']}")
+            gaps.append(t("budget.need.amount", name=it['name']))
         elif it["period"] is None:
-            gaps.append(f"whether {it['name']} is per day, week or month")
+            gaps.append(t("budget.need.period", name=it['name']))
     if not held.get("people"):
-        gaps.append("how many people it covers")
+        gaps.append(t("budget.need.people"))
     if not held.get("days"):
-        gaps.append("how long it should span")
+        gaps.append(t("budget.need.span"))
     return gaps
 
 
@@ -349,32 +350,35 @@ def say(held):
     lines = []
     for it in sorted(held["items"].values(), key=lambda i: i["name"]):
         if it["cents"] is None:
-            lines.append(f"  {it['name']} — no figure yet")
+            lines.append(t("budget.no_figure", name=it['name']))
             continue
         unit = []
         if it["per_person"]:
-            unit.append("per person")
+            unit.append(t("budget.per_person"))
         if it["period"]:
-            unit.append(f"per {it['period']}")
-        upto = "up to " if it["ranged"] else ""
-        lines.append(f"  {it['name']} — {upto}{_money(it['cents'])}"
+            unit.append(t("budget.per",
+                          period=t(f"money.period.{it['period']}")))
+        upto = t("budget.up_to") if it["ranged"] else ""
+        lines.append(t("budget.item", name=it["name"], upto=upto,
+                       amount=_money(it["cents"]))
                      + (" " + " ".join(unit) if unit else ""))
-    head = "Budget so far"
+    head = t("budget.head")
     if held.get("label"):
-        head += f" for {held['label']}"
+        head += t("budget.for", label=held["label"])
     if held.get("people"):
-        head += f", {held['people']} people"
+        head += tn("budget.people", held["people"])
     if held.get("days"):
         d = held["days"]
-        head += f", {d // 30} months" if d >= 60 else f", {d} days"
+        head += (t("budget.months", count=d // 30) if d >= 60
+                 else tn("budget.days", d))
     out = [head + ":"] + lines
     total = total_cents(held)
     if total is not None:
-        out.append(f"  total over the span — {_money(total)}")
+        out.append(t("budget.total", total=_money(total)))
     gaps = missing(held)
     if gaps:
         out.append("")
-        out.append(f"I still need {gaps[0]}.")
+        out.append(t("budget.still_need", gap=gaps[0]))
     return "\n".join(out)
 
 
@@ -383,17 +387,17 @@ def spoken(held):
     if not held or not held.get("items"):
         return ""
     n = len(held["items"])
-    what = "Your budget so far"
+    what = t("budget.yours")
     if held.get("label"):
-        what += f" for {held['label']}"
-    bits = [f"{count_words(n)} item{'' if n == 1 else 's'}"]
+        what += t("budget.for", label=held["label"])
+    bits = [tn("budget.items", (n, count_words(n)))]
     total = total_cents(held)
     if total is not None:
-        bits.append(f"{_money(total)} over the span")
-    out = f"{what} is on the screen: {', '.join(bits)}."
+        bits.append(t("budget.total_said", total=_money(total)))
+    out = t("budget.on_screen", what=what, list=', '.join(bits))
     gaps = missing(held)
     if gaps:
-        out += f" I still need {gaps[0]}."
+        out += " " + t("budget.still_need", gap=gaps[0])
     return out
 
 

@@ -40,6 +40,7 @@ import time
 
 from . import bridge
 from . import config as C
+from .text import t as _t
 
 B_TABLE = "budgets"
 S_TABLE = "spending"
@@ -589,21 +590,21 @@ def is_a_good_price(item, cents, db_path=None):
     """
     cents = to_cents(cents)
     if cents is None:
-        return ("unknown", "I could not read that price.")
+        return ("unknown", _t("money.price.unreadable"))
     h = [r["cents"] for r in history(item, db_path=db_path)]
     if len(h) < 3:
         # ⚠️ Two observations cannot establish "typical". Refusing here is the
         # difference between a record and an opinion.
-        return ("unknown", f"I have only seen {len(h)} price(s) for that.")
+        return ("unknown", _t("money.price.few", count=len(h)))
     lo, hi = min(h), max(h)
     mid = sorted(h)[len(h) // 2]
     if cents <= lo:
-        return ("lowest", f"that is the lowest I have seen, under {money(lo)}.")
+        return ("lowest", _t("money.price.lowest", lo=money(lo)))
     if cents < mid:
-        return ("good", f"below the {money(mid)} I usually see.")
+        return ("good", _t("money.price.good", mid=money(mid)))
     if cents <= hi:
-        return ("typical", f"about the {money(mid)} I usually see.")
-    return ("high", f"above the {money(hi)} I have seen it at.")
+        return ("typical", _t("money.price.typical", mid=money(mid)))
+    return ("high", _t("money.price.high", hi=money(hi)))
 
 
 # ── deals: local circulars, then the feeds ───────────────────────────────────
@@ -743,15 +744,17 @@ def line(db_path=None):
     over = over_budget(db_path=db_path)
     if over:
         b = over[0]
-        bits.append(f"{b['name']} is {money(-b['left_c'])} over")
+        bits.append(_t("money.over", name=b['name'],
+                       value=money(-b['left_c'])))
     else:
         live = [b for b in budgets(db_path=db_path) if b["left_c"] is not None]
         if live:
             b = min(live, key=lambda x: x["left_c"])
-            bits.append(f"{money(b['left_c'])} left in {b['name']}")
+            bits.append(_t("money.left", left_c=money(b['left_c']),
+                           name=b['name']))
     due = due_soon(days=7, db_path=db_path)
     if due:
-        bits.append(f"{len(due)} payment(s) due this week")
+        bits.append(_t("money.due", count=len(due)))
     return "; ".join(bits)
 
 
@@ -1001,7 +1004,8 @@ def hears_money(text_in):
         # a request Mati cannot honour — and inventing either is how a number
         # nobody chose ends up governing their spending.
         if cents is None or not name:
-            missing = "an amount" if cents is None else "what it is for"
+            missing = _t("money.need.amount" if cents is None
+                         else "money.need.for")
             return {"verb": "unclear", "why": missing, "kind": "budget"}
         return {"verb": "budget", "name": name, "cents": cents,
                 "period": period}
@@ -1013,7 +1017,8 @@ def hears_money(text_in):
     if verbs and cents is None:
         if (any(m.group("verb").lower() in _MONEY_ONLY for m in verbs)
                 and not _NOT_MONEY.search(t)):
-            return {"verb": "unclear", "why": "how much", "kind": "spend"}
+            return {"verb": "unclear", "why": _t("money.need.how_much"),
+                    "kind": "spend"}
         return None
     if verbs:
         at = _AT.search(t)
@@ -1040,10 +1045,8 @@ def act(req, db_path=None):
         # can arrive half-formed any day. Guessing an amount is how a number
         # nobody chose starts governing their spending.
         if req.get("kind") == "budget":
-            return (f"I can set that up — I just need {req.get('why')}. "
-                    f"Say it like “a grocery budget of 400 a month”.")
-        return (f"I can record that — I just need {req.get('why')}. "
-                f"Say it like “I spent 24.50 at Safeway on groceries”.")
+            return (_t("money.budget.unclear", why=req.get('why')))
+        return (_t("money.spend.unclear", why=req.get('why')))
 
     if verb == "budget":
         name = set_budget(req["name"], req["cents"], period=req["period"],
@@ -1054,14 +1057,13 @@ def act(req, db_path=None):
             # Mati read badly out of a longer sentence — a budget called "lunch
             # that can cover from", say — so the useful answer asks what to
             # call it, not that something failed.
-            return (f"I have {money(req['cents'])} a {req['period']}, but I "
-                    f"am not sure what to call it. What should this budget "
-                    f"be named?")
+            return (_t("money.budget.no_name", cents=money(req['cents']),
+                       period=_t(f"money.period.{req['period']}")))
         # ⚠️ READS BACK THE NUMBER IT STORED, not the one it was given. An
         # amount that failed `to_cents` and an amount that rounded are both
         # visible this way, which is the point of integer cents.
-        return (f"{money(req['cents'])} a {req['period']} for {name}. "
-                f"Tell me what you spend and I will keep the running total.")
+        return (_t("money.budget.set", cents=money(req['cents']),
+                   period=_t(f"money.period.{req['period']}"), name=name))
 
     if verb == "spend":
         # ⚠️ ATTACH TO AN EXISTING ENVELOPE RATHER THAN INVENT ONE. A purchase
@@ -1081,21 +1083,24 @@ def act(req, db_path=None):
             # ⚠️ THE AMOUNT IS THE ONE THING ONLY THEY KNOW, so ask for it
             # rather than announcing a failure and dropping the spend. Silence
             # about money is how "no data" becomes "spent nothing".
-            where = (f" at {req['merchant']}" if req.get("merchant")
-                     else (f" on {req['item']}" if req.get("item") else ""))
-            return f"How much was that{where}? I did not catch the amount."
-        said = f"Recorded {money(req['cents'])}"
+            where = (_t("money.at", merchant=req["merchant"])
+                     if req.get("merchant")
+                     else _t("money.on", item=req["item"])
+                     if req.get("item") else "")
+            return _t("money.spend.how_much", where=where)
+        said = _t("money.recorded", cents=money(req["cents"]))
         if req.get("merchant"):
-            said += f" at {req['merchant']}"
+            said += _t("money.at", merchant=req["merchant"])
         if budget:
             left = remaining(budget, db_path=db_path)
             if left:
                 cents_left, limit_c = left
-                said += (f", against {budget} — {money(cents_left)} left of "
-                         f"{money(limit_c)}")
+                said += (_t("money.spend.against", budget=budget,
+                            cents_left=money(cents_left),
+                            limit_c=money(limit_c)))
         elif item:
             # ⚠️ SAYS IT IS UNFILED rather than silently losing the category.
-            said += f" for {req['item']}, with no budget by that name"
+            said += _t("money.spend.no_budget", item=req['item'])
         return said + "."
     return None
 

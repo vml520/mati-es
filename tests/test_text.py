@@ -7,6 +7,7 @@ Runs no model and opens no store.
 """
 
 import ast
+import datetime as dt
 import io
 import json
 import os
@@ -19,7 +20,7 @@ from unittest import mock
 
 os.environ["MATI_HOME"] = tempfile.mkdtemp(prefix="mati-text-")
 
-from Mati import config, setup, text  # noqa: E402
+from Mati import asks, config, projects, report, setup, text  # noqa: E402
 from Mati.text import en  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,9 +31,13 @@ def placeholders(line):
     """What a line has filled in, with its format: {"time:%H:%M"}.
 
     ⚠️ THE FORMAT COUNTS. `{size}` where English has `{size:.0f}` would show a
-    person "61.38291 MB".
+    person "61.38291 MB". In a date only the parts count: `%-d %B` is
+    `%-d de %B` in Spanish.
     """
-    return {f"{name}!{conv or ''}:{spec}"
+    def parts(spec):
+        return " ".join(sorted(re.findall(r"%-?\w", spec))) or spec
+
+    return {f"{name}!{conv or ''}:{parts(spec or '')}"
             for _, name, spec, conv in string.Formatter().parse(line)
             if name is not None}
 
@@ -53,8 +58,8 @@ class SameLines(unittest.TestCase):
         for code, m in OTHERS.items():
             for key in set(en.TEXT) & set(m.TEXT):
                 with self.subTest(language=code, line=key):
-                    self.assertEqual(placeholders(en.TEXT[key]),
-                                     placeholders(m.TEXT[key]))
+                    self.assertEqual(shared(key, en.TEXT[key]),
+                                     shared(key, m.TEXT[key]))
 
     def test_no_line_is_empty(self):
         for code, m in text.LANGUAGES.items():
@@ -72,8 +77,17 @@ class SameLines(unittest.TestCase):
             self.assertEqual(sorted(names), sorted(set(names)), code)
 
 
+def shared(key, line):
+    """`placeholders`, less the ones a language may leave out.
+
+    The line for exactly one may say "un recordatorio" with no number in it.
+    """
+    out = placeholders(line)
+    return out - {"count!:"} if key.endswith("_one") else out
+
+
 def calls():
-    """Every `t(...)` and `answers(...)` in the code: (where, call)."""
+    """Every `t(...)`, `tn(...)` and `answers(...)` in the code: (where, call)."""
     root = os.path.join(HERE, "..", "Mati")
     for folder, _, files in os.walk(root):
         for name in files:
@@ -84,7 +98,7 @@ def calls():
                 for node in ast.walk(tree):
                     if (isinstance(node, ast.Call)
                             and isinstance(node.func, ast.Name)
-                            and node.func.id in ("t", "_t", "answers")
+                            and node.func.id in ("t", "_t", "tn", "answers")
                             and node.args):
                         yield f"{name}:{node.lineno}", node
 
@@ -98,15 +112,23 @@ def keys(node):
         return [re.escape(node.value)]
     if isinstance(node, ast.JoinedStr):
         return ["".join(re.escape(p.value) if isinstance(p, ast.Constant)
-                        else r"[\w-]+" for p in node.values)]
+                        else r"[\w.-]+" for p in node.values)]
     return []
+
+
+def asked(call):
+    """`keys`, with both endings for a `tn(...)`."""
+    found = keys(call.args[0])
+    if call.func.id == "tn":
+        return [k + end for k in found for end in ("_one", "_many")]
+    return found
 
 
 class UsedByTheCode(unittest.TestCase):
     def test_the_code_asks_only_for_lines_that_exist(self):
         have = set(en.TEXT) | set(en.ANSWERS)
         for where, call in calls():
-            for pattern in keys(call.args[0]):
+            for pattern in asked(call):
                 with self.subTest(where=where, line=pattern):
                     self.assertTrue(
                         any(re.fullmatch(pattern, k) for k in have))
@@ -114,9 +136,11 @@ class UsedByTheCode(unittest.TestCase):
     def test_the_code_gives_a_line_what_it_has_to_fill_in(self):
         for where, call in calls():
             given = {k.arg for k in call.keywords}
+            if call.func.id == "tn":
+                given.add("count")
             if call.func.id == "answers" or None in given:
                 continue
-            for pattern in keys(call.args[0]):
+            for pattern in asked(call):
                 for key in (k for k in en.TEXT if re.fullmatch(pattern, k)):
                     with self.subTest(where=where, line=key):
                         wanted = {n for _, n, _, _ in
@@ -130,13 +154,13 @@ class UsedByTheCode(unittest.TestCase):
         root = os.path.join(HERE, "..", "Mati")
         for folder, _, files in os.walk(root):
             for name in files:
-                if name.endswith(".py") and os.path.basename(folder) != "text":
+                if name.endswith(".py") and name[:-3] not in text.LANGUAGES:
                     with open(os.path.join(folder, name),
                               encoding="utf-8") as f:
                         used |= set(re.findall(r'"([\w.-]+)"', f.read()))
         for _, call in calls():
-            if isinstance(call.args[0], ast.JoinedStr):
-                patterns += keys(call.args[0])
+            if isinstance(call.args[0], ast.JoinedStr) or call.func.id == "tn":
+                patterns += asked(call)
         for key in (*en.TEXT, *en.ANSWERS):
             if key.startswith("app."):
                 continue                     # `ThePage` looks after these
@@ -194,6 +218,78 @@ class ThePage(unittest.TestCase):
         with mock.patch.dict(text.es.TEXT, {"app.done": nasty}), \
                 mock.patch.object(config, "language", return_value="es"):
             self.assertNotIn(nasty, text.page(self.source))
+
+
+def speaking(code):
+    return mock.patch.object(config, "language", return_value=code)
+
+
+class Dates(unittest.TestCase):
+    def test_every_language_names_every_day_and_month(self):
+        for code, m in text.LANGUAGES.items():
+            for key, n in (("days", 7), ("days_short", 7), ("months", 12),
+                           ("months_short", 12)):
+                with self.subTest(language=code, line=key):
+                    self.assertEqual(len(m.TEXT[f"date.{key}"].split()), n)
+
+    def test_a_date_is_written_in_the_language(self):
+        when = dt.datetime(2026, 1, 7, 6, 5)              # a Wednesday
+        for code, said in (("en", "My report for Wednesday 7 January, "
+                                  "made at 06:05."),
+                           ("es", "Mi informe del miércoles 7 de enero, "
+                                  "hecho a las 06:05.")):
+            with self.subTest(language=code), speaking(code):
+                self.assertEqual(text.t("report.title", when=when), said)
+
+
+class ReadBack(unittest.TestCase):
+    """Text the code recognizes after it has been shown."""
+
+    def report(self, code):
+        sections = tuple((name, lambda db_path=None: ["x"])
+                         for name, _ in report.SECTIONS)
+        with speaking(code), mock.patch.object(report, "SECTIONS", sections):
+            return report.text(when=dt.datetime(2026, 1, 7, 6, 5))
+
+    def test_a_report_can_be_read_after_the_language_changes(self):
+        for wrote in text.LANGUAGES:
+            body = self.report(wrote)
+            for now in text.LANGUAGES:
+                with self.subTest(written=wrote, read=now), speaking(now):
+                    kept = report.for_person(body)
+                    for name in report.MATI_ONLY:
+                        self.assertNotIn(
+                            text.LANGUAGES[wrote].TEXT[name] + ":", kept)
+                    self.assertIn(
+                        text.LANGUAGES[wrote].TEXT["report.money"] + ":", kept)
+                    said = report.spoken(kept)
+                    self.assertIn(text.t("report.money.said"), said)
+                    self.assertIn(
+                        text.t("report.reminders.said_one", count="one"), said)
+
+    def test_its_own_lines_are_not_taken_for_advice(self):
+        for code, m in text.LANGUAGES.items():
+            for key in ("report.title", "projects.kept", "projects.kept_as",
+                        "projects.kept_one", "projects.kept_many",
+                        "projects.kept_parts", "projects.kept_under_one",
+                        "projects.kept_under_many", "projects.where",
+                        "projects.before_plan", "projects.planning"):
+                with self.subTest(language=code, line=key):
+                    self.assertTrue(projects._assistants_own(m.TEXT[key]))
+
+
+class YesAndNo(unittest.TestCase):
+    def test_a_question_can_be_answered_in_the_language_it_was_asked(self):
+        with speaking("es"):
+            for said in ("Sí", "sí, por favor", "Claro que sí", "si", "dale"):
+                with self.subTest(said=said):
+                    self.assertTrue(asks._said_yes(said))
+            for said in ("No", "no, gracias", "ahorita no"):
+                with self.subTest(said=said):
+                    self.assertTrue(asks._declined(said))
+                    self.assertFalse(asks._said_yes(said))
+            self.assertFalse(asks._said_yes("si puedo, mañana te digo"))
+            self.assertFalse(asks._said_yes("claro que no"))
 
 
 class InSpanish(unittest.TestCase):

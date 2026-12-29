@@ -15,9 +15,10 @@ deals near you" would be a claim about shops nobody looked at.
 from __future__ import annotations
 
 from . import config as C
+from .text import t
 
-# `date` and `short_date` are strftime patterns. The month's own word belongs to
-# the language, not to the country, so only the order is chosen here.
+# `date` and `short_date` name lines in `text/`. The words belong to the
+# language, not to the country, so only the order is chosen here.
 #
 # ⚠️ BOTH COUNTRIES WRITE MONEY AS $1,234.50. What the sign means is `currency`,
 # and stored amounts carry no currency: changing country relabels them and
@@ -28,7 +29,7 @@ _FACTS = {
                    "emergency": "911"},
         "units": "imperial",
         "currency": "USD", "money": "${}",
-        "date": "%-d %B", "short_date": "%-d %b",
+        "date": "date.day_month", "short_date": "date.day_month_short",
         "off": frozenset(),
     },
     "MX": {
@@ -39,7 +40,7 @@ _FACTS = {
                    "emergency": "911"},
         "units": "metric",
         "currency": "MXN", "money": "${}",
-        "date": "%-d %B", "short_date": "%-d %b",
+        "date": "date.day_month", "short_date": "date.day_month_short",
         # Flipp takes any five digits, and Mexican postal codes have five, so
         # it could answer a Mexican code with a US town's deals.
         "off": frozenset({"flipp"}),
@@ -89,4 +90,4 @@ def money(cents):
 
 def date(d, short=False):
     """A day and its month, in this country's order: "14 March", "14 Mar"."""
-    return d.strftime(_facts()["short_date" if short else "date"])
+    return t(_facts()["short_date" if short else "date"], d=d)

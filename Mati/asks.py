@@ -27,6 +27,7 @@ import argparse
 import sys
 
 from . import config as C
+from .text import answers, t
 
 KEY = "pending_ask"
 
@@ -139,7 +140,8 @@ _NO = ("no", "nope", "not now", "later", "skip", "never", "no thanks",
 
 def _declined(text):
     t = text.lower().strip(" .!?")
-    return t in _NO or t.startswith(("no ", "not now", "rather not", "skip"))
+    return (t in _NO or t in answers("no")
+            or t.startswith(("no ", "not now", "rather not", "skip")))
 
 
 # ── the asks themselves ─────────────────────────────────────────────────────
@@ -188,7 +190,9 @@ AFTER_READING = 8
 
 def _said_yes(text):
     t = text.lower().strip(" .!?")
-    return t in _YES or t.startswith(("yes", "yeah", "sure", "go ahead", "ok"))
+    return (t in _YES or t in answers("yes")
+            or t.startswith(("yes", "yeah", "sure", "go ahead", "ok"))
+            or t.startswith(tuple(answers("yes.start"))))
 
 
 @handler("voice")
@@ -286,7 +290,7 @@ def _project(text):
 def _report(text):
     from . import report
     if report.asks_for_report(text):
-        return report.show() or report.NOT_YET
+        return report.show() or report.not_yet()
     clear()
     return None
 
@@ -298,7 +302,7 @@ def ask_report_if_needed():
         clear()
     if not report.should_offer():
         return False
-    if raise_("report", report.OFFER):
+    if raise_("report", t("report.offer")):
         report.mark(offered=True)
         return True
     return False

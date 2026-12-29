@@ -304,20 +304,18 @@ def _speakable(text):
     return " ".join(out).strip()
 
 
-_NUMBERS = ("zero one two three four five six seven eight nine ten eleven "
-            "twelve thirteen fourteen fifteen sixteen seventeen eighteen "
-            "nineteen twenty").split()
-
-
 def count_words(n):
-    return _NUMBERS[n] if 0 <= n < len(_NUMBERS) else str(n)
+    from .text import t
+    numbers = t("speech.numbers").split()
+    return numbers[n] if 0 <= n < len(numbers) else str(n)
 
 
 def listed(parts):
+    from .text import t
     parts = [p for p in parts if p]
     if len(parts) < 2:
         return "".join(parts)
-    return ", ".join(parts[:-1]) + " and " + parts[-1]
+    return ", ".join(parts[:-1]) + t("speech.and") + parts[-1]
 
 
 _FENCE = re.compile(r"[ \t]{0,3}(```|~~~)")

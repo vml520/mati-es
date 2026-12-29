@@ -38,6 +38,7 @@ import datetime as _dt
 import re
 
 from . import bridge
+from .text import LANGUAGES, t, tn
 
 # Nothing older than this is "last night's thinking".
 REFLECT_HOURS = 20
@@ -140,8 +141,8 @@ def _news(db_path=None):
         # ⚠️ SAYS IT IS OLD RATHER THAN SAYING NOTHING. "No news" and "I have
         # not looked since Tuesday" are different facts and the person can act
         # on the second one.
-        return [f"nothing newer than {int(_C.WORLD_FRESH_HOURS)}h — "
-                f"I have {stale} older item(s) but they are not today's"]
+        return [t("report.stale",
+                  world_fresh_hours=int(_C.WORLD_FRESH_HOURS), stale=stale)]
     return out
 
 
@@ -160,11 +161,12 @@ def _agenda(db_path=None):
         return []
     out = []
     for e in evs[:MAX_PER_SECTION]:
-        t = _local_day(e["starts"])
-        when = t.strftime("%a %H:%M") if t else str(e["starts"])[:16]
-        if e.get("all_day"):
-            when = t.strftime("%a, all day") if t else when
-        title = e.get("title") or "(untitled)"
+        day = _local_day(e["starts"])
+        when = str(e["starts"])[:16]
+        if day:
+            when = t("report.all_day" if e.get("all_day")
+                     else "report.at", day=day)
+        title = e.get("title") or t("report.untitled")
         where = f" — {e['location']}" if e.get("location") else ""
         out.append(f"{when}  {title}{where}")
     return out
@@ -245,7 +247,7 @@ def _reminders_today(db_path=None):
         d = _dt.datetime.fromtimestamp(it["due_at"]).astimezone() \
             if it.get("due_at") else None
         when = ("" if d is None else f"{d:%H:%M}" if d.date() == today
-                else f"{d:%a} {region.date(d, short=True)} {d:%H:%M} (missed)")
+                else t("report.missed", d=d, date=region.date(d, short=True)))
         out.append(f"{when} — {_clip(what)}" if when else _clip(what))
     return out
 
@@ -284,10 +286,10 @@ def _reading(db_path=None):
         st = b.get("status")
         title = b.get("title", "")
         if st == "reading":
-            out.append(f"part way through {title} — "
-                       f"{b.get('done', 0):,} of {b.get('total', 0):,} passages")
+            out.append(t("report.part_way", title=title,
+                         done=b.get('done', 0), total=b.get('total', 0)))
         elif st in ("wanted", "suggested"):
-            out.append(f"waiting to read {title}")
+            out.append(t("report.waiting", title=title))
     return out
 
 
@@ -307,7 +309,7 @@ def _asking(db_path=None):
         return []
     # ⚠️ A COUNT, NOT THE LIST. 695 items sit parked; printing them would bury
     # the report, and they are held precisely because they wait for a subject.
-    return [f"{n} questions I am holding until their subject comes up"] if n else []
+    return [t("report.questions", n=n)] if n else []
 
 
 def _expected(db_path=None):
@@ -344,11 +346,11 @@ def _expected(db_path=None):
     if rate is None:
         return []
     hits = round(rate * resolved)
-    line = (f"of {resolved} predictions that have resolved, {hits} were right")
+    line = (t("report.predictions", resolved=resolved, hits=hits))
     # ⚠️ Say it plainly when it is bad. 1 in 10 is worth knowing, and a
     # briefing that reports only flattering numbers is not a briefing.
     if rate < 0.34:
-        line += " — I am not predicting this person well yet"
+        line += t("report.not_well")
     return [line]
 
 
@@ -362,32 +364,45 @@ def _condition(db_path=None, service=None):
     bits = []
     if f.get("lately"):
         top = sorted(f["lately"].items(), key=lambda kv: -kv[1])[:3]
-        bits.append("in the last week I have " +
+        bits.append(t("report.lately") +
                     ", ".join(f"{v} {k}" for k, v in top))
     if f.get("settledness_recent") is not None:
-        bits.append(f"my field has been settling at about "
-                    f"{f['settledness_recent']}")
+        bits.append(t("report.settling",
+                      settledness_recent=f['settledness_recent']))
     return ["; ".join(bits)] if bits else []
 
 
-MATI_ONLY = ("What I turned over last night", "Waiting to ask",
-              "How I have been", "Predictions")
-NOTHING_FOR_THEM = "There is nothing in it for you today."
-
+# ⚠️ NAMES OF LINES, NOT THE HEADINGS. The report is read back out of its own
+# text by `for_person` and `spoken`, and the headings change with the language.
+MATI_ONLY = ("report.thought", "report.asking", "report.condition",
+             "report.expected")
 
 SECTIONS = (
-    ("On today", _agenda),
-    ("Reminders today", _reminders_today),
-    ("Outside", _outside),
-    ("Money", _money),
-    ("In the world", _news),
-    ("What I turned over last night", _thought),
-    ("Due now", _due),
-    ("Reading", _reading),
-    ("Waiting to ask", _asking),
-    ("How I have been", _condition),
-    ("Predictions", _expected),
+    ("report.agenda", _agenda),
+    ("report.reminders", _reminders_today),
+    ("report.outside", _outside),
+    ("report.money", _money),
+    ("report.news", _news),
+    ("report.thought", _thought),
+    ("report.due", _due),
+    ("report.reading", _reading),
+    ("report.asking", _asking),
+    ("report.condition", _condition),
+    ("report.expected", _expected),
 )
+
+
+def _section(heading):
+    """The name of the section `heading` opens, or None.
+
+    ⚠️ IN ANY LANGUAGE. This morning's report is kept as it was written, and
+    the person can change the language before they open it.
+    """
+    for lang in LANGUAGES.values():
+        for name, _ in SECTIONS:
+            if lang.TEXT[name] == heading:
+                return name
+    return None
 
 
 def build(db_path=None, service=None):
@@ -400,7 +415,7 @@ def build(db_path=None, service=None):
         except Exception:                                # noqa: BLE001
             lines = []
         if lines:
-            out.append((heading, lines))
+            out.append((t(heading), lines))
     return out
 
 
@@ -414,7 +429,7 @@ def text(db_path=None, service=None, when=None):
     if not parts:
         return ""
     when = when or _dt.datetime.now().astimezone()
-    L = [f"My report for {when:%A %-d %B}, made at {when:%H:%M}."]
+    L = [t("report.title", when=when)]
     for heading, lines in parts:
         L.append("")
         L.append(f"{heading}:")
@@ -428,20 +443,16 @@ def for_person(body):
         return body
     blocks = body.split("\n\n")
     keep = [blocks[0]] + [b for b in blocks[1:]
-                          if b.split("\n", 1)[0].rstrip(":") not in MATI_ONLY]
+                          if _section(b.split("\n", 1)[0].rstrip(":"))
+                          not in MATI_ONLY]
     if len(keep) == 1:
-        return f"{keep[0]} {NOTHING_FOR_THEM}"
+        return keep[0] + " " + t("report.nothing")
     return "\n\n".join(keep)
 
 
-_SPOKEN_COUNTED = {
-    "On today": ("thing on the calendar", "things on the calendar"),
-    "Reminders today": ("reminder for today", "reminders for today"),
-    "In the world": ("headline", "headlines"),
-    "Due now": ("thing due now", "things due now"),
-}
-_SPOKEN_NAMED = {"Outside": "the weather", "Money": "the money",
-                 "Reading": "what I am reading"}
+_SPOKEN_COUNTED = {"report.agenda", "report.reminders", "report.news",
+                   "report.due"}
+_SPOKEN_NAMED = {"report.outside", "report.money", "report.reading"}
 
 
 def spoken(body):
@@ -451,19 +462,22 @@ def spoken(body):
     blocks = body.split("\n\n")
     if len(blocks) == 1:
         return " ".join(body.split())
-    m = re.match(r"(My report for .+?), made at", blocks[0])
+    m = re.match(r"(My report for .+?), made at|(Mi informe del .+?), hecho a",
+                 blocks[0])
     parts = []
     for b in blocks[1:]:
         lines = b.split("\n")
-        name = lines[0].strip().rstrip(":")
+        heading = lines[0].strip().rstrip(":")
+        name = _section(heading)
         n = sum(1 for ln in lines[1:] if ln.strip().startswith("- "))
         if name in _SPOKEN_COUNTED:
-            one, many = _SPOKEN_COUNTED[name]
-            parts.append(f"{count_words(n)} {one if n == 1 else many}")
+            parts.append(tn(f"{name}.said", (n, count_words(n))))
+        elif name in _SPOKEN_NAMED:
+            parts.append(t(f"{name}.said"))
         else:
-            parts.append(_SPOKEN_NAMED.get(name, name.lower()))
-    lead = m.group(1) if m else "My report"
-    return f"{lead} is on the screen: {listed(parts)}."
+            parts.append(heading.lower())
+    lead = m.group(1) or m.group(2) if m else t("report.lead")
+    return t("report.on_screen", lead=lead, parts=listed(parts))
 
 
 def block(db_path=None, service=None):
@@ -487,9 +501,11 @@ def block(db_path=None, service=None):
 
 REPORT_SOURCE = bridge.REPORT_SOURCE
 STATE_KEY = "morning_report"
-NOT_YET = ("I have not made a morning report yet. I make one each day, an "
-           "hour before sunrise.")
-OFFER = "My morning report is ready. Would you like to see it?"
+
+
+def not_yet():
+    """What to say when the report is asked for before there is one."""
+    return t("report.not_made")
 
 
 def state():

@@ -1311,6 +1311,303 @@ TEXT = {
     "dj.that_episode": "Ese episodio: {title}, de {feed}. Aquí tienes.",
     "dj.stopped": "Listo, lo detuve.",
     "dj.rating.set": "{name}: {stars:g} de 5 estrellas",
+
+    # ══ projects, money, reminders and the morning report ═══════════════════════
+    "date.days": "lunes martes miércoles jueves viernes sábado domingo",
+    "date.days_short": "lun mar mié jue vie sáb dom",
+    "date.months":
+        "enero febrero marzo abril mayo junio julio agosto septiembre "
+        "octubre noviembre diciembre",
+    "date.months_short": "ene feb mar abr may jun jul ago sep oct nov dic",
+    "date.day_month": "{d:%-d de %B}",
+    "date.day_month_short": "{d:%-d %b}",
+
+    # numbers and lists said out loud
+    "speech.numbers":
+        "cero uno dos tres cuatro cinco seis siete ocho nueve diez once"
+        " doce trece catorce quince dieciséis diecisiete dieciocho "
+        "diecinueve veinte",
+    "speech.and": " y ",
+
+    # projects
+    "projects.choosing": "todavía por elegir entre ",
+    "projects.where": "Así vamos con {title}: ",
+    "projects.no_aim": "sin definir; dime a qué quieres llegar",
+    "projects.my_proposal": " (es propuesta mía; dime si no es lo que quieres)",
+    "projects.part_of": "Parte de: {title}",
+    "projects.parts": "Partes, cada una es un proyecto propio: ",
+    "projects.told": "Lo que me contaste",
+    "projects.asked": "Lo que te pregunté antes de planear; falta tu respuesta",
+    "projects.unknown": "Falta averiguar",
+    "projects.choices": "Opciones en pie, ninguna confirmada",
+    "projects.ruled_out": "Descartado",
+    "projects.advice": "Lo que te he sugerido y en qué quedó",
+    "projects.on_screen": "El registro de {title} está en la pantalla.",
+    "projects.no_steps": " Todavía no tiene pasos.",
+    "projects.all_done": " Ya están hechos los {total} pasos.",
+    "projects.one_done": " Su único paso está hecho.",
+    "projects.at_step": " Va en el paso {count} de {total}",
+    "projects.ask.choose": "¿Anoto “{what}” como tu elección para {title}?",
+    "projects.ask.rule_out": "¿Descarto “{what}” para {title}?",
+    "projects.ask.done": "¿Marco “{text}” como hecho en {title}?",
+    "projects.ask.which": "¿Qué parte de {title} es? {listed}",
+    "projects.ask.or_new":
+        " Si no es ninguna, di “nuevo” y lo anoto como hecho.",
+    "projects.ask.new": " Di “nuevo” y lo anoto como hecho.",
+    "projects.ask.halted":
+        "Nos quedamos a la mitad de {title}. ¿Lo guardo como proyecto "
+        "para poder retomarlo después?",
+    "projects.no_name": "Está bien, sin {noun}.",
+    "projects.kept_as": "Guardado como {noun}: {name}. ",
+    "projects.tell_aim": "Dime a qué quieres llegar y lo tendré presente.",
+    "projects.closed":
+        "Ese proyecto ya no está abierto, así que no cambié nada.",
+    "projects.stays_one":
+        "Está bien, {title} sigue siendo un solo proyecto. Pídeme que "
+        "lo divida en partes cuando quieras.",
+    "projects.already_all": "Esos ya son proyectos, así que no cambié nada.",
+    "projects.kept_parts":
+        "Guardados como proyectos propios, dentro de {title}: {list}. "
+        "Dime a qué quieres llegar con cada uno cuando quieras.",
+    "projects.start_with": " Empecemos con {kept}.",
+    "projects.unchanged": "Está bien, no cambié nada.",
+    "projects.done": "Hecho: “{text}”, en {title}.",
+    "projects.noted_done": "Anotado como hecho en {title}: “{ev}”.",
+    "projects.which_unclear": "No supe cuál era, así que no cambié nada.",
+    "projects.decided": "Decidido para {title}: {text}.",
+    "projects.ruled_out_for": "Descartado para {title}: {text}.",
+    "projects.ask.parts":
+        "¿En qué partes? Dime sus nombres, por ejemplo: viaje, presupuesto.",
+    "projects.ask.split":
+        "Aquí hay varios proyectos en uno. ¿Los guardo como proyectos "
+        "propios, dentro de {title}?  {listed}  Di que sí para todos, o"
+        " los números que quieras.",
+    "projects.before_plan":
+        "Antes de planearlo necesito saber algunas cosas:\n",
+    "projects.one_message": "\nCuéntame lo que puedas, en un solo mensaje.",
+    "projects.ask.which_under":
+        "¿Cuáles guardo dentro de {title}? Dime sus nombres y cada uno "
+        "será un proyecto propio ahí dentro.",
+    "projects.busy_under":
+        "Tengo otra pregunta pendiente contigo. Contéstala y luego "
+        "vuelve a decirme cuáles guardo dentro de {title}.",
+    "projects.none":
+        "Todavía no hay ningún proyecto abierto. Di “make this a "
+        "project” cuando quieras guardar uno.",
+    "projects.name_one": "\nDime el nombre de uno y te lo muestro.",
+    "projects.already": "{title} ya es un proyecto.",
+    "projects.ask.keep":
+        "¿Guardo {title} como {noun}? Di que sí, o “call it …” para "
+        "ponerle otro nombre.",
+    "projects.busy_keep":
+        "Tengo otra pregunta pendiente contigo. Contéstala y luego "
+        "vuelve a pedirme que guarde esto como {noun}.",
+    "projects.target": "La meta de {title}: {aim}.",
+    "projects.next_for": "Lo que sigue en {title}: {group}.",
+    "projects.noun.project": "proyecto",
+    "projects.the_noun.project": "al proyecto",
+    "projects.noun.goal": "meta",
+    "projects.the_noun.goal": "a la meta",
+    "projects.noun.plan": "plan",
+    "projects.the_noun.plan": "al plan",
+    "projects.noun.task": "tarea",
+    "projects.the_noun.task": "a la tarea",
+    "projects.this": "esto",
+    "projects.section.open": "Pendiente",
+    "projects.done_on": "{text} (hecho el {day})",
+    "projects.next_is": "lo que sigue es {text}",
+    "projects.opened": "{title}, desde el {day}",
+    "projects.aim": "Meta: {aim}",
+    "projects.kind": "Tipo: {kind}",
+    "projects.section.done": "Hecho",
+    "projects.section.next": "Lo que sigue",
+    "projects.section.decided": "Decidido",
+    "projects.state.given": "sin respuesta todavía",
+    "projects.state.done": "hecho",
+    "projects.state.already_done": "ya estaba hecho",
+    "projects.state.declined": "descartado",
+    "projects.state.taken": "aceptado",
+    "projects.state.no_answer": "sin respuesta",
+    "projects.state.superseded": "reemplazado",
+    "projects.not_kept_one": "Está bien, no lo guardé.",
+    "projects.not_kept_many": "Está bien, no los guardé.",
+    "projects.noted_one": " Anoté la sugerencia que te he hecho hasta ahora.",
+    "projects.noted_many":
+        " Anoté las {count} sugerencias que te he hecho hasta ahora.",
+    "projects.kept": "Guardado: {title}.{noted} ",
+    "projects.tell_aim_show":
+        "Dime a qué quieres llegar y lo tendré presente. Cuando quieras"
+        " ver cómo va, di “show the {noun}”.",
+    "projects.finished":
+        "{title}: lo marqué como terminado. Se queda en el registro.",
+    "projects.withdrawn":
+        "{title}: lo marqué como cancelado. Se queda en el registro.",
+    "projects.kept_one": "Guardado como proyecto: {names}.{first} ",
+    "projects.kept_many": "Guardados como proyectos: {names}.{first} ",
+    "projects.planning":
+        "Gracias, eso era lo que necesitaba. Estoy armando el plan para"
+        " {title}; en un minuto más o menos di “show the project” para "
+        "verlo.",
+    "projects.already_under_one": "{names} ya está dentro de {title}.",
+    "projects.already_under_many": "{names} ya están dentro de {title}.",
+    "projects.kept_under_one":
+        "Guardado dentro de {title}, como proyecto propio: {names}.",
+    "projects.kept_under_many":
+        "Guardados dentro de {title}, cada uno como proyecto propio: {names}.",
+    "projects.listed": "  - {title} (desde el {day})",
+    "projects.open_count_one": "Tienes {count} proyecto abierto:",
+    "projects.open_count_many": "Tienes {count} proyectos abiertos:",
+    "projects.ask.name": "¿Qué nombre le pongo {noun}?",
+    "projects.ask.finished": "¿Marco {title} como terminado?",
+    "projects.ask.withdrawn": "¿Marco {title} como cancelado?",
+
+    # what a big project can be split into; the name becomes the new project's title
+    "projects.part.travel": "viaje",
+    "projects.part.travel.about": "cómo llegar",
+    "projects.part.budget": "presupuesto",
+    "projects.part.budget.about": "el dinero",
+    "projects.part.paperwork": "trámites",
+    "projects.part.paperwork.about": "documentos y solicitudes",
+    "projects.part.housing": "vivienda",
+    "projects.part.housing.about": "dónde vas a vivir",
+    "projects.part.work": "trabajo",
+    "projects.part.work.about": "ingresos por trabajo",
+    "projects.part_title": "{part} para {title}",
+
+    # questions before a plan
+    "planner.where": "¿Dónde va a ser? ¿Dónde estás tú y dónde tiene que ser?",
+    "planner.when": "¿Para cuándo tiene que estar?",
+    "planner.who": "¿Quién más participa?",
+    "planner.have": "¿Qué tienes ya para esto?",
+    "planner.spend": "¿Cuánto puedes gastar?",
+
+    # money
+    "money.price.unreadable": "No pude leer ese precio.",
+    "money.price.few": "Solo he visto {count} precio(s) de eso.",
+    "money.price.lowest": "es el más bajo que he visto, menos de {lo}.",
+    "money.price.good": "menos de los {mid} que suelo ver.",
+    "money.price.typical": "más o menos los {mid} que suelo ver.",
+    "money.price.high": "más de los {hi} que había visto.",
+    "money.over": "{name} se pasó por {value}",
+    "money.left": "quedan {left_c} en {name}",
+    "money.due": "pagos para esta semana: {count}",
+    "money.budget.unclear":
+        "Eso lo puedo preparar; solo necesito {why}. Dilo así: “a "
+        "grocery budget of 400 a month”.",
+    "money.spend.unclear":
+        "Eso lo puedo anotar; solo necesito {why}. Dilo así: “I spent "
+        "24.50 at Safeway on groceries”.",
+    "money.budget.no_name":
+        "Tengo {cents} por {period}, pero no sé bien cómo llamarlo. "
+        "¿Qué nombre le ponemos a este presupuesto?",
+    "money.budget.set":
+        "{cents} por {period} para {name}. Dime lo que vayas gastando y"
+        " yo llevo la cuenta.",
+    "money.spend.how_much":
+        "¿Cuánto fue{where}? No alcancé a entender la cantidad.",
+    "money.spend.against": ", de {budget}; quedan {cents_left} de {limit_c}",
+    "money.spend.no_budget":
+        " de {item}; no hay ningún presupuesto con ese nombre",
+    "money.need.amount": "una cantidad",
+    "money.need.for": "saber para qué es",
+    "money.need.how_much": "saber cuánto fue",
+    "money.period.day": "día",
+    "money.period.week": "semana",
+    "money.period.month": "mes",
+    "money.at": " en {merchant}",
+    "money.on": " en {item}",
+    "money.recorded": "Anoté {cents}",
+
+    # a budget told in pieces
+    "budget.need.amount": "cuánto quieres destinar a {name}",
+    "budget.need.period": "si {name} es por día, por semana o por mes",
+    "budget.need.people": "para cuántas personas es",
+    "budget.need.span": "cuánto tiempo debe cubrir",
+    "budget.no_figure": "  {name}: todavía sin cantidad",
+    "budget.per_person": "por persona",
+    "budget.up_to": "hasta ",
+    "budget.head": "Presupuesto hasta ahora",
+    "budget.total": "  total de todo el periodo: {total}",
+    "budget.still_need": "Todavía necesito saber {gap}.",
+    "budget.yours": "Tu presupuesto hasta ahora",
+    "budget.total_said": "{total} en todo el periodo",
+    "budget.on_screen": "{what} está en la pantalla: {list}.",
+    "budget.per": "por {period}",
+    "budget.item": "  {name}: {upto}{amount}",
+    "budget.for": " para {label}",
+    "budget.people_one": ", {count} persona",
+    "budget.people_many": ", {count} personas",
+    "budget.months": ", {count} meses",
+    "budget.days_one": ", {count} día",
+    "budget.days_many": ", {count} días",
+    "budget.items_one": "un concepto",
+    "budget.items_many": "{count} conceptos",
+
+    # reminders
+    "reminder.today": " a las {d:%H:%M}",
+    "reminder.on": " el {d:%a %-d %b} a las {d:%H:%M}",
+    "reminder.line": "Me pediste que te recordara{when}: {what}.",
+
+    # the calendar
+    "calendar.no_permission":
+        "no tengo permiso para ver el calendario (estado {status}); no "
+        "copié ni quité nada",
+    "calendar.nothing": "EventKit no devolvió nada",
+
+    # the morning report
+    "report.stale":
+        "nada de las últimas {world_fresh_hours} h; tengo {stale} "
+        "noticia(s) más vieja(s), pero no son de hoy",
+    "report.part_way":
+        "voy a la mitad de {title}: {done:,} de {total:,} fragmentos",
+    "report.waiting": "por leer: {title}",
+    "report.questions": "preguntas que guardo hasta que salga el tema: {n}",
+    "report.predictions":
+        "de {resolved} predicciones que ya se pudieron comprobar, "
+        "acerté {hits}",
+    "report.not_well": "; todavía no predigo bien a esta persona",
+    "report.lately": "en la última semana tengo ",
+    "report.settling":
+        "mi campo se ha estado asentando en cerca de {settledness_recent}",
+    "report.title":
+        "Mi informe del {when:%A %-d de %B}, hecho a las {when:%H:%M}.",
+    "report.on_screen": "{lead} está en la pantalla: {parts}.",
+    "report.at": "{day:%a %H:%M}",
+    "report.all_day": "{day:%a}, todo el día",
+    "report.untitled": "(sin título)",
+    "report.missed": "{d:%a} {date} {d:%H:%M} (se pasó)",
+
+    # its headings
+    "report.agenda": "Para hoy",
+    "report.reminders": "Recordatorios de hoy",
+    "report.outside": "Afuera",
+    "report.money": "Dinero",
+    "report.news": "En el mundo",
+    "report.thought": "Lo que estuve pensando anoche",
+    "report.due": "Para ahora",
+    "report.reading": "Lecturas",
+    "report.asking": "Preguntas pendientes",
+    "report.condition": "Cómo he estado",
+    "report.expected": "Predicciones",
+    "report.nothing": "Hoy no trae nada para ti.",
+
+    # the same report, said out loud
+    "report.agenda.said_one": "un evento en el calendario",
+    "report.agenda.said_many": "{count} eventos en el calendario",
+    "report.reminders.said_one": "un recordatorio para hoy",
+    "report.reminders.said_many": "{count} recordatorios para hoy",
+    "report.news.said_one": "un titular",
+    "report.news.said_many": "{count} titulares",
+    "report.due.said_one": "un pendiente para ahora",
+    "report.due.said_many": "{count} pendientes para ahora",
+    "report.outside.said": "el clima",
+    "report.money.said": "el dinero",
+    "report.reading.said": "lo que estoy leyendo",
+    "report.lead": "Mi informe",
+    "report.not_made":
+        "Todavía no he hecho el informe de la mañana. Hago uno cada "
+        "día, una hora antes de que salga el sol.",
+    "report.offer": "Ya está mi informe de la mañana. ¿Lo quieres ver?",
 }
 
 ANSWERS = {
@@ -1318,4 +1615,18 @@ ANSWERS = {
     "setup.risk.understood":
         ("entiendo", "yo entiendo", "si entiendo", "sí entiendo",
          "sí, entiendo", "entendido"),
+
+    # yes and no, when Mati asks something in a conversation; `yes.start` may
+    # have more after it
+    "yes":
+        ("sí", "si", "claro", "claro que sí", "dale", "va", "sale",
+         "órale", "de acuerdo", "adelante", "está bien", "esta bien",
+         "bueno", "por favor", "hazlo"),
+    "yes.start":
+        ("sí ", "sí,", "si,", "si por favor", "claro que sí", "dale",
+         "adelante"),
+    "no":
+        ("no", "no gracias", "no, gracias", "ahora no", "ahorita no",
+         "todavía no", "después", "luego", "nunca", "mejor no", "déjalo", "dejalo"),
+    "projects.new": ("nuevo", "nueva", "uno nuevo", "paso nuevo", "es nuevo"),
 }

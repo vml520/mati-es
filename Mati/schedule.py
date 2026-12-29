@@ -57,6 +57,7 @@ import sys
 import time
 from datetime import datetime, timedelta
 from . import vault, accents
+from .text import t
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -512,9 +513,9 @@ def reminder_lines(items, now=None):
         when = ""
         if i.get("due_at"):
             d = datetime.fromtimestamp(i["due_at"])
-            when = (f" at {d:%H:%M}" if d.date() == today
-                    else f" on {d:%a %-d %b} at {d:%H:%M}")
-        out.append(f"You asked me to remind you{when}: {what}.")
+            when = t("reminder.today" if d.date() == today
+                     else "reminder.on", d=d)
+        out.append(t("reminder.line", when=when, what=what))
     return "\n".join(out)
 
 def mark_delivered(ids, session=None, db_path=None):
