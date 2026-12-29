@@ -40,6 +40,7 @@ from . import config as C
 from . import exclusive
 from . import inquiry
 from . import vault
+from .text import answers, t
 
 # Asked in this order. Only the first is required — a name is what makes the
 # difference between "I don't remember" and "I don't remember, Sam", and the
@@ -49,18 +50,17 @@ from . import vault
 # file on you, and it presses for something permanent at the moment someone is
 # least sure what to hand over. There is an optional bio instead, in their
 # words, at whatever length they like, or nothing at all.
+# The wording is `setup.question.<field>` in `Mati/text/`.
 QUESTIONS = [
-    ("name",      "What should Mati call you?",                       True),
+    ("name", True),
     # Separate from what to CALL them: someone called Sam may be Samantha on
     # a form, and Mati should use the first while knowing the second.
-    ("fullname",  "And your full name? (optional)",                    False),
-    ("work",      "What do you work on? (one line)",                   False),
-    ("interests", "What are you interested in? (a few topics)",        False),
-    ("use",       "What will you use Mati for?",                      False),
-    ("bio",       "Anything you'd like to tell Mati about yourself? "
-                  "(optional)",                                        False),
-    ("style",     "How do you want it to talk to you? (e.g. plainly, "
-                  "no filler)",                                        False),
+    ("fullname", False),
+    ("work", False),
+    ("interests", False),
+    ("use", False),
+    ("bio", False),
+    ("style", False),
 ]
 
 # The answers that seed the first dream. Interests and intended use describe
@@ -69,7 +69,12 @@ DREAM_SEED_FIELDS = ("interests", "use", "work")
 
 
 def _fact(field, answer):
-    """One profile fact, phrased as something the user said, in their words."""
+    """One profile fact, phrased as something the user said, in their words.
+
+    ⚠️ ENGLISH IN EVERY LANGUAGE. This goes to the model and into the field,
+    and `main` finds the topics again by how the sentence begins, so it is not
+    a line of text for the screen.
+    """
     answer = " ".join(answer.split())
     return {
         "name":      f"The person I talk to is called {answer}.",
@@ -92,7 +97,7 @@ def ask(prompt, required=False):
             return None
         if answer or not required:
             return answer
-        print("  (needed)")
+        print(t("setup.ask.needed"))
 
 
 def _pulled_models():
@@ -104,9 +109,10 @@ def _pulled_models():
         with urllib.request.urlopen(C.OLLAMA_URL + "/api/tags", timeout=4) as r:
             tags = _json.loads(r.read().decode())
     except urllib.error.URLError as e:
-        return [], f"cannot reach Ollama at {C.OLLAMA_URL} ({e.reason})"
+        return [], t("setup.model.unreachable", url=C.OLLAMA_URL,
+                     reason=e.reason)
     except Exception as e:                       # malformed reply, wrong service
-        return [], f"unexpected reply from {C.OLLAMA_URL}: {e}"
+        return [], t("setup.model.bad_reply", url=C.OLLAMA_URL, error=e)
     out = []
     for m in tags.get("models", []):
         name = m.get("name")
@@ -126,28 +132,23 @@ def choose_model():
     """
     models, why = _pulled_models()
     if not models:
-        print(f"  Mati speaks through a local model, and {why}.")
-        print("  Install it from https://ollama.com, then:\n")
-        print("      ollama pull llama3.2:3b\n")
-        print(f"  Keeping '{C.LOCAL_MODEL}' for now — Mati will say so plainly")
-        print("  if it still cannot reach it when you start talking.\n")
+        print(t("setup.model.none", why=why, model=C.LOCAL_MODEL))
         return None
 
-    print("  Mati speaks through a language model on THIS machine.")
-    print("  Nothing you say is sent anywhere. Models already installed:\n")
+    print(t("setup.model.intro"))
     cur = C.LOCAL_MODEL
     default_i = 1
     for i, (name, size) in enumerate(models, 1):
         gb = f"{size/1e9:.1f} GB" if size else "    ?"
-        mark = "  <- in use" if name == cur else ""
+        mark = t("setup.model.in_use") if name == cur else ""
         if name == cur:
             default_i = i
         print(f"    {i}. {name:<28} {gb}{mark}")
     print()
-    print("  Bigger is more fluent and slower, and it shares memory with the")
-    print("  field simulation. On 8 GB, a 3B is the comfortable ceiling.\n")
+    print(t("setup.model.size_note"))
 
-    ans = ask(f"Which one? (1-{len(models)}, return for {models[default_i-1][0]})")
+    ans = ask(t("setup.model.which", count=len(models),
+                default=models[default_i - 1][0]))
     pick = models[default_i - 1][0]
     if ans:
         try:
@@ -155,26 +156,26 @@ def choose_model():
             if 1 <= k <= len(models):
                 pick = models[k - 1][0]
             else:
-                print(f"  {k} is not on the list — keeping {pick}.")
+                print(t("setup.model.not_listed", number=k, model=pick))
         except ValueError:
             # A name rather than a number is a reasonable thing to type.
             match = [n for n, _ in models if n == ans or n.startswith(ans)]
             if match:
                 pick = match[0]
             else:
-                print(f"  No model matches '{ans}' — keeping {pick}.")
+                print(t("setup.model.no_match", answer=ans, model=pick))
 
     # Verify it actually answers before writing the choice down. A model that
     # is pulled but broken should be found here, not on the first real turn.
-    print(f"\n  Checking {pick} responds…")
+    print(t("setup.model.checking", model=pick))
     try:
         from .llm import LocalLLM
         ok, detail = LocalLLM("You are a test.", model=pick).available()
     except Exception as e:
         ok, detail = False, str(e)
     if not ok:
-        print(f"  {pick} did not check out: {detail}")
-        print(f"  Leaving {C.LOCAL_MODEL} in place.\n")
+        print(t("setup.model.failed", model=pick, detail=detail,
+                current=C.LOCAL_MODEL))
         return None
 
     # ⚠️ THE CHOICE TOO, not only `local_model`: once a service has been
@@ -183,12 +184,7 @@ def choose_model():
     C.save_settings(local_model=pick, provider="local",
                     model_choice=f"local:{pick}")
     print(f"  {detail}\n")
-    print(f"  Mati will speak through {pick}. Change it any time with")
-    print("  `python3 -m Mati.setup --model`, or for one run only:")
-    print("      MATI_MODEL=other:tag python3 -m Mati.server")
-    print("  In the window, with the terminal switched on, the arrow beside")
-    print("  the model's name changes it too. Mati can connect to most")
-    print("  popular models.\n")
+    print(t("setup.model.chosen", model=pick))
     return pick
 
 
@@ -206,24 +202,21 @@ def choose_name():
     """
     from . import config as _C
     current = _C.assistant_name()
-    print(f"  This assistant is called {current}. You can call it something")
-    print("  else — it is yours. The app and the commands stay 'Mati'.")
-    answer = ask(f"What should it be called? (return keeps {current})",
-                 required=False)
+    print(t("setup.name.intro", current=current))
+    answer = ask(t("setup.name.which", current=current), required=False)
     if answer is None:                   # backed out of setup entirely
         return None
     name = " ".join((answer or "").split())
     if not name or name == current:
-        print(f"  Keeping {current}.\n")
+        print(t("setup.name.kept", current=current))
         return current
     # ⚠️ THE SAME CEILING AS `config.assistant_name`, checked here so the
     # person is told rather than silently ignored later.
     if len(name) > 32:
-        print("  That is too long for a name — keeping "
-              f"{current}.\n")
+        print(t("setup.name.too_long", current=current))
         return current
     _C.save_settings(assistant_name=name)
-    print(f"  It will call itself {name} from now on.\n")
+    print(t("setup.name.chosen", name=name))
     return name
 
 
@@ -244,38 +237,25 @@ def _confirm_recorded(phrase, only):
     `--recovery-kit` is, because it stops a remembered passphrase being the
     only way in.
     """
-    print("  ⚠️  WHAT YOU CAN LOSE, PLAINLY\n")
+    print(t("setup.risk.title"))
     if only:
-        print("  This passphrase is the ONLY key to Mati's memories. There is")
-        print("  no copy in the keychain and no Touch ID fallback. If you lose")
-        print("  it, every memory Mati has is unreadable — permanently, by")
-        print("  anyone, including you. It cannot be reset or recovered, and")
-        print("  it will not be shown again.\n")
+        print(t("setup.risk.only_key"))
     else:
-        print("  Touch ID opens Mati day to day, so you will rarely type")
-        print("  this. But it is the only way back if the keychain is ever")
-        print("  lost — a wiped Mac, a new machine, a reset Touch ID. Without")
-        print("  it, every memory is unreadable permanently. It cannot be")
-        print("  reset or recovered, and it will not be shown again.\n")
-    print("  ⭐ So that this is not your only copy, after setup:\n")
-    print("        python3 -m Mati.vault --recovery-kit <path>\n")
-    print("  That writes the key to a file you keep somewhere else — a drive")
-    print("  in a drawer, a password manager — so remembering a passphrase")
-    print("  stops being the only way in.\n")
+        print(t("setup.risk.keychain"))
+    print(t("setup.risk.kit"))
     try:
-        got = input("  Type 'I understand' to continue: ").strip().lower()
+        got = input(t("setup.risk.confirm")).strip().lower()
     except EOFError:
         # ⚠️ NON-INTERACTIVE: say so loudly rather than hanging a harness.
-        print("\n  ⚠️ nothing on stdin — risk not acknowledged. If this was")
-        print("  not a test, write the passphrase down NOW.\n")
+        print(t("setup.risk.no_input"))
         return False
-    if got.replace("'", "").replace("\u2019", "") in ("i understand", "understand"):
+    if (got.replace("'", "").replace("\u2019", "")
+            in answers("setup.risk.understood")):
         print()
         return True
     # ⚠️ NOT A LOOP. They have read it; refusing to proceed would only make
     # them kill the process with a half-made vault.
-    print("\n  ⚠️ Not acknowledged — continuing anyway. The passphrase is")
-    print("  above and this is the last time it is shown.\n")
+    print(t("setup.risk.not_confirmed"))
     return False
 
 
@@ -294,58 +274,52 @@ def choose_place():
     """
     from . import weather
 
-    print("  Mati can tell you the weather. To do that it has to ask a")
-    print("  weather service about a place — the ONLY thing in Mati that")
-    print("  goes out to the internet on your behalf.\n")
-    print("  The same place sets when Mati's morning starts: an hour before")
-    print("  sunrise there, worked out on this Mac with nothing sent.\n")
-    print("  A town or city is enough. It is rounded to about a kilometre")
-    print("  before it is saved, kept out of the field so it can be deleted,")
-    print("  and never sent with anything else. Press return to skip.\n")
+    print(t("setup.place.intro"))
 
     from . import sun
 
-    name = ask("Roughly where are you? (town or city, optional)")
+    name = ask(t("setup.place.where"))
     if not name:
-        print("  Skipped — Mati will say it doesn't know the weather rather")
-        print(f"  than guess, and its morning starts at {sun.FALLBACK:%H:%M}.\n")
+        print(t("setup.place.skipped", time=sun.FALLBACK))
         return None
     try:
         hits = weather.find_place(name)
     except weather.Unavailable as e:
         # ⚠️ An outage is not a bad place name. Saying "no such place" here
         # would teach someone their own city does not exist.
-        print(f"  {e}. Skipping for now; set it later with `/weather set`.\n")
+        print(t("setup.place.unavailable", error=e))
         return None
     if not hits:
-        print(f"  Nothing matched '{name}'. You can set it later with")
-        print("  `/weather set <place>`.\n")
+        print(t("setup.place.no_match", name=name))
         return None
 
     pick = hits[0]
     if len(hits) > 1:
-        print(f"\n  More than one place is called that:\n")
+        print(t("setup.place.several"))
         for i, h in enumerate(hits, 1):
             print(f"    {i}. {h['label']}")
-        ans = ask(f"\nWhich one? (1-{len(hits)}, return for 1)")
+        ans = ask(t("setup.place.which", count=len(hits)))
         if ans:
             try:
                 k = int(ans)
                 if 1 <= k <= len(hits):
                     pick = hits[k - 1]
                 else:
-                    print(f"  {k} is not on the list — using {pick['label']}.")
+                    print(t("setup.place.not_listed", number=k,
+                            place=pick["label"]))
             except ValueError:
-                print(f"  Not a number — using {pick['label']}.")
+                print(t("setup.place.not_number", place=pick["label"]))
 
     label = weather.set_place(pick)
     p = weather.where() or {}
-    print(f"\n  Weather for {label}.")
-    print(f"  Saved as {p.get('latitude')}, {p.get('longitude')} — about a")
-    print(f"  kilometre, in {p.get('units')} units. Remove it any time with")
-    print("  `/weather forget`.")
-    print(f"  Mornings start an hour before sunrise there — "
-          f"{sun.morning_at():%H:%M} today.\n")
+    # Stored as "metric" or "imperial", which are names in the code and need a
+    # word of their own on the screen.
+    units = p.get("units")
+    if units in ("metric", "imperial"):
+        units = t(f"setup.place.units.{units}")
+    print(t("setup.place.saved", place=label, latitude=p.get("latitude"),
+            longitude=p.get("longitude"), units=units,
+            time=sun.morning_at()))
     return label
 
 
@@ -368,28 +342,22 @@ def check_encyclopedia():
 
     st = encyclopedia.status()
     if st["connected"]:
-        mb = st["bytes"] / 1e6
-        print(f"  Offline encyclopedia: {len(st['zims'])} file(s), "
-              f"{mb:.0f} MB. Mati can search these without going online.\n")
+        print(t("setup.encyclopedia.ready", count=len(st["zims"]),
+                size=st["bytes"] / 1e6))
         return True
     try:
         os.makedirs(st["zim_dir"], exist_ok=True)
     except OSError:
         pass
-    print("  Offline encyclopedia: not set up, and optional.")
-    print("  Mati can search Wikipedia offline if you install `kiwix-serve`")
-    print(f"  and drop a .zim file in {st['zim_dir']}.")
-    print("  Subject builds are small — mathematics is under 60 MB — and")
-    print("  nothing goes online once a file is there. In the window,")
-    print("  Commands → Encyclopedia shows what is missing at any time.\n")
+    print(t("setup.encyclopedia.missing", folder=st["zim_dir"]))
     return False
 
 
 def gather():
     """Collect profile facts. Returns (facts, seed_text) or None if backed out."""
     facts, seeds = [], []
-    for field, prompt, required in QUESTIONS:
-        answer = ask(prompt, required)
+    for field, required in QUESTIONS:
+        answer = ask(t(f"setup.question.{field}"), required)
         if answer is None:
             return None
         if answer:
@@ -425,7 +393,7 @@ def first_dream(lm, tok, seed_text, cycles=None, verbose=True):
               bridge.field_state(lm, tok, control)[1])
 
     if verbose:
-        print(f"  Sleeping on it — {cycles} dream cycles.", file=sys.stderr)
+        print(t("setup.dream.start", cycles=cycles), file=sys.stderr)
     out = bridge.dream(lm, tok, cycles=cycles, verbose=verbose)
 
     after = (bridge.field_state(lm, tok, seed_text)[1],
@@ -445,7 +413,7 @@ def imprint_profile(lm, tok, facts, reindex=True, verbose=True):
     stored = []
     for fact in facts:
         if verbose:
-            print(f"  learning: {fact}", file=sys.stderr)
+            print(t("setup.learn.fact", fact=fact), file=sys.stderr)
         res = bridge.remember(lm, tok, fact, source=bridge.PROFILE_SOURCE)
         if res:
             stored.append(res[0])
@@ -459,40 +427,42 @@ def imprint_profile(lm, tok, facts, reindex=True, verbose=True):
 
 def show():
     facts = bridge.profile_notes()
-    print(f"  vault      : {'set up' if vault.is_set_up() else 'NOT set up'}")
-    print(f"  biometrics : {'available' if vault.biometrics_available() else 'no'}")
+    print(t("setup.show.vault_on" if vault.is_set_up()
+            else "setup.show.vault_off"))
+    print(t("setup.show.biometrics_on" if vault.biometrics_available()
+            else "setup.show.biometrics_off"))
     if not facts:
-        print("  profile    : empty — Mati does not know who you are")
+        print(t("setup.show.profile_empty"))
         return 0
-    print(f"  profile    : {len(facts)} fact(s)")
+    print(t("setup.show.profile", count=len(facts)))
     for f in facts:
         print(f"    - {f}")
     return 0
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Set Mati up for the first time")
+    ap = argparse.ArgumentParser(description=t("setup.help.description"))
     ap.add_argument("--profile-only", action="store_true",
-                    help="add facts about yourself; leave the vault alone")
+                    help=t("setup.help.profile_only"))
     ap.add_argument("--vault-only", action="store_true",
-                    help="encrypt the memories; skip the questions")
+                    help=t("setup.help.vault_only"))
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--model", action="store_true",
-                    help="choose which local model Mati speaks through")
+                    help=t("setup.help.model"))
     ap.add_argument("--force", action="store_true",
-                    help="run even if Mati holds the field (unsafe)")
+                    help=t("setup.help.force"))
     args = ap.parse_args()
 
     if args.model:
         # Standalone: changing the voice touches no memory, so it needs
         # neither the vault nor the field lock.
-        print("\n  Mati — language model\n")
+        print(t("setup.model.title"))
         choose_model()
         return 0
 
     if args.show:
         if vault.is_set_up() and not vault.unlocked():
-            vault.unlock(reason="show what Mati knows about you")
+            vault.unlock(reason=t("setup.touch_id.show"))
         return show()
 
     # Setup imprints θ₀ and rewrites stored bodies. Mati must not be holding
@@ -501,7 +471,7 @@ def main():
     if rc:
         return rc
 
-    print("\n  Mati — first run\n")
+    print(t("setup.start"))
 
     # ── 0. the machine ───────────────────────────────────────────────────────
     # ⚠️ BEFORE ANY QUESTION IS ASKED. Step 0: these are not
@@ -523,7 +493,7 @@ def main():
             # ⚠️ A BLOCKER IS NOT A WARNING. Carrying on past "no model
             # pulled" produces a setup that completes and an Mati that
             # cannot answer, which is the failure this step exists to catch.
-            print("  Fix the above and run setup again.\n")
+            print(t("setup.blocked"))
             return 1
         # ⚠️ THE AVATAR DEFAULT COMES FROM THE MACHINE, not from a constant —
         # off on a slow machine. Written once, here, and freely changeable in
@@ -537,9 +507,7 @@ def main():
     # ── 1. the vault ─────────────────────────────────────────────────────────
     if not args.profile_only:
         if vault.is_set_up():
-            print("  Memories are already encrypted. Leaving the key alone.")
-            print("  (`python3 -m Mati.vault --setup --force` replaces it, "
-                  "which makes\n   every existing memory unreadable.)\n")
+            print(t("setup.vault.already"))
         else:
             # ⚠️ NO TOUCH ID MUST NOT MEAN NO ENCRYPTION. Every Mac is offered
             # the choice, and declining is a decision someone made rather than
@@ -548,34 +516,22 @@ def main():
             # everywhere else.
             biometrics = vault.biometrics_available()
             if biometrics:
-                print("  Lock Mati's memories?")
-                print("    1  Touch ID, with a recovery passphrase  "
-                      "(recommended)")
-                print("    2  passphrase only")
-                print("    3  not yet")
-                pick = ask("1, 2 or 3", required=False) or "1"
+                print(t("setup.vault.choices_touch_id"))
+                pick = ask(t("setup.vault.which"), required=False) or "1"
             else:
                 # ⚠️ ON A MAC WITH NO TOUCH ID MATI OPENS ITS OWN KEY. The
                 # fingerprint was only ever a check that someone is present;
                 # the key is protected by the login keychain either way. A
                 # passphrase typed at every start is still offered, for
                 # someone who wants the key kept off the machine.
-                print("  There is no Touch ID on this Mac. Lock Mati's "
-                      "memories?")
-                print("    1  yes — Mati keeps the key in your keychain and "
-                      "opens it\n       by itself  (recommended)")
-                print("    2  passphrase only — typed every time Mati starts")
-                print("    3  not yet — memories stay readable on this disk")
-                pick = ask("1, 2 or 3", required=False) or "1"
+                print(t("setup.vault.choices_no_touch_id"))
+                pick = ask(t("setup.vault.which"), required=False) or "1"
 
             pick = pick.strip()[:1]
             if pick == "3":
                 # ⚠️ SAY WHAT DECLINING MEANS. "Skipped" is not informative;
                 # the consequence is.
-                print("\n  Leaving memories unencrypted. Anything Mati "
-                      "remembers is\n  readable by anything that can read "
-                      "this disk. You can change\n  this later with "
-                      "`python3 -m Mati.vault --setup`.\n")
+                print(t("setup.vault.declined"))
             else:
                 only = (pick == "2")
                 phrase = vault.setup(passphrase_only=only,
@@ -585,45 +541,22 @@ def main():
                 n += vault.migrate_tables(verbose=False)
                 vault.harden_permissions()
                 print("  " + "=" * 60)
-                print("  Mati's memories are encrypted now.")
-                print("\n  RECOVERY PASSPHRASE — write this down before "
-                      "continuing:\n")
-                print(f"      {phrase}\n")
+                print(t("setup.vault.passphrase", phrase=phrase))
                 if only:
                     # ⚠️ A DIFFERENT WARNING, because the stakes are different.
                     # With no keychain copy this is the ONLY key in existence —
                     # there is no Touch ID fallback to be casual about.
-                    print("  This passphrase is the ONLY way into Mati's "
-                          "memories. There\n  is no key in the keychain — "
-                          "that is what makes this mode\n  worth anything. "
-                          "Lose it and the memories are gone for good.\n  "
-                          "Nothing can recover it for you, and it will not be "
-                          "shown again.")
-                    print("\n  Mati starts locked each time. Open it with the "
-                          "passphrase:\n      python3 -m Mati.vault --unlock")
+                    print(t("setup.vault.only_key"))
                 elif biometrics:
-                    print("  Touch ID unlocks Mati day to day. This "
-                          "passphrase is the\n  only way back if the keychain "
-                          "is ever lost — a wiped Mac\n  or a new machine. "
-                          "Nothing can recover it for you, and it\n  will "
-                          "not be shown again.")
+                    print(t("setup.vault.touch_id_key"))
                 else:
                     # ⚠️ SAY WHAT THIS DOES AND DOES NOT PROTECT. A mode that
                     # needs nothing from the person is easy to mistake for
                     # one that protects against everything.
-                    print("  Mati opens its own key from your keychain when "
-                          "it starts, so\n  there is nothing to type. That "
-                          "protects these memories if the\n  files leave this "
-                          "Mac — a backup, a copied folder, another\n  "
-                          "account, a lost disk. It does not protect them from "
-                          "software\n  running as you.")
-                    print("\n  This passphrase is the only way back if the "
-                          "keychain is ever\n  lost — a wiped Mac or a new "
-                          "machine. Nothing can recover it for\n  you, and it "
-                          "will not be shown again.")
+                    print(t("setup.vault.keychain_key"))
                 print("  " + "=" * 60)
                 if n:
-                    print(f"\n  {n} existing memories encrypted.")
+                    print(t("setup.vault.migrated", count=n))
                 _confirm_recorded(phrase, only)
 
     if args.vault_only:
@@ -639,22 +572,22 @@ def main():
 
     # ── 2. who you are ───────────────────────────────────────────────────────
     if vault.is_set_up() and not vault.unlocked():
-        vault.unlock(reason="set up Mati")
+        vault.unlock(reason=t("setup.touch_id.setup"))
 
     existing = bridge.profile_notes()
     if existing:
-        print(f"  Mati already knows {len(existing)} thing(s) about you:")
+        print(t("setup.known", count=len(existing)))
         for f in existing:
             print(f"    - {f}")
-        if (ask("Add more? (y/N)") or "n").lower() not in ("y", "yes"):
+        more = (ask(t("setup.add_more")) or "n").lower()
+        if more not in answers("setup.yes"):
             return 0
         print()
 
-    print("  A few questions, so Mati knows who it is talking to.")
-    print("  Only the first is needed — press return to skip any other.\n")
+    print(t("setup.questions_intro"))
     gathered = gather()
     if not gathered or not gathered[0]:
-        print("  Nothing added. Mati will meet you as it goes.")
+        print(t("setup.nothing_added"))
         return 0
     facts, seed_text = gathered
 
@@ -664,15 +597,14 @@ def main():
     try:
         choose_place()
     except Exception as e:                                   # noqa: BLE001
-        print(f"  Skipping the weather question ({e}).\n")
+        print(t("setup.place.failed", error=e))
 
     try:
         check_encyclopedia()
     except Exception as e:                                   # noqa: BLE001
-        print(f"  Skipping the encyclopedia check ({e}).\n")
+        print(t("setup.encyclopedia.failed", error=e))
 
-    print(f"  Learning {len(facts)} thing(s) — this is a real imprint into the")
-    print("  field, so it takes about half a minute each.\n")
+    print(t("setup.learn.start", count=len(facts)))
     lm, tok = bridge.load_field()
     stored = imprint_profile(lm, tok, facts, reindex=not seed_text)
 
@@ -680,7 +612,7 @@ def main():
     # asking, comparing against what it holds, asking again. NOT free dreaming,
     # which erodes a fresh imprint rather than deepening it.
     topics = []
-    for field, _prompt, _req in QUESTIONS:
+    for field, _req in QUESTIONS:
         if field in ("interests", "use"):
             for fact in facts:
                 if fact.startswith(("They are interested in",
@@ -689,9 +621,9 @@ def main():
                         fact.split(" in ", 1)[-1].split(" for ", 1)[-1])
     topics = sorted(set(topics))
     if topics:
-        print("\n  Mati will look into these on its own when idle:")
-        for t in topics:
-            print(f"    - {t}")
+        print(t("setup.learn.topics"))
+        for topic in topics:
+            print(f"    - {topic}")
 
     result = None
     if seed_text:
@@ -699,7 +631,6 @@ def main():
         result = first_dream(lm, tok, seed_text)
         bridge.save_notes_field(lm)
 
-    print(f"\n  Done — {len(stored)} learned.")
     # ⚠️ NO PROMISE OF PERMANENT RECALL. "Mati will know these from now on, in
     # every conversation", said at the moment someone hands over their name,
     # reads as surveillance rather than reassurance — and what matters is that
@@ -707,16 +638,13 @@ def main():
     # ⚠️ Only promise what exists. `show()` is READ-ONLY, so a line offering to
     # "change or remove any of it with --show" would be a false assurance about
     # control over personal data.
-    print("  See what Mati knows about you any time with")
-    print("      python3 -m Mati.setup --show")
+    print(t("setup.done", count=len(stored)))
     if result:
         s0, s1 = result["seed_coherence"]
         c0, c1 = result["control_coherence"]
-        print(f"\n  It slept on it for {result['cycles']} cycles. Settling on")
-        print(f"  what you told it: {s0:.4f} -> {s1:.4f}")
-        print(f"  on an unrelated topic:  {c0:.4f} -> {c1:.4f}")
-        print("  (One observation, not evidence — the dream shapes where the")
-        print("   field sits, it does not teach Mati about your topics.)")
+        print(t("setup.dream.result", cycles=result["cycles"],
+                seed_before=s0, seed_after=s1,
+                control_before=c0, control_after=c1))
     return 0
 
 
