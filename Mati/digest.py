@@ -30,6 +30,7 @@ from __future__ import annotations
 import sqlite3
 
 from . import bridge
+from .text.told import told
 
 # Only bother when the verbatim genuinely will not fit the largest slot a
 # focused memory can get. Below this it is shown in full and there is nothing
@@ -44,12 +45,7 @@ DIGEST_CHARS = 1000
 # reindexing, which recall actually depends on.
 PER_PASS = 2
 
-_PROMPT = (
-    "You are condensing one of your own memories so it fits in a smaller "
-    "space. Keep it ACCURATE above all: every claim, name, number and "
-    "correction in the original must survive, and you must not add anything "
-    "that is not there. Keep it CLEAR second: plain sentences, no preamble. "
-    "Do not comment on the task. Write only the condensed memory.")
+# What the model is asked for is `read.condense` in the `told` files.
 
 
 def ensure_column(db_path=None):
@@ -110,7 +106,7 @@ def make(note_id, text, llm=None, db_path=None, verbose=False):
     try:
         if llm is None:
             from . import llm as L
-            llm = L.make_llm(_PROMPT)
+            llm = L.make_llm(told("read.condense"))
         said, _ = llm.reply([{"role": "user", "content": text[:6000]}],
                             max_tokens=320)
     except Exception as e:

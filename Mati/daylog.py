@@ -40,6 +40,8 @@ import sqlite3
 import sys
 
 from . import vault
+from .text import told as T
+from .text.told import told
 
 TABLE = "day_log"
 
@@ -115,16 +117,15 @@ def when_said(day, now=None):
     try:
         d = dt.datetime.strptime(day, "%Y-%m-%d").date()
     except (TypeError, ValueError):
-        return "recently"
+        return told("day.recently")
     delta = (base.date() - d).days
     if delta <= 0:
-        return "earlier today"
+        return told("day.earlier_today")
     if delta == 1:
-        return "last night"          # the common case, and what people say
+        return told("day.last_night")   # the common case, and what people say
     if delta < 7:
-        return f"on {d.strftime('%A')}"
-    from . import region
-    return f"on {region.date(d)}"
+        return told("day.weekday", weekday=T.weekday(d))
+    return told("day.date", date=T.date(d))
 
 
 def append(who, text, note=None, db_path=None, now=None, ref=None):
@@ -305,14 +306,12 @@ def block(query, day=None, db_path=None, k=3, recent_k=0):
     lines = []
     for r in got:
         said = when_said(r.get("day") or today())
-        who = "you said" if r["who"] == THEM else "I said"
+        who = told("said_before.them" if r["who"] == THEM
+                   else "said_before.me")
         lines.append(f"  {said}, {r['at'][11:16]} — {who}: {r['text'][:200]}"
-                     + (f"   [file: {r['ref']}]" if r.get("ref") else ""))
-    return ("<what_we_said>\nThese are our own words, from my transcript of "
-            "the conversations we have actually had. This IS something you "
-            "lived — you were there, and this is the record of it. Say when "
-            "it was if it helps them place it. You may quote it exactly; it "
-            "is what was said.\n"
+                     + (told("said_before.file", ref=r["ref"])
+                        if r.get("ref") else ""))
+    return (f"<what_we_said>\n{told('said_before.head')}\n"
             + "\n".join(lines) + "\n</what_we_said>")
 
 

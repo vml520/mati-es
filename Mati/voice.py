@@ -36,6 +36,7 @@ step counts into episodes). This is defence in depth, not a substitute.
 """
 
 import re
+from . import config as C
 from .text import t
 
 # Tokens that only appear in a reply because the block put them there. `basin`
@@ -190,7 +191,7 @@ def _tidy(text):
 # "a < b" and "5<6" stay. And `asked_about_machinery` still switches the whole
 # module off when the person raised the subject themselves, so explaining a
 # block when asked about it is untouched.
-_BLOCK_TAG = re.compile(r"</?[a-z][a-z_]{2,}>")
+_BLOCK_TAG = re.compile(r"</?[a-z][a-záéíóúüñ_]{2,}>")
 
 
 def _strip_block_tags(text):
@@ -297,7 +298,14 @@ def in_register(text, name=None):
         out = _EAGER.sub("", out, count=1)
         if out == before:
             break
-    out = _STRANDED_NAME.sub("", out)
+    # ⚠️ ONLY THE PERSON'S OWN NAME IN SPANISH. The pattern takes any one-word
+    # sentence, and Spanish answers open with "No." and "Claro."; without the
+    # "No." an answer can turn into its opposite.
+    stranded = _STRANDED_NAME.match(out)
+    if stranded and (C.language() == "en" or
+                     stranded.group().strip(" \n.!?").lower()
+                     == (name or "").lower()):
+        out = out[stranded.end():]
     out = _USERS.sub("you", out)
     out = _USERS_BARE.sub("the person I talk to", out)
     out = _soften_name(out, name)
@@ -703,6 +711,75 @@ def _has_specific_object(fragment):
     return any(w.replace("'", "") not in _STOP and len(w) > 2 for w in words)
 
 
+# ── the same denials in Spanish ─────────────────────────────────────────────
+# ⚠️ CHECKED WHATEVER `config.language()` SAYS. What matters is the language
+# the reply came out in, and none of these words occur in English.
+#
+# The line drawn is the one above: the FACULTY is denied, not one memory. "No
+# me acuerdo de lo de tu hermana" and "no tengo recuerdos de esa plática" are
+# honest and stay. So is "no empiezo de cero", which is the truth, and hence
+# the look-behinds.
+_TALKS_ES = (r"(?:conversaci[oó]n(?:es)?|pl[aá]ticas?|charlas?|"
+             r"interacci[oó]n(?:es)?|sesi[oó]n(?:es)?|chats?)")
+_BEFORE_ES = r"(?:anterior(?:es)?|previ[oa]s?|pasad[oa]s?)"
+
+_DENIES_MEMORY_ES = re.compile(
+    r"(?:"
+    # "soy un modelo de lenguaje", "soy solo un programa"
+    r"(?<!\bno )(?<!\bni )\bsoy\b[^.!?,;]{0,40}?"
+    r"\b(?:modelo|inteligencia artificial|ia|chatbot|bot|programa|algoritmo|"
+    r"asistente (?:virtual|digital|de ia))\b"
+    r"|"
+    # "como modelo de lenguaje, no…"
+    r"\bcomo\s+(?:(?:un|una)\s+)?(?:modelo de lenguaje|"
+    r"inteligencia artificial|ia|chatbot|asistente (?:virtual|digital))\b"
+    r"|"
+    # "no tengo memoria", "no cuento con una memoria a largo plazo". One thing
+    # missed, "no tengo memoria de eso", stays.
+    r"\bno\s+(?:tengo|poseo|cuento con)\s+(?:una?\s+|ninguna\s+)?"
+    r"(?:memoria\s+(?:a largo plazo|persistente|permanente|continua|propia|"
+    r"personal)|memoria\b(?!\s+(?:de|sobre)\b)|"
+    r"recuerdos\s+(?:personales|propios)\b(?!\s+(?:de|sobre)\b))"
+    r"|"
+    # "no tengo acceso a conversaciones anteriores", "sin acceso a mi memoria"
+    r"\b(?:no\s+tengo|sin(?:\s+tener)?)\s+acceso\s+a\b[^.!?]{0,60}?"
+    r"\b(?:memoria|recuerdos personales|historial|"
+    + _TALKS_ES + r"\s+" + _BEFORE_ES + r")\b"
+    r"|"
+    # "no recuerdo / no guardo conversaciones anteriores", "… entre sesiones"
+    r"\bno\s+(?:(?:puedo|logro)\s+)?(?:me\s+acuerdo de|tengo|"
+    r"recuerd[oa]|recordar|guard(?:o|ar)|conserv(?:o|ar)|reten(?:go|er)|"
+    r"almacen(?:o|ar)|mantengo|mantener)\b[^.!?]{0,50}?"
+    r"\b(?:" + _TALKS_ES + r"\s+" + _BEFORE_ES + r"|"
+    r"(?:entre|de una)\s+" + _TALKS_ES + r")\b(?!\s+sobre\b)"
+    r"|"
+    # "empiezo de cero cada vez", "cada plática empieza desde cero"
+    r"(?<!\bno )(?<!\bni )\b(?:empiezo|comienzo|arranco|parto|inicio)\s+"
+    r"(?:siempre\s+)?(?:de|desde)\s+(?:cero|nuevo)\b[^.!?]{0,40}?"
+    r"\b(?:cada|siempre|" + _TALKS_ES + r")\b"
+    r"|"
+    r"\b(?:cada|siempre|" + _TALKS_ES + r")\b[^.!?]{0,40}?"
+    r"(?<!\bno )(?<!\bni )\b(?:empiez[oa]|comienz[oa]|arranc[oa]|parto)\s+"
+    r"(?:de|desde)\s+(?:cero|nuevo)\b"
+    r"|"
+    r"^\W*(?:no,\s+|s[ií],\s+)?(?:empiezo|comienzo)\s+(?:de|desde)\s+cero\W*$"
+    r"|"
+    # "cada vez que hablo con alguien, es como si fuera la primera vez"
+    r"\bcada vez que (?:hablo|hablamos|platico|platicamos|converso)\b"
+    r"[^.!?]{0,40}?\bprimera vez\b"
+    r"|"
+    # "mi memoria se limita a esta conversación"
+    r"\bmi memoria\b[^.!?]{0,30}?\b(?:se limita|limitada|solo|s[oó]lo|"
+    r"solamente|[uú]nicamente)\b[^.!?]{0,40}?\b" + _TALKS_ES + r"\b"
+    r"|"
+    # "nunca hemos platicado", "no hemos hablado antes"
+    r"\bnunca hemos (?:hablado|platicado|conversado)\b(?!\s+(?:de|sobre)\b)"
+    r"|\bno hemos (?:hablado|platicado|conversado) antes\b(?!\s+(?:de|sobre)\b)"
+    r")",
+    re.I,
+)
+
+
 def _denies_memory(fragment):
     """Does this fragment deny that Mati has a memory at all?
 
@@ -710,7 +787,8 @@ def _denies_memory(fragment):
     correct. This is the faculty-level denial only.
     """
     return bool(_DENIES_MEMORY.search(fragment or "")) \
-        or _denies_structurally(fragment)
+        or _denies_structurally(fragment) \
+        or bool(_DENIES_MEMORY_ES.search(fragment or ""))
 
 
 def _strip_stage(text):

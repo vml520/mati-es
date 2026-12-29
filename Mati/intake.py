@@ -37,6 +37,7 @@ import sqlite3
 
 from . import bridge
 from .text import t
+from .text.told import told
 
 # Measured, not assumed. `WORK_S_PER_PASSAGE` is the time a passage costs while
 # it is being studied; `WALL_S_PER_PASSAGE` is how long one takes to come round,
@@ -53,11 +54,7 @@ WORDS_PER_PASSAGE = 48
 # arrival costs one short call whatever the file weighs.
 SAMPLE_WORDS = 700
 
-_PROMPT = (
-    "Below is part of a document that was just handed to you. Say what it is "
-    "about, in two or three plain sentences, as you would tell someone who "
-    "asked. Name the subject and the kind of document. Do not pretend to have "
-    "read all of it, and do not list what you were given.")
+# What the model is asked for is `read.handed` in the `told` files.
 
 
 def size_of(text):
@@ -113,7 +110,7 @@ def summarise(text, llm=None, verbose=False):
     try:
         if llm is None:
             from . import llm as L
-            llm = L.make_llm(_PROMPT)
+            llm = L.make_llm(told("read.handed"))
         said, _ = llm.reply([{"role": "user", "content": sample[:4000]}],
                             max_tokens=160)
     except Exception as e:

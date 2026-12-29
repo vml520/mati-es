@@ -42,6 +42,7 @@ import re
 import sqlite3
 
 from . import bridge
+from .text.told import told
 
 TABLE = "library"
 
@@ -342,9 +343,8 @@ def describe(db_path=None, limit=8, voice="i"):
     # are confusing the agent as to who is who" is a defect this project has
     # already paid for once; a block that changes speaker between adjacent
     # sentences is how it comes back.
-    you = voice == "you"
-    have = "You have" if you else "I have"
-    am = "You are" if you else "I am"
+    if voice == "you":
+        return _on_waking(read, reading, want, refs, limit)
 
     parts = []
     def _cite(w):
@@ -365,7 +365,7 @@ def describe(db_path=None, limit=8, voice="i"):
     if read:
         names = [_cite(w) for w in read[:limit]]
         more = len(read) - len(names)
-        parts.append(f"{have} read " + _join(names) +
+        parts.append("I have read " + _join(names) +
                      (f", and {more} more" if more > 0 else "") + ".")
     if reading:
         bits = []
@@ -375,23 +375,56 @@ def describe(db_path=None, limit=8, voice="i"):
                             f"of the way through)")
             else:
                 bits.append(w["title"])
-        parts.append(f"{am} part way through " + _join(bits) + ".")
+        parts.append("I am part way through " + _join(bits) + ".")
     if want:
         bits = [f"{w['title']}" + (f", suggested by {w['suggested_by']}"
                                    if w.get("suggested_by") else "")
                 for w in want[:limit]]
-        parts.append(f"{have} not read " + _join(bits) + " yet.")
+        parts.append("I have not read " + _join(bits) + " yet.")
     if refs:
-        parts.append(f"{have} " + _join([w["title"] for w in refs]) +
+        parts.append("I have " + _join([w["title"] for w in refs]) +
                      " on this machine, to look things up in.")
     return " ".join(parts) or None
 
 
-def _join(items):
+def _on_waking(read, reading, want, refs, limit):
+    """`describe`, as it is handed to the model in the waking block."""
+    both = told("shelf.and")
+    parts = []
+    if read:
+        names = []
+        for w in read[:limit]:
+            line = w["title"]
+            if w.get("author"):
+                line = told("shelf.by", title=line, author=w["author"])
+            if w.get("published"):
+                line += f" ({w['published']})"
+            names.append(line)
+        more = len(read) - len(names)
+        parts.append(told("shelf.read_more" if more > 0 else "shelf.read",
+                          titles=_join(names, both), n=more))
+    if reading:
+        parts.append(told("shelf.reading", titles=_join(
+            [w["title"] if w.get("share") is None else
+             told("shelf.share", title=w["title"],
+                  percent=round(w["share"] * 100))
+             for w in reading[:2]], both)))
+    if want:
+        parts.append(told("shelf.wanted", titles=_join(
+            [told("shelf.suggested", title=w["title"], who=w["suggested_by"])
+             if w.get("suggested_by") else w["title"]
+             for w in want[:limit]], both)))
+    if refs:
+        parts.append(told("shelf.reference",
+                          titles=_join([w["title"] for w in refs], both)))
+    return " ".join(parts) or None
+
+
+def _join(items, both=" and "):
     items = list(items)
     if len(items) <= 1:
         return items[0] if items else ""
-    return ", ".join(items[:-1]) + " and " + items[-1]
+    return ", ".join(items[:-1]) + both + items[-1]
 
 
 def find(query, db_path=None):

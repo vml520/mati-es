@@ -60,6 +60,8 @@ import socket
 import threading
 import time
 
+from .text.told import told
+
 # Marker written into the combined prompt. Deliberately wordy and unlikely to
 # be typed: it ends up inside a narrated body that a language model reads back,
 # so it has to be unambiguous there as well as here.
@@ -254,19 +256,14 @@ class Exchange:
         """
         if not self.interrupted:
             return None
-        lines = ["You were interrupted. This is one exchange, not two."]
+        lines = [told("cut.head")]
         if len(self.parts) > 1:
-            lines.append(f"What was first asked: {self.parts[0]['text']}")
+            lines.append(told("cut.first", asked=self.parts[0]["text"]))
         if self.said:
-            lines.append(
-                f"You had got as far as saying: \"{self.said}\" — and then you "
-                f"were cut off. Do not repeat it and do not finish that "
-                f"sentence unless it is asked for again.")
+            lines.append(told("cut.reached", said=self.said))
         elif self.cut_at == 0:
-            lines.append("You had not started answering yet.")
-        lines.append(
-            f"What is being asked NOW, and what you should answer: "
-            f"{self.latest()}")
+            lines.append(told("cut.not_started"))
+        lines.append(told("cut.now", asked=self.latest()))
         return "\n".join(lines)
 
 

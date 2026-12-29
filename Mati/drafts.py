@@ -43,6 +43,8 @@ import sqlite3
 import sys
 from .text import t as _t
 
+from .text.told import told
+
 TABLE = "drafts"
 OPEN, DONE = "open", "done"
 ABOUT_MAX = 400           # characters of the person's own description kept
@@ -357,30 +359,30 @@ def block(db_path=None, full=False):
     if not cur:
         return ""
     if cur.get("locked"):
-        return ("<draft>\nA draft called “%s” is open, but the vault is "
-                "locked so I cannot read it.\n</draft>" % cur["title"])
+        return ("<draft>\n" + told("draft.locked", title=cur["title"])
+                + "\n</draft>")
     words = cur.get("words") or 0
     # ⚠️ THEIR WORDS ABOUT IT, QUOTED AND ATTRIBUTED. A piece still being
     # planned has 0 words and everything that matters is in how they
     # described it; without this the block would say "0 words so far" and
     # nothing about what the piece is. Third person, because "you" in a block
     # addressed to Mati gets re-aimed at the person when Mati speaks.
-    said = (f"\nHow they described it: “{cur['about']}”"
+    said = (told("draft.about", about=cur["about"])
             if cur.get("about") else "")
     if not full:
         # ⚠️ ONE LINE, EVERY TURN. Cheap enough to always be true.
-        return ("<draft>\nWe have a piece of writing open: “%s”, %d words so "
-                "far. I have not been shown the text this turn.%s\n</draft>"
-                % (cur["title"], words, said))
+        return ("<draft>\n"
+                + told("draft.open", title=cur["title"], words=words) + said
+                + "\n</draft>")
     heads = shape(cur["body"])
     tail = " ".join((cur["body"] or "").split()[-TAIL_WORDS:])
     out = ["<draft>",
-           "We are working on “%s” — %d words." % (cur["title"], words)
+           told("draft.working", title=cur["title"], words=words)
            + said]
     if heads:
-        out.append("Its sections: " + "; ".join(heads))
+        out.append(told("draft.sections", names="; ".join(heads)))
     out.append("")
-    out.append("The end of it as it stands, which is where we are:")
+    out.append(told("draft.tail"))
     out.append(tail)
     # ⚠️ ONLY THE NOTES ABOUT WHAT IS ON SCREEN, plus a count of the rest.
     # Every annotation in the prompt would cost more than the passage does,
@@ -391,27 +393,22 @@ def block(db_path=None, full=False):
     elsewhere = len(notes) - len(here) - len(adrift)
     if here:
         out.append("")
-        out.append("What I have noted about this part:")
+        out.append(told("draft.notes"))
         for n in here:
-            out.append(f"  on “{n['anchor'][:52]}” — {n['note']}")
+            out.append(told("draft.note", anchor=n["anchor"][:52],
+                            note=n["note"]))
     if adrift:
         # ⚠️ SAID, NOT HIDDEN. The passage moved out from under these; the
         # observation still stands even though its anchor does not.
         out.append("")
-        out.append("Notes whose passage has since been rewritten, so I cannot "
-                   "place them any more:")
+        out.append(told("draft.adrift"))
         for n in adrift[:3]:
-            out.append(f"  (adrift) {n['note']}")
+            out.append(told("draft.adrift_one", note=n["note"]))
     if elsewhere:
         out.append("")
-        out.append(f"I have {elsewhere} more note(s) on parts of this I am "
-                   f"not looking at right now.")
+        out.append(told("draft.elsewhere", n=elsewhere))
     out.append("")
-    out.append("⚠️ I am the EDITOR here, not the writer. The words are theirs. "
-               "I ask about what is unclear, name what is not working and why, "
-               "and offer an alternative only when asked for one. I do not "
-               "hand back a rewritten passage as though it were theirs, and I "
-               "do not claim to have read more of it than I was shown.")
+    out.append(told("draft.editor"))
     out.append("</draft>")
     return "\n".join(out)
 

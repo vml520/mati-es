@@ -67,6 +67,10 @@ import time
 from collections import Counter
 from datetime import datetime, timedelta
 
+from . import config as C
+from .text import told as T
+from .text.told import told
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from . import bridge
@@ -515,9 +519,7 @@ def _months_spanned(db_path=None):
             pass
 
 
-_DAY_NAMES = {"Mon": "Monday", "Tue": "Tuesday", "Wed": "Wednesday",
-              "Thu": "Thursday", "Fri": "Friday", "Sat": "Saturday",
-              "Sun": "Sunday"}
+_DAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
 def expectations_block(db_path=None, now=None):
@@ -550,39 +552,36 @@ def expectations_block(db_path=None, now=None):
     lines = []
     if timing:
         h0, h1 = timing["window"]
-        lines.append(f"Conversations most often start between {h0:02d}:00 "
-                     f"and {h1:02d}:00 ({timing['evidence_n']} of "
-                     f"{obs['episodes']}, over {obs['days']} days with a "
-                     f"conversation).")
+        lines.append(told("guess.start", h0=h0, h1=h1,
+                          n=timing["evidence_n"], all=obs["episodes"],
+                          days=obs["days"]))
     else:
-        lines.append("When conversations start: no pattern yet.")
+        lines.append(told("guess.start_none"))
     if week:
-        day = _DAY_NAMES.get(week["weekday"], week["weekday"])
-        lines.append(f"The person comes back most often on a {day} "
-                     f"({week['evidence_n']} of {obs['episodes']}).")
+        day = week["weekday"]
+        if day in _DAY_NAMES:
+            day = T.LANGUAGES[C.language()].WEEKDAYS[_DAY_NAMES.index(day)]
+        lines.append(told("guess.weekday", day=day, n=week["evidence_n"],
+                          all=obs["episodes"]))
     elif recur:
-        lines.append(f"The person often comes back to {recur['term']!r} "
-                     f"within a week (in {recur['evidence_n']} "
-                     f"conversations).")
+        lines.append(told("guess.subject", term=recur["term"],
+                          n=recur["evidence_n"]))
     else:
-        lines.append("Which day the person comes back: no pattern yet.")
+        lines.append(told("guess.weekday_none"))
     months = _months_spanned(db_path)
     if months >= YEAR_MONTHS_MIN:
-        lines.append(f"Over a year: {months} months of conversations; no "
-                     f"yearly pattern measured yet.")
+        lines.append(told("guess.year", months=months))
     else:
-        lines.append(f"Over a year: no pattern yet. That needs "
-                     f"{YEAR_MONTHS_MIN} months of conversations; there "
-                     f"{'is' if months == 1 else 'are'} {months}.")
+        lines.append(told("guess.year_none_one" if months == 1 else
+                          "guess.year_none", need=YEAR_MONTHS_MIN,
+                          months=months))
     s = score(db_path)
     n = s.get("resolved") or 0
-    head = "Guesses about the person's habits — not the time or the date now."
+    head = told("guess.head")
     if n:
-        head += (f"\nGuesses like these have been right "
-                 f"{(s.get('hit_rate') or 0) * 100:.0f}% of the time ({n} "
-                 f"checked). Say so with any guess offered.")
+        head += told("guess.rate", rate=(s.get("hit_rate") or 0) * 100, n=n)
     else:
-        head += "\nNone has been checked yet. Say so with any guess offered."
+        head += told("guess.unchecked")
     return head + "\n" + "\n".join("- " + ln for ln in lines)
 
 

@@ -55,6 +55,8 @@ import re
 import sqlite3
 import sys
 
+from .text.told import told
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from .field import notes as N
@@ -87,14 +89,9 @@ CREATE TABLE IF NOT EXISTS inquiry_topics (
 # and a second one cannot be layered on it: passed as `system` it does nothing,
 # the model answers in Mati's voice and never emits the NEXT line, and every
 # step re-asks the opening question so the loop never advances.
-ASK_SYSTEM = (
-    "You are answering a question for your own study notes. Reply with three "
-    "or four short factual sentences, no preamble and no lists. If you are not "
-    "confident about something, leave it out rather than hedging about it. "
-    "Then, on a final line by itself, write:\n"
-    "NEXT: <one further question about this topic that your answer did not "
-    "already cover>"
-)
+#
+# It is `study.ask` in `text/told_en.py` and `text/told_es.py`. ⚠️ `NEXT:` is
+# the same in every language, because this reads it.
 
 _NEXT = re.compile(r"^\s*NEXT\s*:\s*(.+?)\s*$", re.I | re.M)
 
@@ -102,7 +99,7 @@ _NEXT = re.compile(r"^\s*NEXT\s*:\s*(.+?)\s*$", re.I | re.M)
 def _opening(topic):
     """First question for a topic. "Tell me about" works for singular and
     plural alike — "What is topological defects?" is what the naive form gives."""
-    return f"Tell me about {topic}."
+    return told("study.opening", topic=topic)
 
 
 def _conn(db_path=None):
@@ -251,8 +248,7 @@ def step(lm, tok, llm, db_path=None, verbose=True):
                          k=3, lm=lm, tok=tok)
     context = ""
     if held:
-        context = ("\n\nYou already have these notes nearby; do not repeat "
-                   "them, go somewhere they do not cover:\n"
+        context = ("\n\n" + told("study.held") + "\n"
                    + "\n".join(f"- {' '.join(b.split())[:200]}"
                                for _d, b, _s in held))
 
@@ -267,13 +263,13 @@ def step(lm, tok, llm, db_path=None, verbose=True):
     if ref:
         from . import encyclopedia, untrusted
         ref_text = untrusted.clean_block(ref["text"])
-        source = ("\n\nAn encyclopedia entry on this, from this machine. "
-                  "Answer from it, and say plainly where it does not cover the "
-                  f"question:\n[{ref['title']}]\n{ref_text}")
+        source = (f"\n\n{told('study.source')}\n"
+                  f"[{ref['title']}]\n{ref_text}")
     try:
         answer, _raw = llm.reply(
             [{"role": "user",
-              "content": f"{ASK_SYSTEM}\n\n{question}{source}{context}"}],
+              "content": f"{told('study.ask')}\n\n"
+                         f"{question}{source}{context}"}],
             max_tokens=400)
     except Exception as e:
         if verbose:
@@ -380,27 +376,8 @@ def status(db_path=None):
 # cannot contain: what the other person knew and did not say. The source pool
 # is lived episodes only (`bridge._ASK_PRIORITY`), so "you" in the
 # instruction below always refers to someone who really was present.
-ASK_USER_SYSTEM = (
-    "Below is a record of a conversation you had with this person. "
-    "Write ONE short question for them.\n\n"
-    "IT MUST BE SOMETHING ONLY THEY CAN ANSWER — about their own life, "
-    "their reasons, what they meant, what happened to them, what they "
-    "decided. Not a fact about the world. If the answer could be looked up, "
-    "or if you could work it out yourself, it is the wrong question and you "
-    "should ask about them instead.\n\n"
-    "DO NOT ask what they witnessed of history, or of anything they could "
-    "not personally have been present for. Ask about THEIR part in what was "
-    "said.\n\n"
-    "Only ask what the conversation actually raised. Do not invent a detail, "
-    "a name, a place or an event that is not written below — if you are not "
-    "sure something happened, it is not a question.\n\n"
-    "Never ask about how you work. One sentence, no preamble, no lists, and "
-    "do not answer it yourself.\n\n"
-    "THE QUESTION MUST STAND ALONE. They will read it days later with this "
-    "record nowhere in sight. Name what you are asking about. Do not write "
-    "'those moments', 'that conversation', 'it' or 'they' — say which "
-    "moments, which conversation, who."
-)
+#
+# It is `study.question_for_them` in the `told` files.
 
 
 # Referents that only make sense if you are holding the passage.
@@ -495,7 +472,8 @@ def question_for_user(body, llm, topic=None, db_path=None, verbose=False,
     try:
         asked, _raw = llm.reply(
             [{"role": "user",
-              "content": f"{ASK_USER_SYSTEM}\n\nPassage:\n{text[:800]}"}],
+              "content": f"{told('study.question_for_them')}\n\n"
+                         f"{told('study.passage')}\n{text[:800]}"}],
                 # ⚠️ CAPPED. The first line is taken and a "?" demanded, so
                 # anything generated past it would be thrown away.
                 max_tokens=60)
@@ -577,14 +555,7 @@ def question_for_user(body, llm, topic=None, db_path=None, verbose=False,
 # STRICTLY from it or return a refusal token, and the reply is then checked
 # against the episode's own words. Ungrounded answers are discarded.
 
-ANSWER_FROM_EPISODE = """You are given a QUESTION and one PASSAGE from a later
-conversation. Answer the question using ONLY what the passage actually says.
-
-If the passage does not answer it, reply with exactly: NOT HERE
-
-Do not guess, do not use anything you know from elsewhere, and do not restate
-the question. One or two sentences."""
-
+# The words `study.answer_from` asks for, the same in every language.
 REFUSAL = "NOT HERE"
 
 
@@ -668,9 +639,12 @@ def resolve_from_later(llm, db_path=None, verbose=False):
                 continue                     # nothing of theirs to read
             try:
                 said, _raw = llm.reply([{"role": "user", "content":
-                                         f"{ANSWER_FROM_EPISODE}\n\n"
-                                         f"QUESTION: {item['body']}\n\n"
-                                         f"PASSAGE: {passage}"}],
+                                         "\n\n".join((
+                                             told("study.answer_from"),
+                                             told("study.answer_question",
+                                                  question=item["body"]),
+                                             told("study.answer_passage",
+                                                  passage=passage)))}],
                                           # ⚠️ CAPPED. An answer read out of
                                           # one episode is a sentence or two.
                                           max_tokens=140)

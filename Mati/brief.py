@@ -53,6 +53,9 @@ import os
 import re
 import sqlite3
 
+from .text import told as T
+from .text.told import told
+
 # ⚠️⚠️ DECLARING IS NOT SEALING — this project's own audit says so. `what`,
 # `basis` and `why` are listed in `vault.SEALED_COLUMNS`, and that listing is
 # a promise this module has to keep: "3000 words on the divorce letter" names
@@ -299,18 +302,18 @@ def _due_phrase(due):
     try:
         d = dt.date.fromisoformat(due[:10])
     except ValueError:
-        return f" by {due}"
+        return told("aim.by", when=due)
     days = (d - dt.date.today()).days
     if days < 0:
-        return f" — that was due {abs(days)} day{'s' if abs(days) != 1 else ''} ago"
+        return (told("aim.overdue_one") if days == -1 else
+                told("aim.overdue", n=-days))
     if days == 0:
-        return " — due today"
+        return told("aim.today")
     if days == 1:
-        return " — due tomorrow"
+        return told("aim.tomorrow")
     if days <= 6:
-        return f" by {d.strftime('%A')}"
-    from . import region
-    return f" by {region.date(d)}"
+        return told("aim.by", when=T.weekday(d))
+    return told("aim.by", when=T.date(d))
 
 
 def block(db_path=None):
@@ -329,7 +332,7 @@ def block(db_path=None):
     for t in targets:
         bit = t["what"]
         if t.get("draft"):
-            bit += f" (on “{t['draft']}”)"
+            bit += told("aim.draft", title=t["draft"])
         p = progress(t, db_path)
         if p:
             # ⚠️⚠️ "WHEN YOU WOKE", BECAUSE THIS BLOCK IS FROZEN. The
@@ -339,17 +342,17 @@ def block(db_path=None):
             # paragraph, and Mati would keep reciting the waking number as
             # though it were current. Saying WHEN it was true costs four
             # words and makes it correct for the rest of the session.
-            bit += (f" — {p['done']:,} of {p['total']:,} words when you woke")
+            bit += told("aim.progress", done=p["done"], total=p["total"])
         bit += _due_phrase(t.get("due"))
         # ⚠️ AN INFERRED TARGET IS LABELLED. Mati must never speak something
         # it worked out as something it was told.
         if t.get("source") == "inferred":
-            bit += f" (your own inference{', ' + t['basis'] if t.get('basis') else ''})"
+            bit += (told("aim.inferred_from", basis=t["basis"])
+                    if t.get("basis") else told("aim.inferred"))
         if t.get("supersedes"):
-            bit += " (revised)"
+            bit += told("aim.revised")
         lines.append(bit)
-    head = ("What you are working on, and what it is aimed at — you know this "
-            "without being told, the way you know which book is open:")
+    head = told("aim.head")
     return head + "\n  - " + "\n  - ".join(lines)
 
 

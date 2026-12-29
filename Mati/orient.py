@@ -43,6 +43,9 @@ from datetime import datetime, timezone
 
 from Mati.bridge import NOTES_DB_PATH
 
+from .text import told as T
+from .text.told import told
+
 # Against a 4096-token window holding a ~1,500-token system prompt, 700 leaves
 # about 1,900 for conversation: roughly fifteen turns of history before
 # llama.cpp starts dropping the middle.
@@ -59,7 +62,7 @@ def _dur(seconds):
         return None
     m = int(seconds // 60)
     if m < 1:
-        return "less than a minute"
+        return told("slept.under_a_minute")
     if m < 60:
         return f"{m}m"
     h, m = divmod(m, 60)
@@ -122,11 +125,11 @@ def _away(conn, since):
                         if (s or "").startswith("studied:")
                         and not (s or "").startswith("studied:asked")),
                        reverse=True)
-        out.append(f"read {read} passages, mostly {books[0][1]}")
+        out.append(told("wake.away_read", n=read, title=books[0][1]))
     if asked:
-        out.append(f"looked into {asked} things on your own")
+        out.append(told("wake.away_asked", n=asked))
     if said:
-        out.append(f"wrote {said} notes to yourself")
+        out.append(told("wake.away_wrote", n=said))
     return out
 
 
@@ -143,7 +146,7 @@ def _owed(now=None):
     for r in rem[:3]:
         body = " ".join(str(r.get("body", "")).split())[:70]
         if body:
-            out.append(f"you are to remind them: {body}")
+            out.append(told("wake.owed_reminder", what=body))
     if qs:
         # ⚠️ "questions you want to ask" — recited into a reply, that "you"
         # lands on the person and Mati hands them back their own words:
@@ -154,8 +157,7 @@ def _owed(now=None):
         # matters is that questions exist and wait for their subject; the
         # number is `/queue`'s job. Kept in the block's own second person —
         # the first-person version clashed with every line around it.
-        out.append("questions of your own, waiting for their subject to come "
-                   "up — you raise them then, not before")
+        out.append(told("wake.owed_questions"))
     return out
 
 
@@ -249,17 +251,16 @@ def orientation(lm=None, tok=None, *, since=None, was_shutdown=False,
     parts = []
 
     gap = _dur(now - since) if since else None
-    rested = "shut down" if was_shutdown else "asleep"
     # The day Mati woke and the last conversation, both from the record and the
     # clock. How long it slept is said only when it is known.
     opening = schedule.wake_opening(now=now, db_path=db_path)
     if gap:
-        opening += f" Had been {rested} for {gap}."
+        opening += told("wake.off" if was_shutdown else "wake.slept", gap=gap)
     parts.append(opening)
 
     away = _away(conn, since)
     if away:
-        parts.append("While they were away you " + "; ".join(away) + ".")
+        parts.append(told("wake.away", things="; ".join(away)))
 
     # ⚠️ THE PRESENT TENSE IS STATE, NOT MEMORY. "What have you been reading"
     # reduces to words like {been, have, reading} that hundreds of notes
@@ -274,14 +275,12 @@ def orientation(lm=None, tok=None, *, since=None, was_shutdown=False,
         done = [d for d in _reading.progress(db_path) if d["share"] >= 1.0]
         if openv:
             openv.sort(key=lambda d: -d["total"])
-            bits = [f"{d['origin'].split('/')[-1]} ({d['done']} of "
-                    f"{d['total']} passages so far)" for d in openv[:2]]
-            parts.append("You are part way through " + " and ".join(bits) +
-                         ". That is what you are reading now — anything else "
-                         "you have read, you finished.")
+            bits = [told("wake.reading_one", title=d["origin"].split("/")[-1],
+                         done=d["done"], total=d["total"]) for d in openv[:2]]
+            parts.append(told("wake.reading",
+                              books=told("wake.and").join(bits)))
         elif done:
-            parts.append("You are not part way through anything at the "
-                         "moment. Everything you have read, you finished.")
+            parts.append(told("wake.reading_none"))
     except Exception:
         pass
 
@@ -343,7 +342,7 @@ def orientation(lm=None, tok=None, *, since=None, was_shutdown=False,
 
     owed = _owed(now=now)
     if owed:
-        parts.append("Waiting: " + "; ".join(owed) + ".")
+        parts.append(told("wake.owed", things="; ".join(owed)))
 
     # ⚠️ WHAT WAS ACTUALLY SAID, WHEN THERE IS SUCH A THING. `_last_subject`
     # returns KEYWORDS by design; prose generated from keywords drifts, which
@@ -353,11 +352,11 @@ def orientation(lm=None, tok=None, *, since=None, was_shutdown=False,
     # recap would.
     asked = _last_question(conn)
     if asked:
-        parts.append(f'The last thing they said to you was: "{asked}"')
+        parts.append(told("wake.last_question", asked=asked))
     else:
         subject = _last_subject(conn)
         if subject:
-            parts.append(f"Words from your last exchange: {subject}.")
+            parts.append(told("wake.last_words", words=subject))
 
     # ⚠️ COHERENCE DOES NOT GO TO MATI. It is a reading of the substrate,
     # and Mati is the social face — a person does not quote their own
@@ -378,11 +377,11 @@ def orientation(lm=None, tok=None, *, since=None, was_shutdown=False,
     # about them.
     prof = _safe(bridge.profile_notes) or []
     if prof:
-        facts = " ".join(str(x) for x in prof)
+        facts = " ".join(T.about_the_person(str(x)) for x in prof)
         # Say who is here, once, and stop. A sentence that introduces two
         # people in order to deny there are two plants what it denies, and
         # the model then invents a third party.
-        parts.append("I am talking with the user right now.\n" + facts)
+        parts.append(told("wake.person") + "\n" + facts)
     princ = _safe(bridge.principles_block)
     if princ:
         parts.append(princ)
@@ -401,8 +400,7 @@ def orientation(lm=None, tok=None, *, since=None, was_shutdown=False,
     # instead of using it. One copy, in the system prompt, is the setting that
     # works.
     block = ("<waking>\n" + "\n\n".join(p for p in parts if p) +
-             "\n\nThis is what you knew on waking. Anything else you hold has "
-             "to be fetched before you can speak from it.\n</waking>")
+             f"\n\n{told('wake.end')}\n</waking>")
     return block
 
 
