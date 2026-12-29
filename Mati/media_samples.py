@@ -7,6 +7,7 @@ import sys
 import threading
 
 from . import config as C
+from .text import t
 
 NAME = "Samples"
 
@@ -83,11 +84,11 @@ def _download(url, size, sha, dest):
                     break
                 got += len(chunk)
                 if got > size:
-                    raise ValueError("a file was larger than it should be")
+                    raise ValueError(t("samples.too_large"))
                 h.update(chunk)
                 fh.write(chunk)
         if got != size or h.hexdigest() != sha:
-            raise ValueError("a file did not match its checksum")
+            raise ValueError(t("samples.wrong"))
         os.replace(tmp, dest)
     finally:
         if os.path.exists(tmp):
@@ -127,7 +128,7 @@ def install_async():
 def _install(claimed=False):
     with _lock:
         if _fetch["running"] and not claimed:
-            return False, "The samples are already on their way."
+            return False, t("samples.coming")
         _fetch.update(running=True, error="")
     try:
         for sub, name, url, size, sha in FILES:
@@ -141,11 +142,11 @@ def _install(claimed=False):
         with open(os.path.join(folder(), "CREDITS.txt"), "w",
                   encoding="utf-8") as fh:
             fh.write(CREDITS)
-        return True, "The samples are here."
+        return True, t("samples.here")
     except Exception as e:
         with _lock:
             _fetch["error"] = str(e)
-        return False, f"The samples could not be fetched ({e})."
+        return False, t("samples.failed", e=e)
     finally:
         with _lock:
             _fetch["running"] = False
@@ -179,7 +180,7 @@ def _main(argv=None):
         for name, ok in rows:
             print(("ok    " if ok else "BAD   ") + name)
         return 0 if all(ok for _n, ok in rows) else 1
-    print(f"{folder()}: " + ("ready" if ready() else "not here yet"))
+    print(f"{folder()}: " + ("ready" if ready() else t("samples.none")))
     return 0
 
 

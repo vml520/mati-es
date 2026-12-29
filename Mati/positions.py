@@ -6,6 +6,7 @@ import os
 import sqlite3
 
 from . import bridge
+from .text import t
 
 TABLE = "positions"
 MIN_AT = 10.0
@@ -126,5 +127,4 @@ def attach(said, restart=False, db_path=None):
         return said
     say = (said.get("say") or "").rstrip()
     return dict(said, play_video=dict(video, start=at),
-                say=(f"{say} Carrying on from {clock(at)}; say “from the "
-                     f"beginning” to start over."))
+                say=(t("media.carrying_on", say=say, at=clock(at))))

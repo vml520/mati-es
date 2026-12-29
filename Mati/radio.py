@@ -32,6 +32,7 @@ import urllib.request
 
 from . import config as C
 from . import accents
+from .text import t
 
 # Several mirrors, tried in order. Radio Browser is volunteer-run and single
 # servers go down; a failure moves on to the next rather than reporting that
@@ -125,8 +126,7 @@ def _get(path, params, limit=None, order=None):
         except Exception as e:                               # noqa: BLE001
             err = e
             continue
-    raise Unavailable(f"could not reach any radio directory "
-                      f"({type(err).__name__})")
+    raise Unavailable(t("radio.no_directory", name=type(err).__name__))
 
 
 def _clean(rows):
@@ -240,10 +240,11 @@ def next_found():
     without saying so. Running out is an answer.
     """
     if not _last_found:
-        return None, "I do not have a list of stations to move through."
+        return None, t("radio.no_list")
     if _last_at + 1 >= len(_last_found):
-        return None, (f"That was the last of {len(_last_found)}"
-                      + (f" for “{_last_wanted}”" if _last_wanted else "") + ".")
+        return None, (t("radio.last_for", count=len(_last_found),
+                        wanted=_last_wanted) if _last_wanted
+                      else t("radio.last", count=len(_last_found)))
     return _last_found[_last_at + 1], len(_last_found) - _last_at - 2
 
 
@@ -264,9 +265,9 @@ def nth_found(n):
 def back_found():
     """The station before the current one. (station, None) or (None, why)."""
     if not _last_found:
-        return None, "I do not have a list of stations to move through."
+        return None, t("radio.no_list")
     if _last_at <= 0:
-        return None, "That was the first one I found."
+        return None, t("radio.first")
     return _last_found[_last_at - 1], None
 
 
@@ -398,11 +399,11 @@ def _make_player(url):
     from Foundation import NSBundle, NSURL
     if not NSBundle.bundleWithPath_(
             "/System/Library/Frameworks/AVFoundation.framework").load():
-        raise Unavailable("the audio framework would not load")
+        raise Unavailable(t("radio.no_audio"))
     AVPlayer = objc.lookUpClass("AVPlayer")
     u = NSURL.URLWithString_(url)
     if u is None:
-        raise Unavailable("that stream address is not usable")
+        raise Unavailable(t("radio.bad_address"))
     return AVPlayer.playerWithURL_(u)
 
 
@@ -426,8 +427,7 @@ def _playable_address(url):
             return True, "ok"
         if local_media.allows(path):
             return True, "ok"
-        return False, ("that file is not a kept episode or in one of your "
-                       "media folders")
+        return False, (t("radio.not_yours"))
     return outbound.check_url(url)
 
 
@@ -444,8 +444,7 @@ def play(station):
             # Phrased as a question, because callers often pass it to the
             # person unchanged: "nothing matched your words" must not read as
             # "what you asked for does not exist".
-            return False, (f"nothing here matched {station!r} — is that a "
-                           f"genre, a place, or a station's name?")
+            return False, (t("radio.no_match", station=station))
         station = found[0]
     ok, why = _playable_address(station.get("url"))
     if not ok:
@@ -463,7 +462,7 @@ def play(station):
     except Unavailable as e:
         return False, str(e)
     except Exception as e:                                   # noqa: BLE001
-        return False, f"the player would not start: {e}"
+        return False, t("radio.player_failed", e=e)
 
     # Wait for sound rather than assume it: success is reported only once the
     # stream reaches ReadyToPlay.
@@ -480,15 +479,15 @@ def play(station):
                              if station.get("country") else ""))
         if state["item"] == 2 or state["error"]:     # Failed
             _on_audio(_tear_down)
-            return False, (f"{station['name']} would not play"
+            return False, (t("radio.failed", name=station['name'])
                            + (f" — {state['error']}" if state["error"] else ""))
         time.sleep(POLL)
 
     _on_audio(_tear_down)
     # Reported as a timeout, not a refusal: the station may be fine and the
     # network slow.
-    return False, (f"{station['name']} did not start within "
-                   f"{READY_TIMEOUT:.0f}s — the stream may be down")
+    return False, (t("radio.timed_out", name=station['name'],
+                     ready_timeout=READY_TIMEOUT))
 
 
 def _item_state():
@@ -587,7 +586,7 @@ def resume():
     global _tuning, _current, _paused
     st = _paused
     if st is None:
-        return False, "nothing is paused"
+        return False, t("radio.nothing_paused")
     if _holds_its_place(st) and _player is not None:
         try:
             _on_audio(lambda: _player.play(), timeout=5.0)

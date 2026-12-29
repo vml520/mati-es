@@ -44,6 +44,7 @@ import urllib.parse
 import urllib.request
 
 from . import config as C
+from .text import t
 
 SEARCH = "https://archive.org/advancedsearch.php"
 META = "https://archive.org/metadata"
@@ -138,8 +139,7 @@ def _get(url):
         with urllib.request.urlopen(req, timeout=NET_TIMEOUT) as r:
             return json.loads(r.read().decode("utf-8", "replace"))
     except Exception as e:                                   # noqa: BLE001
-        raise Unavailable(f"could not reach the archive "
-                          f"({type(e).__name__})") from e
+        raise Unavailable(t("archive.down", name=type(e).__name__)) from e
 
 
 def search(query=None, collection="films", limit=10):
@@ -318,17 +318,16 @@ def best_file(identifier, max_mb=MAX_FILM_MB):
     """
     info = files(identifier)
     if not info["files"]:
-        return None, "that item has no playable video file"
+        return None, t("archive.no_video")
     for f in info["files"]:
         if f["mb"] is None or f["mb"] <= max_mb:
             return dict(f, title=info["title"], licence=info["licence"]), None
     smallest = info["files"][0]
-    return None, (f"the smallest copy is {smallest['mb']:.0f} MB, past the "
-                  f"{max_mb} MB limit")
+    return None, (t("archive.too_large", mb=smallest['mb'], max_mb=max_mb))
 
 
 def would_cost(f):
-    return f"{f['mb']:.0f} MB" if f and f.get("mb") else "an unstated size"
+    return f"{f['mb']:.0f} MB" if f and f.get("mb") else t("podcast.no_size")
 
 
 def playable(identifier, max_mb=MAX_FILM_MB):
@@ -570,7 +569,7 @@ def play(identifier, max_mb=MAX_FILM_MB):
     ok = dj.play_video(f["title"], f["url"])
     return (bool(ok),
             f"playing {f['title']} ({would_cost(f)}, {f['licence']})"
-            if ok else "that would not open")
+            if ok else t("archive.no_open"))
 
 
 def keep(identifier, max_mb=MAX_FILM_MB, verbose=False):
@@ -587,7 +586,7 @@ def keep(identifier, max_mb=MAX_FILM_MB, verbose=False):
     safe = re.sub(r"[^\w \-.]", "", f["name"])[:80] or "film.mp4"
     path = os.path.join(DIR, safe)
     if os.path.exists(path):
-        return path, "already kept"
+        return path, t("podcast.kept_already")
     tmp = path + ".part"
     try:
         req = urllib.request.Request(f["url"], headers={"User-Agent": UA})
@@ -601,16 +600,17 @@ def keep(identifier, max_mb=MAX_FILM_MB, verbose=False):
                     written += len(chunk)
                     if written / 1e6 > max_mb:
                         fh.close(); os.remove(tmp)
-                        return None, "it kept going past the limit, so I stopped"
+                        return None, t("podcast.past_limit")
                     fh.write(chunk)
         os.replace(tmp, path)
     except Exception as e:                                   # noqa: BLE001
         if os.path.exists(tmp):
             try: os.remove(tmp)
             except OSError: pass
-        return None, f"it would not download ({type(e).__name__})"
+        return None, t("podcast.no_download", name=type(e).__name__)
     if verbose:
-        print(f"  [film] kept {safe} ({os.path.getsize(path)/1e6:.1f} MB)")
+        print(t("archive.kept", safe=safe,
+                path=os.path.getsize(path) / 1000000.0))
     return path, None
 
 

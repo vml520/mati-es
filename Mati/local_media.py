@@ -9,6 +9,7 @@ import time
 import urllib.parse
 
 from . import config as C
+from .text import t
 
 SETTING = "media_folders"
 
@@ -65,16 +66,15 @@ def _state(path):
         try:
             os.listdir(path)
         except PermissionError:
-            return "refused", (f"macOS has not let me open {_label(path)}. "
-                               f"It can be allowed in System Settings → "
-                               f"Privacy & Security → Files and Folders.")
+            return "refused", (t("folders.refused", path=_label(path)))
         except OSError as e:
-            return "refused", f"{_label(path)} would not open ({e.strerror})."
+            return "refused", t("folders.no_open", path=_label(path),
+                                strerror=e.strerror)
         return "ok", ""
     vol = _volume(path)
     if vol and not os.path.isdir(os.path.join("/Volumes", vol)):
-        return "away", f"{_label(path)} is on “{vol}”, which is not connected."
-    return "missing", f"{_label(path)} is not there any more."
+        return "away", t("folders.away", path=_label(path), vol=vol)
+    return "missing", t("folders.missing", path=_label(path))
 
 
 def _clean(path):
@@ -88,21 +88,21 @@ def _clean(path):
 def add_folder(path):
     p = _clean(path)
     if not p:
-        return False, "Which folder? Give its path, like ~/Movies."
+        return False, t("folders.which")
     if p == os.sep:
-        return False, ("Not the whole disk — choose the folder your media is "
-                       "in, like Movies or Music.")
+        return False, (t("folders.whole_disk"))
     if not os.path.isdir(p):
-        return False, f"I cannot find a folder at {path.strip()}."
+        return False, t("folders.not_found", path=path.strip())
     st, why = _state(p)
     if st != "ok":
         return False, why
     have = folders()
     if p in have:
-        return True, f"{_label(p)} is already one of your media folders."
+        return True, t("folders.already", p=_label(p))
     C.save_settings(**{SETTING: have + [p]})
     _forget_reading()
-    return True, f"Added {_label(p)}. {_summary_sentence()}"
+    return True, t("folders.added", p=_label(p),
+                   summary=_summary_sentence())
 
 
 def remove_folder(path):
@@ -116,22 +116,20 @@ def remove_folder(path):
             keep = [f for f in have if f != named[0]]
             p = named[0]
         else:
-            return False, f"{(path or '').strip()} is not one of your media folders."
+            return False, t("folders.not_yours", path=(path or '').strip())
     C.save_settings(**{SETTING: keep})
     _forget_reading()
-    return True, (f"I will not read {_label(p)} any more. Nothing in it was "
-                  f"touched.")
+    return True, (t("folders.removed", p=_label(p)))
 
 
 def replace_folder(old, new):
     p = _clean(new)
     if not p:
-        return False, "Which folder? Give its path, like ~/Movies."
+        return False, t("folders.which")
     if p == os.sep:
-        return False, ("Not the whole disk — choose the folder your media is "
-                       "in, like Movies or Music.")
+        return False, (t("folders.whole_disk"))
     if not os.path.isdir(p):
-        return False, f"I cannot find a folder at {new.strip()}."
+        return False, t("folders.not_found", path=new.strip())
     st, why = _state(p)
     if st != "ok":
         return False, why
@@ -147,7 +145,8 @@ def replace_folder(old, new):
             keep.append(f)
     C.save_settings(**{SETTING: keep})
     _forget_reading()
-    return True, f"Now reading {_label(p)} instead. {_summary_sentence()}"
+    return True, t("folders.replaced", p=_label(p),
+                   summary_sentence=_summary_sentence())
 
 
 def set_folder(path):
@@ -184,7 +183,7 @@ def choose_folder(timeout=300):
     import subprocess
     script = ['tell me to activate',
               'POSIX path of (choose folder with prompt '
-              '"Choose a folder of films, music or recordings")']
+              '"' + t("folders.choose") + '")']
     args = ["osascript"]
     for line in script:
         args += ["-e", line]
@@ -192,11 +191,11 @@ def choose_folder(timeout=300):
         r = subprocess.run(args, capture_output=True, text=True,
                            timeout=timeout)
     except (OSError, subprocess.TimeoutExpired):
-        return None, "the folder chooser did not open"
+        return None, t("folders.no_chooser")
     if r.returncode != 0:
         if "-128" in (r.stderr or ""):
-            return None, "cancelled"
-        return None, "the folder chooser did not open"
+            return None, t("folders.cancelled")
+        return None, t("folders.no_chooser")
     return (r.stdout or "").strip() or None, ""
 
 
@@ -316,13 +315,13 @@ def summary():
 
 
 def _plural(n, one, many):
-    return f"{n} {one if n == 1 else many}"
+    return t(one if n == 1 else many, count=n)
 
 
 def _summary_sentence():
     s = summary()
     if not s["folders"]:
-        return "No media folder is chosen yet."
+        return t("folders.none")
     parts, away = [], []
     for f in s["folders"]:
         if f["state"] != "ok":
@@ -330,16 +329,18 @@ def _summary_sentence():
             continue
         bits = []
         if f["sound"]:
-            bits.append(_plural(f["sound"], "sound file", "sound files"))
+            bits.append(_plural(f["sound"], "app.folders.sound_one",
+                                "app.folders.sound_many"))
         if f["video"]:
-            bits.append(_plural(f["video"], "video", "videos"))
+            bits.append(_plural(f["video"], "app.folders.video_one",
+                                "app.folders.video_many"))
         if f["other"]:
-            bits.append(f"{f['other']} I cannot play here")
+            bits.append(t("folders.cannot_play", other=f['other']))
         parts.append(f"{f['label']}: " + (", ".join(bits) if bits
-                                           else "nothing I can play"))
+                                           else t("folders.nothing")))
     said = "; ".join(parts) + "." if parts else ""
     if s["capped"]:
-        said += f" I stopped reading at {MAX_FILES} files."
+        said += t("folders.capped", max_files=MAX_FILES)
     if away:
         said += " " + " ".join(away)
     return said.strip()
@@ -347,17 +348,15 @@ def _summary_sentence():
 
 def describe():
     if not folders():
-        return ("No media folder is chosen yet. Add one in Settings → Media "
-                "folders, or say “add ~/Movies to my media folders”.")
+        return (t("folders.none_add"))
     r = reading(refresh=True)
     said = _summary_sentence()
     sample = [it["title"] for it in r["items"]
               if it["kind"] in ("sound", "video")][:5]
     if sample:
-        said += " For example: " + "; ".join(sample) + "."
+        said += t("folders.example") + "; ".join(sample) + "."
     if only_samples():
-        said += (" These are the samples; choose a folder of your own in "
-                 "Settings → Media folders.")
+        said += (t("folders.samples"))
     return said
 
 
@@ -452,16 +451,16 @@ def file_url(path):
 def play(it, db_path=None, note=""):
     from . import radio, dj
     if it["kind"] == "other":
-        return (f"I found {it['title']} in {it['folder']}, but it is "
-                f"{it['ext'][1:].upper()}, which I cannot play here. An app "
-                f"like IINA or VLC can.")
+        return (t("folders.wrong_kind", title=it['title'],
+                  folder=it['folder'], upper=it['ext'][1:].upper()))
     if it["kind"] == "video":
         radio.stop()
         try:
             dj.remember_play(kind="video", name=it["title"], db_path=db_path)
         except Exception:
             pass
-        return {"say": f"{it['title']}, from {it['folder']}.{note}",
+        return {"say": t("folders.playing", title=it["title"],
+                         folder=it["folder"], note=note),
                 "play_video": {"url": f"/media/file/{it['id']}",
                                "title": it["title"], "licence": None,
                                "from": it["folder"],
@@ -469,17 +468,18 @@ def play(it, db_path=None, note=""):
     ok, msg = radio.play({"name": it["title"], "url": file_url(it["path"]),
                           "kind": "music"})
     if not ok:
-        return f"{it['title']} would not play — {msg}."
+        return t("folders.failed", title=it['title'], msg=msg)
     try:
         dj.remember_play(kind="file", name=it["title"],
                          detail=file_url(it["path"]), db_path=db_path)
     except Exception:
         pass
-    return f"{it['title']}, from {it['folder']}.{note}"
+    return t("folders.playing", title=it["title"],
+                         folder=it["folder"], note=note)
 
 
 def play_id(fid, db_path=None):
     for it in reading()["items"]:
         if it["id"] == fid:
             return play(it, db_path=db_path)
-    return "That file is not in your media folders any more."
+    return t("folders.gone")

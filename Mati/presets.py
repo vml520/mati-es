@@ -31,6 +31,7 @@ import sqlite3
 
 from . import bridge
 from . import vault
+from .text import t
 
 TABLE = "radio_presets"
 SLOTS = 10
@@ -78,11 +79,11 @@ def save(slot, station, db_path=None, now=None):
     """
     n = _valid(slot)
     if n is None:
-        return False, f"presets are 1 to {SLOTS}", None
+        return False, t("presets.range", slots=SLOTS), None
     url = (station or {}).get("url")
     name = (station or {}).get("name")
     if not url or not name:
-        return False, "that is not a station I can pin", None
+        return False, t("presets.not_station"), None
 
     ensure(db_path)
     before = recall(n, db_path=db_path)
@@ -108,9 +109,9 @@ def save(slot, station, db_path=None, now=None):
     finally:
         conn.close()
 
-    msg = f"{name} is preset {n}"
+    msg = t("presets.saved", name=name, n=n)
     if before and before["url"] != url:
-        msg += f", replacing {before['name']}"
+        msg += t("presets.replacing", name=before["name"])
     return True, msg, before
 
 
