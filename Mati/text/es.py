@@ -2107,6 +2107,142 @@ TEXT = {
         "apagado: los recuerdos están guardados y se pueden copiar",
     "expression.locked": "la bóveda está cerrada; espera a que la abras",
     "expression.idle": "con calma, sin nada pendiente",
+
+    # ══ backups, moving to another computer and the terminal client ═════════════
+
+    # backups, printed in the terminal
+    "backup.made":
+        "\n"
+        "  copia de seguridad: {name}\n"
+        "  {count} archivo(s), {total:.1f} MB, {notes} notas",
+    "backup.absent": "    (no está en esta instalación, se omitió: {m})",
+    "backup.restoring": "restaurar una copia de seguridad",
+    "backup.replaced_by": "reemplazado por {name}",
+    "backup.restored":
+        "\n"
+        "  se restauró {name}  ({notes} notas, {count} archivo(s))\n"
+        "  se guarda lo que acabas de reemplazar: {safety}\n"
+        "  {marked} dirección(es) por actualizar; Mati las vuelve a "
+        "archivar la próxima vez que esté sin hacer nada",
+    "backup.vault_note":
+        "\n"
+        "  OJO: esta copia lleva una bóveda cifrada. Si el llavero de "
+        "esta Mac\n"
+        "  nunca tuvo su clave, solo se puede abrir con la frase de "
+        "recuperación.",
+    "backup.pruned": "  se eliminaron {count}, se conservaron {count2}",
+    "backup.help": "Guarda una copia de los recuerdos de Mati y vuelve a una",
+    "backup.help_label": "una palabra para reconocer esta copia",
+    "backup.help_force":
+        "restaura aunque Mati esté usando el campo (no es seguro)",
+    "backup.list": "\n  {count} copia(s) en {root}\n",
+    "backup.unknown":
+        "  no hay ninguna copia que se llame {restore!r}; mira --list",
+    "backup.manual": "manual",
+    "backup.row": "    {name:<44} {notes:>4} notas  {age:5.1f}h  {why}",
+    "backup.note":
+        "Una copia de todos los recuerdos de Mati.\n\n"
+        "fecha   {when}\n"
+        "notas   {notes}\n"
+        "motivo  {why}\n\n"
+        "Para restaurarla:  python3 -m Mati.backup --restore {name}\n"
+        "Primero Mati tiene que estar durmiendo. La base de datos y el "
+        "campo\n"
+        "van juntos: si restauras uno sin el otro, todas las "
+        "direcciones\n"
+        "quedan apuntando a un campo que ya no existe.\n",
+
+    # moving Mati to another computer
+    "transfer.no_field":
+        "no se dio ningún campo; las direcciones NO se actualizaron y "
+        "la copia puede traer recuerdos mal ubicados",
+    "transfer.readdressed":
+        "  [transfer] se actualizaron las direcciones de {reindexed} episodios",
+    "transfer.wal_in":
+        "  [transfer] el registro de escritura ya está dentro de la "
+        "base de datos",
+    "transfer.wal_left":
+        "  [transfer] ⚠️  el archivo -wal todavía tiene datos: copia "
+        "también los archivos que lo acompañan, o detén todo e "
+        "inténtalo de nuevo",
+    "transfer.no_vault": "no hay bóveda; los recuerdos viajan sin cifrar",
+    "transfer.lost": "falta y no se puede recuperar: {name}",
+    "transfer.wal":
+        "el registro de escritura tiene {wal} bytes que aún no están en"
+        " la base de datos; ejecuta --prepare o cópialo también",
+    "transfer.keychain":
+        "el llavero NO viaja: en la máquina nueva SOLO se puede entrar "
+        "con la frase de recuperación. Antes confirma que la tienes "
+        "anotada",
+    "transfer.paths":
+        "{n} ruta(s) absoluta(s) en la base de datos; es solo un aviso,"
+        " pero en otra máquina no van a servir",
+    "transfer.help": "Lleva a Mati a otro lugar",
+    "transfer.help_check":
+        "¿se puede copiar esta instalación ahora sin riesgo?",
+    "transfer.help_manifest": "qué hay que copiar",
+    "transfer.help_prepare":
+        "deja la base de datos lista (NO actualiza las direcciones; eso"
+        " lo hace el servidor en /shutdown, donde tiene el campo)",
+    "transfer.travels": "  lo que viaja: {total_bytes:.1f} MB\n",
+    "transfer.checking": "  revisión antes de copiar\n",
+    "transfer.fine": "    ok   nada lo impide",
+    "transfer.what.notes": "cada recuerdo, corrección y recordatorio",
+    "transfer.what.field": "θ₀: el campo que formaron esas conversaciones",
+    "transfer.what.space": "el espacio donde están archivados esos recuerdos",
+    "transfer.what.vault":
+        "la clave protegida; sin ella los recuerdos quedan sellados",
+    "transfer.what.checkpoint": "el modelo entrenado",
+    "transfer.what.baseline": "el θ₀ de partida",
+    "transfer.what.vocabulary": "el vocabulario",
+    "transfer.missing": "falta: {name} ({why})",
+    "transfer.group.irreplaceable": "irreemplazable",
+    "transfer.group.replaceable": "reemplazable",
+    "transfer.level.fail": "MAL",
+    "transfer.level.warn": "ojo",
+    "transfer.level.info": "info",
+    "transfer.safe": "se puede copiar",
+    "transfer.not_safe": "todavía NO se puede copiar",
+
+    # the terminal client
+    "client.unreachable":
+        "No me puedo conectar con Mati en {base} ({reason}).\n"
+        "  Inícialo así:  python3 -m Mati.server",
+    "client.unknown": "error desconocido",
+    "client.hello":
+        "Mati: {llm}, {episodes} episodios, sesión {session!r}\n"
+        "Ctrl-D para salir.  /new borra la sesión, /state muestra el "
+        "campo.\n",
+    "client.locked":
+        "  ⚠️ Los recuerdos de Mati están bajo llave, así que no puede "
+        "leerlos ni guardar nuevos.\n"
+        "     /unlock los abre.\n",
+    "client.cleared": "  [sesión borrada]\n",
+    "client.library_empty":
+        "     todavía no ha leído nada; /read <path> agrega un libro",
+    "client.pending": "     {pend} pasaje(s) por leer",
+    "client.pending_of": "       {origin}: faltan {pending} de {chunks}",
+    "client.queued":
+        "     {chunks} pasajes en espera (~{minutes} min de lectura en "
+        "ratos libres)",
+    "client.known": ", {already_had} ya los conocía",
+    "client.shelved":
+        "     se guardaron {archived} pasaje(s) de {title} en el "
+        "archivo; todavía se encuentran por nombre",
+    "client.open": "  los recuerdos están abiertos\n",
+    "client.ask_or_return":
+        "frase (o solo Enter, para que Mati abra su propia clave)",
+    "client.unlocked": "  listo, ya se pueden leer los recuerdos\n",
+    "client.still_locked": "  siguen bajo llave: {e}\n",
+    "client.episode": "  episodio en espera",
+    "client.help": "Cliente de Mati",
+    "client.help_text": "un solo mensaje; sin él, se abre una conversación",
+    "client.help_watch": "sigue la telemetría (lo que hace la terminal pro)",
+    "client.help_quiet": "solo la respuesta",
+    "client.watching":
+        "siguiendo la telemetría del campo; Ctrl-C para detener\n",
+    "client.passages": "{chunks} pasajes",
+    "client.passphrase": "frase",
 }
 
 ANSWERS = {

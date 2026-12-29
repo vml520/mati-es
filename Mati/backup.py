@@ -61,6 +61,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from . import config as C
 from . import exclusive
 from . import transfer
+from .text import t
 
 
 PREFIX = "backup-"
@@ -126,25 +127,18 @@ def create(label=None, why=None, verbose=True):
     total = sum(os.path.getsize(os.path.join(dest, f)) for f in copied)
     meta = {"taken": time.time(), "when": time.strftime("%Y-%m-%d %H:%M:%S"),
             "notes": notes, "files": copied, "absent": missing,
-            "bytes": total, "why": why or "manual"}
+            "bytes": total, "why": why or t("backup.manual")}
     with open(os.path.join(dest, NOTE), "w") as fh:
         fh.write(
-            "A snapshot of Mati's whole memory.\n\n"
-            f"taken   {meta['when']}\n"
-            f"notes   {notes}\n"
-            f"reason  {meta['why']}\n\n"
-            "Restore with:  python3 -m Mati.backup --restore "
-            f"{name}\n"
-            "Mati must be asleep first. The database and the field are one\n"
-            "set — restoring either without the other leaves every address\n"
-            "pointing into a field that no longer exists.\n")
+            t("backup.note", when=meta["when"], notes=notes, why=meta["why"],
+              name=name))
         fh.write("\n" + json.dumps(meta, indent=2) + "\n")
 
     if verbose:
-        print(f"\n  snapshot: {name}")
-        print(f"  {len(copied)} file(s), {total/1e6:.1f} MB, {notes} notes")
+        print(t("backup.made", name=name, count=len(copied),
+                total=total / 1000000.0, notes=notes))
         for m in missing:
-            print(f"    (absent in this install, skipped: {m})")
+            print(t("backup.absent", m=m))
         print()
     return dest
 
@@ -210,7 +204,7 @@ def restore(name, force=False, verbose=True):
     Raises FieldBusy if Mati still holds the field, KeyError if there is no
     such snapshot.
     """
-    exclusive.require("restoring a backup", force=force)
+    exclusive.require(t("backup.restoring"), force=force)
 
     found = find(name)
     if not found:
@@ -220,7 +214,8 @@ def restore(name, force=False, verbose=True):
     # The current state is itself worth keeping: a restore is the one command
     # here that destroys something, and "I restored the wrong one" must not be
     # a dead end.
-    safety = create(label="before-restore", why=f"replaced by {found['name']}",
+    safety = create(label="before-restore", why=t("backup.replaced_by",
+                                                  name=found['name']),
                     verbose=False)
 
     restored = []
@@ -269,16 +264,11 @@ def restore(name, force=False, verbose=True):
             os.remove(leftover)
 
     if verbose:
-        print(f"\n  restored {found['name']}  "
-              f"({found.get('notes', '?')} notes, {len(restored)} file(s))")
-        print(f"  the state you just replaced is kept: "
-              f"{os.path.basename(safety)}")
-        print(f"  {marked} address(es) marked stale — Mati re-files them "
-              f"when it next idles")
+        print(t("backup.restored", name=found['name'],
+                notes=found.get('notes', '?'), count=len(restored),
+                safety=os.path.basename(safety), marked=marked))
         if os.path.exists(os.path.join(src, "mati_vault.json")):
-            print("\n  NOTE: this snapshot carries an encrypted vault. If this "
-                  "Mac's\n  keychain never held its key, the recovery "
-                  "passphrase is the only way in.")
+            print(t("backup.vault_note"))
         print()
     return safety
 
@@ -290,28 +280,29 @@ def prune(keep=10, verbose=True):
     for m in doomed:
         shutil.rmtree(m["path"], ignore_errors=True)
     if verbose:
-        print(f"  removed {len(doomed)}, kept {len(have) - len(doomed)}")
+        print(t("backup.pruned", count=len(doomed),
+                count2=len(have) - len(doomed)))
     return len(doomed)
 
 
 def main():
     ap = argparse.ArgumentParser(
-        description="Snapshot Mati's memory, and go back to one")
-    ap.add_argument("--label", help="a word to remember this one by")
+        description=t("backup.help"))
+    ap.add_argument("--label", help=t("backup.help_label"))
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--restore", metavar="NAME")
     ap.add_argument("--prune", type=int, metavar="KEEP")
     ap.add_argument("--force", action="store_true",
-                    help="restore even if Mati holds the field (unsafe)")
+                    help=t("backup.help_force"))
     args = ap.parse_args()
 
     if args.list:
         have = existing()
-        print(f"\n  {len(have)} snapshot(s) in {_root()}\n")
+        print(t("backup.list", count=len(have), root=_root()))
         for m in have:
             age = (time.time() - (m.get("taken") or 0)) / 3600
-            print(f"    {m['name']:<44} {str(m.get('notes', '?')):>4} notes  "
-                  f"{age:5.1f}h  {m.get('why', '')}")
+            print(t("backup.row", name=m["name"], age=age,
+                    notes=str(m.get("notes", "?")), why=m.get("why", "")))
         print()
         return 0
 
@@ -326,8 +317,7 @@ def main():
             print(f"[refused] {e}", file=sys.stderr)
             return 2
         except KeyError:
-            print(f"  no snapshot called {args.restore!r} — "
-                  f"see --list", file=sys.stderr)
+            print(t("backup.unknown", restore=args.restore), file=sys.stderr)
             return 1
         return 0
 

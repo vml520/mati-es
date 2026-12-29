@@ -24,6 +24,7 @@ import urllib.error
 import urllib.request
 
 from . import config as C
+from .text import t as _t
 
 
 class MatiUnavailable(Exception):
@@ -55,8 +56,7 @@ class MatiClient:
                 raise MatiUnavailable(f"HTTP {e.code}: {body}") from e
         except urllib.error.URLError as e:
             raise MatiUnavailable(
-                f"Can't reach Mati at {self.base} ({e.reason}).\n"
-                f"  Start it:  python3 -m Mati.server") from e
+                _t("client.unreachable", base=self.base, reason=e.reason)) from e
 
     def _json(self, path, payload=None, method=None, timeout=None):
         with self._open(path, payload, method, timeout) as r:
@@ -192,7 +192,7 @@ class MatiClient:
                     return data.get("reply", "".join(pieces)), info
                 elif event == "error":
                     raise MatiUnavailable(
-                        data.get("detail") or data.get("error", "unknown error"))
+                        data.get("detail") or data.get("error", _t("client.unknown")))
         return "".join(pieces), info
 
     def interrupt(self, said, session="default"):
@@ -225,11 +225,10 @@ def repl(client, session, show_info):
     except MatiUnavailable as e:
         print(e, file=sys.stderr)
         return 1
-    print(f"Mati — {h['llm']}, {h['episodes']} episodes, session {session!r}")
-    print("Ctrl-D to leave.  /new clears the session, /state shows the field.\n")
+    print(_t("client.hello", llm=h['llm'], episodes=h['episodes'],
+             session=session))
     if h.get("memories_locked"):
-        print("  ⚠️ Mati's memories are locked, so it can neither read nor "
-              "keep any.\n     /unlock opens them.\n")
+        print(_t("client.locked"))
 
     while True:
         try:
@@ -241,7 +240,7 @@ def repl(client, session, show_info):
             continue
         if text == "/new":
             client.clear(session)
-            print("  [session cleared]\n")
+            print(_t("client.cleared"))
             continue
         # ── library commands. A CATALOGUE, NOT A READER: these never print
         # studied verbatim. Mati may quote a line
@@ -254,13 +253,13 @@ def repl(client, session, show_info):
             if d.get("error"):
                 print(f"     ! {d['error']}")
             elif not works:
-                print("     nothing read yet — /read <path> to add a book")
+                print(_t("client.library_empty"))
             else:
                 for w in works:
                     t = w.get("title") or "?"
                     if want and want.lower() not in t.lower():
                         continue
-                    bits = [f"{w.get('chunks', 0)} passages"]
+                    bits = [_t("client.passages", chunks=w.get("chunks", 0))]
                     if w.get("author"):
                         bits.insert(0, w["author"])
                     if w.get("status"):
@@ -270,12 +269,12 @@ def repl(client, session, show_info):
         if text == "/reading":
             st = (client.library().get("reading") or {})
             pend = st.get("pending", 0)
-            print(f"     {pend} passage(s) still to read"
+            print(_t("client.pending", pend=pend)
                   + (f"  (~{round(pend * 30 / 60)} min)" if pend else ""))
             for doc in (st.get("documents") or []):
                 if doc.get("pending"):
-                    print(f"       {doc['origin']}: {doc['pending']} left "
-                          f"of {doc['chunks']}")
+                    print(_t("client.pending_of", origin=doc['origin'],
+                             pending=doc['pending'], chunks=doc['chunks']))
             continue
         if text.startswith("/read "):
             got = client.library_read(text[6:].strip())
@@ -283,9 +282,9 @@ def repl(client, session, show_info):
                 print(f"     ! {got['error']}")
             else:
                 # ⚠️ THE COST FIRST. ~30s a passage; a book is hours.
-                print(f"     {got['chunks']} passages queued "
-                      f"(~{got.get('minutes', '?')} min of idle reading)"
-                      + (f", {got['already_had']} already known"
+                print(_t("client.queued", chunks=got['chunks'],
+                         minutes=got.get('minutes', '?'))
+                      + (_t("client.known", already_had=got['already_had'])
                          if got.get("already_had") else ""))
             continue
         if text.startswith("/shelve "):
@@ -296,8 +295,8 @@ def repl(client, session, show_info):
             else:
                 # ⚠️ ARCHIVED, NOT DELETED, and the wording says so — an
                 # archived work is still findable by its words.
-                print(f"     shelved {got['archived']} passage(s) of "
-                      f"{got['title']} — archived, still findable by name")
+                print(_t("client.shelved", archived=got['archived'],
+                         title=got['title']))
             continue
         if text == "/state":
             print("  " + json.dumps(client.state(), indent=2, default=str) + "\n")
@@ -306,19 +305,18 @@ def repl(client, session, show_info):
             import getpass
             now = client.health()
             if not now.get("memories_locked"):
-                print("  memories are open\n")
+                print(_t("client.open"))
                 continue
-            ask = ("passphrase" if now.get("unlock_method") == "passphrase"
-                   else "passphrase (or just return, to have Mati open its "
-                        "own key)")
+            ask = (_t("client.passphrase") if now.get("unlock_method") == "passphrase"
+                   else _t("client.ask_or_return"))
             # ⚠️ getpass, so the passphrase is neither echoed nor left in the
             # scrollback of a terminal someone else may read later.
             phrase = getpass.getpass(f"  {ask}: ").strip()
             try:
                 client.unlock(phrase or None)
-                print("  unlocked — memories are readable again\n")
+                print(_t("client.unlocked"))
             except MatiUnavailable as e:
-                print(f"  still locked: {e}\n")
+                print(_t("client.still_locked", e=e))
             continue
 
         t0 = time.time()
@@ -337,21 +335,21 @@ def repl(client, session, show_info):
             print(f"  [{time.time()-t0:.1f}s  basin=({basin})  "
                   f"coherence={info.get('coherence', 0):.3f}  "
                   f"recalled={info.get('n_memories', 0)}"
-                  + ("  episode queued" if info.get("episode_deferred") else "")
+                  + (_t("client.episode") if info.get("episode_deferred") else "")
                   + "]")
         print()
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Mati client")
-    ap.add_argument("text", nargs="*", help="one-shot turn; omit for a REPL")
+    ap = argparse.ArgumentParser(description=_t("client.help"))
+    ap.add_argument("text", nargs="*", help=_t("client.help_text"))
     ap.add_argument("--session", default="default")
     ap.add_argument("--host", default=C.SERVER_HOST)
     ap.add_argument("--port", type=int, default=C.SERVER_PORT)
     ap.add_argument("--health", action="store_true")
     ap.add_argument("--watch", action="store_true",
-                    help="follow telemetry (what the pro terminal does)")
-    ap.add_argument("--quiet", action="store_true", help="reply only")
+                    help=_t("client.help_watch"))
+    ap.add_argument("--quiet", action="store_true", help=_t("client.help_quiet"))
     args = ap.parse_args()
 
     client = MatiClient(args.host, args.port)
@@ -361,7 +359,7 @@ def main():
         return 0
 
     if args.watch:
-        print("watching field telemetry — Ctrl-C to stop\n", file=sys.stderr)
+        print(_t("client.watching"), file=sys.stderr)
         try:
             for ev in client.watch():
                 stage = ev.get("stage", "")
