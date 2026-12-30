@@ -42,7 +42,8 @@ import re
 import sqlite3
 import sys
 
-from . import accents
+from . import accents, spanish
+from .spanish import projects as _es
 from .text import answers, t as _t, tn
 
 P_TABLE = "projects"
@@ -286,10 +287,10 @@ def _stem(w):
 
 def stems(text):
     """The content words of `text`, crudely stemmed. A set."""
-    out = set()
+    out, es = set(), spanish.on()
     for w in re.findall(r"[a-z]+", accents.fold(text)):
-        if len(w) >= 3 and w not in _STOP:
-            out.add(_stem(w))
+        if len(w) >= 3 and w not in _STOP and not (es and w in _es.STOP):
+            out.add(_es.stem(w) if es else _stem(w))
     return out
 
 
@@ -309,8 +310,15 @@ def _clean(text, cap=200):
 
 def _yours(title):
     """"my garden redesign" → "your garden redesign": said back to the person."""
+    if spanish.on():
+        title = _es.yours(title or "")
     return re.sub(r"\b(my|our)\b", lambda m: "your",
                   title or _t("projects.this"), flags=re.I)
+
+
+def _first_up(title):
+    """The first letter only, so "Oaxaca" in a title keeps its own."""
+    return title[:1].upper() + title[1:]
 
 
 def _noun(word):
@@ -326,6 +334,8 @@ def _theirs(title):
     back out as a claim about the person — see the waking block's history.
     """
     t = title or "this"
+    if spanish.on():
+        t = _es.theirs(t)
     return re.sub(r"\b(my|our|your)\b", lambda m: "their", t, flags=re.I)
 
 
@@ -454,7 +464,7 @@ def view(p):
     aim = p["target"] or _t("projects.no_aim")
     if p["target"] and p.get("target_proposed"):
         aim += _t("projects.my_proposal")
-    L = [_t("projects.opened", title=_yours(p["title"]).capitalize(),
+    L = [_t("projects.opened", title=_first_up(_yours(p["title"])),
            day=_day(p["opened"])),
          _t("projects.aim", aim=aim)]
     if p.get("kind"):
@@ -587,7 +597,7 @@ _AGAIN = re.compile(
 
 
 def _advice_like(sentence):
-    return bool(_ADVICE.search(sentence or "")) or bool(
+    return bool(spanish.search(_es.ADVICE, _ADVICE, sentence)) or bool(
         _LIST_ITEM.match(sentence or ""))
 
 
@@ -606,7 +616,7 @@ def guard(p, user_text=""):
     message asking to repeat or recall the suggestions turns the guard off.
     Advice with no answer yet is not settled, so it can be said again.
     """
-    if p is None or _AGAIN.search(user_text or ""):
+    if p is None or spanish.search(_es.AGAIN, _AGAIN, user_text):
         return None
     settled = ([s["text"] for s in _of(p, STEP, {DONE, DROPPED})]
                + [s["evidence"] for s in _of(p, STEP, {DONE})
@@ -655,7 +665,8 @@ _CLAIM = re.compile(
 
 
 def false_claim(sentence):
-    return bool(_CLAIM.search(sentence or ""))
+    return (bool(_CLAIM.search(sentence or ""))
+            or spanish.on() and _es.claims(sentence))
 
 
 def reply_guard(p, user_text=""):
@@ -678,7 +689,7 @@ def advice_in(reply):
             out.append(_clean(m.group(1)))
             continue
         for s in re.split(r"(?<=[.!?])\s+", line.strip()):
-            if _ADVICE.search(s) and len(stems(s)) >= 2:
+            if spanish.search(_es.ADVICE, _ADVICE, s) and len(stems(s)) >= 2:
                 out.append(_clean(s))
     seen, uniq = [], []
     for a in out:
@@ -750,6 +761,8 @@ _NOT_YET = re.compile(
 
 def _settled_in(text):
     for s in re.split(r"(?<=[.!?])\s+", text or ""):
+        if spanish.on() and _es.settled(s):
+            return True
         m = _SETTLE.search(s)
         if m and not _NOT_YET.search(s[:m.start()]):
             return True
@@ -785,7 +798,7 @@ def notice(p, user_text, db_path=None):
         return None
     t = " ".join((user_text or "").split())
     title = _yours(p["title"])
-    m = _CHOOSE.search(t)
+    m = spanish.search(_es.CHOOSE, _CHOOSE, t)
     if m:
         what = _clean(m.group(1), 60)
         held = [o for o in _of(p, OPTION, {HELD}) if _same(what, o["text"])
@@ -795,7 +808,7 @@ def notice(p, user_text, db_path=None):
                     if held else None), text=what, evidence=t):
             return q
         return None
-    m = _DECLINE.search(t)
+    m = spanish.search(_es.DECLINE, _DECLINE, t)
     if m:
         what = _clean(m.group(1), 60)
         q = _t("projects.ask.rule_out", what=what, title=title)
@@ -859,6 +872,11 @@ def _task_title(history):
             return None, None
         t = re.sub(r"^\s*(great|ok(ay)?|so|well|hi|hello|alright|right)\b[.!,]*"
                    r"\s*", "", ask, flags=re.I)
+        if spanish.on():
+            t = _es.TASK_LEAD.sub("", t)
+            m = _es.TASK.search(t)
+            if m:
+                return _clean(re.split(r"[.!?]", m.group(1))[0], 60), i
         m = re.search(r"(?:help (?:me )?(?:with|plan)|work on|working on|plan"
                       r"(?:ning)?|let'?s (?:work on|plan|talk about|get "
                       r"started on|start on|start|do)|i (?:want|need|would "
@@ -871,7 +889,8 @@ def _task_title(history):
             s, _ = _recent_subject(msgs[:i])
         if s:
             return s, i
-        m = re.search(r"\bi (?:want|need|would like) to\s+(.+)", t, re.I)
+        m = spanish.search(_es.TASK_WANT, re.compile(
+            r"\bi (?:want|need|would like) to\s+(.+)", re.I), t)
         return _clean(re.split(r"[.!?]", m.group(1) if m else t)[0]
                       .strip(" .!?"), 60), i
     return None, None
@@ -886,10 +905,12 @@ def offer_if_halted(user_text, history, session="default", db_path=None):
     the user: a task becomes a project when it has multiple steps and progress
     is halted for one reason or another.
     """
-    if not _HALT.search(user_text or ""):
+    if not spanish.search(_es.HALT, _HALT, user_text):
         return None
     # "Remind me tomorrow" is a reminder, not a task stopping partway.
-    if re.search(r"\bremind\s+me\b", user_text or "", re.I):
+    from . import schedule
+    if (re.search(r"\bremind\s+me\b", user_text or "", re.I)
+            or schedule.read_reminder(user_text)):
         return None
     title, at = _task_title(history)
     if not title or about(title, session, db_path):
@@ -921,14 +942,16 @@ def confirm(text):
         return None
     t = " ".join((text or "").split()).lower().strip(" .!?")
     noun = pend.get("noun") or "project"
-    called = re.search(r"\b(?:call|name)\s+it\s+(.{2,60}?)[.!?]*$",
-                       text or "", re.I)
+    called = spanish.search(_es.CALLED, re.compile(
+        r"\b(?:call|name)\s+it\s+(.{2,60}?)[.!?]*$", re.I), text)
+    es = spanish.on()
 
     if op == "name":
-        if asks._declined(t) or t in ("never mind", "nevermind", "forget it"):
+        if (asks._declined(t) or t in ("never mind", "nevermind", "forget it")
+                or es and _es.NEVER_MIND.match(t)):
             C.save_settings(**{PENDING_KEY: {}})
             return _t("projects.no_name", noun=_noun(noun))
-        if (t.endswith("?") or (text or "").strip().endswith("?")
+        if (t.endswith("?") or es and _es.QUESTION.search(t) or (text or "").strip().endswith("?")
                 or re.match(r"(?:what|why|how|who|which|when|where|can|could|"
                             r"do|does|did|is|are|would|should)\b", t)):
             return None
@@ -938,6 +961,8 @@ def confirm(text):
                 re.sub(r"^(?:it'?s|it\s+is|call\s+it|name\s+it|let'?s\s+"
                        r"call\s+it)\s+", "", " ".join((text or "").split()),
                        flags=re.I))
+        if es:
+            name = _es.NAME_LEAD.sub("", name)
         name = _clean(name.strip(" .!?\"'“”"), 60)
         if not stems(name):
             return None
@@ -953,8 +978,8 @@ def confirm(text):
         if not p or p["status"] != OPEN:
             C.save_settings(**{PENDING_KEY: {}})
             return _t("projects.closed")
-        if asks._declined(t) or re.match(r"(?:no|none|neither|keep it (?:as )?"
-                                         r"one)\b", t):
+        if asks._declined(t) or es and _es.NONE.match(t) or re.match(
+                r"(?:no|none|neither|keep it (?:as )?one)\b", t):
             C.save_settings(**{PENDING_KEY: {}})
             log(p["id"], SPLIT, state="declined", evidence=text)
             return (_t("projects.stays_one", title=_yours(p['title'])))
@@ -967,14 +992,16 @@ def confirm(text):
             nums = [int(d) for d in re.findall(r"\b([1-9])\b", t)] + [
                 words[w] for w in re.findall(r"\b(first|second|third|fourth|"
                                              r"fifth)\b", t)]
+            if es:
+                nums += _es.ordinals(t, len(offered))
             by_name = [n for n in offered if re.search(rf"\b{n}\b", t)]
             if nums:
                 chosen = [offered[i - 1] for i in nums
                           if 0 < i <= len(offered)]
             elif by_name:
                 chosen = by_name
-            elif asks._said_yes(t) or re.match(r"(?:all|both|all of them|"
-                                               r"every one)\b", t):
+            elif asks._said_yes(t) or es and _es.ALL.match(t) or re.match(
+                    r"(?:all|both|all of them|every one)\b", t):
                 chosen = offered
             else:
                 return None
@@ -991,12 +1018,14 @@ def confirm(text):
     if op == "tasks":
         offered = pend.get("tasks") or []
         one = len(offered) == 1
-        if asks._declined(t) or re.match(r"(?:no|none|neither|not now)\b", t):
+        if asks._declined(t) or es and _es.NONE.match(t) or re.match(
+                r"(?:no|none|neither|not now)\b", t):
             C.save_settings(**{PENDING_KEY: {}})
             return _t("projects.not_kept_one" if one
                      else "projects.not_kept_many")
         chosen = _picked(t, offered)
-        if not chosen and (asks._said_yes(t) or (one and called) or re.match(
+        if not chosen and (asks._said_yes(t) or (one and called)
+                           or es and _es.ALL.match(t) or re.match(
                 r"(?:all|both|all of them|every one|keep (?:them|it))\b", t)):
             chosen = list(offered)
         if not chosen:
@@ -1024,6 +1053,12 @@ def confirm(text):
     yes = asks._said_yes(t) or (op == "open" and bool(called))
     num = re.match(r"^(?:number\s+)?(\d)\b|^the\s+(first|second|third|fourth|"
                    r"fifth)\b", t)
+    if es and not num:
+        nth = (re.match(r"(?:(?:el|la|número|numero)\s+)+(\d)\b", t)
+               or _es.ordinals(t, len(pend.get("choices") or [])))
+        if nth:
+            num = re.match(r"(\d)", nth[1] if isinstance(nth, re.Match)
+                           else str(nth[0]))
     new = (t in ("new", "a new one", "new step", "it's new", "its new")
            or t in answers("projects.new"))
     no = asks._declined(t)
@@ -1113,7 +1148,7 @@ def confirm(text):
     if op in (MET, WITHDRAWN):
         log(pid, STATUS, state=op, evidence=pend.get("evidence"))
         return _t("projects.finished" if op == MET else "projects.withdrawn",
-                 title=title.capitalize())
+                 title=_first_up(title))
     return None
 
 
@@ -1149,7 +1184,8 @@ _SPLIT_OFFERED = set()
 def parts_of(text):
     """The parts `text` names: [(name, what it covers)], both to be shown."""
     return [(_t(f"projects.part.{n}"), _t(f"projects.part.{n}.about"))
-            for n, rx in _PARTS if re.search(rx, text or "", re.I)]
+            for n, rx in _PARTS if spanish.search(
+                _es.PARTS[n], re.compile(rx, re.I), text)]
 
 
 def children(pid, db_path=None):
@@ -1194,6 +1230,8 @@ def make_parts(p, names, evidence=None, db_path=None):
 
 
 def _named_parts(text):
+    if spanish.on() and not re.search(r"\b(?:and|plus)\b", text or "", re.I):
+        return [x for x in _es.named_parts(text) if _norm(x)]
     t = re.sub(r"\b(?:sub-?)?(?:projects?|parts?|pieces?|goals?|tasks?|ones?)\b",
                "", text or "", flags=re.I)
     names = [x.strip(" .,;:!?") for x in re.split(r",|;|\band\b|&|\bplus\b",
@@ -1236,6 +1274,9 @@ _PART_LEAD = re.compile(
 
 def part_request(text):
     t = " ".join((text or "").split())
+    got = _es.part_request(t) if spanish.on() else None
+    if got:
+        return got
     for rx in _PART_SHAPES:
         m = rx.search(t)
         if not m:
@@ -1254,6 +1295,8 @@ def part_request(text):
 
 
 def _parent_named(words, in_hand=None, db_path=None):
+    if spanish.on():
+        words = _es.parent_words(words)
     y = re.sub(r"\b(?:main|parent|big|bigger|larger|whole|overall)\s+", "",
                words or "", flags=re.I)
     y = re.sub(r"\s*\b(?:project|goal|plan|task)s?\s*$", "", y.strip(" .,!?"),
@@ -1309,9 +1352,11 @@ def _request_for(p):
     said = (p.get("opened_with") or "").strip()
     if len(said.split()) >= 6 and not asks_said_only_yes(said):
         return said
-    req = f"Help me with {_theirs(p['title'])}."
+    es = spanish.on()
+    req = (f"Ayúdame con {p['title']}." if es
+           else f"Help me with {_theirs(p['title'])}.")
     if p.get("target") and not p.get("target_proposed"):
-        req += f" The aim: {p['target']}."
+        req += f" {'La meta' if es else 'The aim'}: {p['target']}."
     return req
 
 
@@ -1407,6 +1452,8 @@ def _picked(t, offered):
     nums = [int(d) for d in re.findall(r"\b([1-9])\b", t)] + [
         words[w] for w in re.findall(r"\b(first|second|third|fourth|fifth|"
                                      r"last)\b", t)]
+    if spanish.on():
+        nums += _es.ordinals(t, len(offered))
     return [offered[i - 1] for i in dict.fromkeys(nums)
             if 0 < i <= len(offered)]
 
@@ -1468,6 +1515,9 @@ _CALLED = re.compile(
 
 def open_request(text):
     t = " ".join((text or "").split())
+    got = _es.open_request(t) if spanish.on() else None
+    if got:
+        return got
     for rx in _OPEN_SHAPES:
         m = rx.search(t)
         if not m:
@@ -1501,6 +1551,11 @@ _SUBJECT = re.compile(
 
 
 def _subject_in(text):
+    if spanish.on():
+        for m in _es.SUBJECT.finditer(text or ""):
+            s = _es.SUBJECT_ENDS.split(m.group("s"))[0].strip(" .!?")
+            if stems(s):
+                return _clean(s, 60)
     for m in _SUBJECT.finditer(text or ""):
         s = re.split(r"\s+(?:and|but|so|because|since|which|that|if|when)\s+",
                      m.group("s"))[0].strip(" .!?")
@@ -1564,9 +1619,10 @@ def act(user_text, session="default", history=None, db_path=None):
     wait = awaiting(session, db_path)
     if (wait and t != wait[1] and len(t.split()) > 2
             and not t.rstrip().endswith("?")
-            and not any(rx.search(t) for rx in (_SHOW, _FINISH_CMD,
-                                                 _TARGET_CMD, _STEP_CMD,
-                                                 _SPLIT_CMD))
+            and not any(spanish.search(es, en, t) for es, en in (
+                (_es.SHOW, _SHOW), (_es.FINISH, _FINISH_CMD),
+                (_es.TARGET, _TARGET_CMD), (_es.STEP, _STEP_CMD),
+                (_es.SPLIT, _SPLIT_CMD)))
             and not open_request(t)):
         wp = wait[0]
         log(wp["id"], SITUATION, text=t, evidence=t, db_path=db_path)
@@ -1601,10 +1657,10 @@ def act(user_text, session="default", history=None, db_path=None):
                        names=", ".join(made)),
                     only, state(parent["id"], db_path))
 
-    if _SHOW.search(t):
-        every = re.search(r"\b(?:how\s+many|any|what|which|list|all)\b[^.?!]*"
+    if spanish.search(_es.SHOW, _SHOW, t):
+        every = spanish.search(_es.EVERY, re.compile(r"\b(?:how\s+many|any|what|which|list|all)\b[^.?!]*"
                           r"\b(?:projects|goals|tasks|plans)\b|\bmy\s+(?:projects|"
-                          r"goals|tasks)\b", t, re.I)
+                          r"goals|tasks)\b", re.I), t)
         ps = open_projects(db_path) if every or not p else [p]
         if not ps:
             return (_t("projects.none")), True, None
@@ -1632,7 +1688,7 @@ def act(user_text, session="default", history=None, db_path=None):
             existing = _titled(named, db_path)
             if existing:
                 return (_t("projects.already",
-                           title=_yours(existing['title']).capitalize())), True, existing
+                           title=_first_up(_yours(existing['title'])))), True, existing
             pid = open_project(named, evidence=t, db_path=db_path)
             _point(session, pid)
             ask = begin(pid, session, opened_by=t, db_path=db_path)
@@ -1646,15 +1702,16 @@ def act(user_text, session="default", history=None, db_path=None):
         if not title:
             title, at = _task_title(history)
         if title and mod:
-            title = f"{mod} for {title}"
+            title = (f"plan {mod} para {title}" if spanish.on()
+                     else f"{mod} for {title}")
         if title:
             existing = (_titled(title, db_path) if mod else
                         about(title, session, db_path) or (p if p and _same(
                             title, p["title"]) else None))
             if existing:
                 return (_t("projects.already",
-                           title=_yours(existing['title']).capitalize())), True, existing
-            q = (_t("projects.ask.keep", title=_yours(title), noun=noun))
+                           title=_first_up(_yours(existing['title'])))), True, existing
+            q = (_t("projects.ask.keep", title=_yours(title), noun=_noun(noun)))
             if _propose("open", q, title=title,
                         advice=_advice_since(history, at), evidence=t,
                         session=session, noun=noun):
@@ -1665,16 +1722,18 @@ def act(user_text, session="default", history=None, db_path=None):
         if _propose("name", q, evidence=t, session=session, noun=noun):
             return q, True, None
 
-    if (_TARGET_CMD.search(t) or _STEP_CMD.search(t)) and in_hand:
+    if in_hand and (spanish.search(_es.TARGET, _TARGET_CMD, t)
+                    or spanish.search(_es.STEP, _STEP_CMD, t)):
         p = in_hand
         _point(session, p["id"])
 
     if p:
-        m = _SPLIT_CMD.search(t)
+        m = spanish.search(_es.SPLIT, _SPLIT_CMD, t)
         if m:
             into = m.group("into")
             names = _named_parts(into)
-            if names and not re.fullmatch(
+            if names and not (spanish.on() and _es.SMALLER.fullmatch(
+                    into)) and not re.fullmatch(
                     r"\s*(?:(?:smaller|separate|several|multiple|different|its|"
                     r"some|more)\s+)*(?:sub-?)?(?:projects?|parts?|pieces?)"
                     r"\s*", into, re.I):
@@ -1687,22 +1746,22 @@ def act(user_text, session="default", history=None, db_path=None):
             q = offer_split(p, session, db_path, asked=True)
             if q:
                 return q, True, p
-        m = _TARGET_CMD.search(t)
+        m = spanish.search(_es.TARGET, _TARGET_CMD, t)
         if m:
-            aim = _clean(m.group(1)).rstrip(" .")
+            aim = _clean(m.group(m.lastindex)).rstrip(" .")
             log(p["id"], TARGET, text=aim, evidence=t, db_path=db_path)
             said = _t("projects.target", title=_yours(p['title']), aim=aim)
             return said, True, state(p["id"], db_path)
-        m = _STEP_CMD.search(t)
+        m = spanish.search(_es.STEP, _STEP_CMD, t)
         if m:
             log(p["id"], STEP, text=_clean(m.group(1)), state=NEXT,
                 evidence=t, db_path=db_path)
             return (_t("projects.next_for", title=_yours(p['title']),
                        group=_clean(m.group(1)))), \
                 True, state(p["id"], db_path)
-        if _FINISH_CMD.search(t):
-            op = WITHDRAWN if re.search(r"\b(drop|cancel|withdraw)\b", t,
-                                        re.I) else MET
+        if spanish.search(_es.FINISH, _FINISH_CMD, t):
+            op = WITHDRAWN if spanish.search(_es.WITHDRAW, re.compile(
+                r"\b(drop|cancel|withdraw)\b", re.I), t) else MET
             q = _t("projects.ask.withdrawn" if op == WITHDRAWN
                   else "projects.ask.finished", title=_yours(p["title"]))
             if _propose(op, q, project=p["id"], evidence=t):
