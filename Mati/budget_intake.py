@@ -40,6 +40,8 @@ from __future__ import annotations
 
 import re
 import sys
+from . import spanish
+from .spanish import money as _es
 from .text import t, tn
 
 # ── money ────────────────────────────────────────────────────────────────────
@@ -117,6 +119,8 @@ def _words_to_n(word):
 
 def people_in(text):
     """How many people the budget is for, or None if not said."""
+    if spanish.on() and _es.people(text):
+        return _es.people(text)
     m = _PEOPLE.search(text or "")
     if not m:
         return None
@@ -128,6 +132,8 @@ def people_in(text):
 
 def span_days(text):
     """How many days the budget covers, or None."""
+    if spanish.on() and _es.span_days(text):
+        return _es.span_days(text)
     m = _SPAN.search(text or "")
     if not m:
         return None
@@ -141,6 +147,11 @@ def span_days(text):
 def _unit_of(clause):
     """(per_person, period) for one clause."""
     per_person = bool(_PER_PERSON.search(clause))
+    if spanish.on():
+        said = spanish.plain(clause)
+        per = _es.period(said)
+        if per:
+            return per_person or bool(_es._PER_PERSON.search(said)), per
     if _PER_DAY.search(clause):
         return per_person, "day"
     if _PER_WEEK.search(clause):
@@ -159,6 +170,10 @@ def items_in(text):
     baked item for breakfast" is a real line with a real cost that only they
     can supply.
     """
+    if spanish.on():
+        got = _es.items(text)
+        if got:
+            return got
     out = []
     # ⚠️ SPLIT INTO CLAUSES FIRST. A paragraph holds several lines, and the
     # unit words ("per person", "a day") attach to the nearest amount — not to
@@ -224,6 +239,8 @@ def looks_like_budget(text):
     month" names no items and no figures and is conversation.
     """
     t = text or ""
+    if spanish.on() and _es.looks_like_budget(t):
+        return True
     items = items_in(t)
     figures = len(_MONEY.findall(t)) + (1 if _RANGE.search(t) else 0)
     signals = sum((
@@ -265,13 +282,75 @@ def clear(session=None):
         _OPEN.pop(session, None)
 
 
+_SIZE_WORDS = re.compile(
+    r"\b(?:\w*\d\w*|" + "|".join(_WORDNUM) + r"|people|persons?|adults?|of|us|"
+    r"myself|me|and|my|wife|husband|partner|spouse|days?|weeks?|months?|years?|"
+    r"for|over|span|spans|across|lasting|it|its|is|be|should|we|are|were|will|"
+    r"the|in|total|make|that|s|re|ll)\b", re.I)
+
+
+def _just_size(text):
+    """Does this say how many people or how long, and little else? "I bought a
+    house for two people" has a count in it and is not about the budget."""
+    if not (people_in(text) or span_days(text)):
+        return False
+    rest = _SIZE_WORDS.sub(" ", text)
+    if spanish.on():
+        rest = _es.SIZE_WORDS.sub(" ", spanish.plain(spanish.tidy(rest)))
+    return len(re.findall(r"\w+", rest)) <= 1
+
+
+def _answer(held, text):
+    """A short answer to the one thing `say` asked for: "100 a day", "two",
+    "three months". True if it was one."""
+    said = (text or "").strip()
+    if len(said.split()) > 6 or said.endswith("?") or not held.get("items"):
+        return False
+    es = spanish.on()
+    for it in held["items"].values():
+        if it["cents"] is None:
+            m = _MONEY.search(said) or re.search(r"(\d+(?:\.\d{1,2})?)", said)
+            got = (_es.amount(said) if es else
+                   to_cents(next(g for g in m.groups() if g)) if m else None)
+            if got is None:
+                return False
+            per_person, per = _unit_of(said)
+            it.update(cents=got, period=per or it["period"],
+                      per_person=per_person or it["per_person"])
+            return True
+        if it["period"] is None:
+            it["period"] = _unit_of(said)[1]
+            return it["period"] is not None
+    if not held.get("people"):
+        m = re.search(r"\b(\d+|" + "|".join(_WORDNUM) + r")\b", said, re.I)
+        held["people"] = (_es.count(said) if es else None) or (
+            _words_to_n(m.group(1)) if m else None)
+        return bool(held["people"])
+    if not held.get("days"):
+        held["days"] = (_es.length(said) if es else None) or span_days(
+            "for " + said)
+        return bool(held["days"])
+    return False
+
+
 def absorb(text, session="default"):
     """Fold this message into the open budget, opening one if the shape fits.
 
     Returns the collected budget, or None if this message is not part of one.
     """
+    from . import accountant
     key = session or "default"
     held = _OPEN.get(key)
+    # ⚠️ AN OPEN BUDGET TAKES ONLY WHAT BELONGS TO IT. What it returns is the
+    # whole reply, so a message with nothing for it must be left to the rest
+    # of the turn, or every answer from here on would be the budget again.
+    if held is not None:
+        heard = accountant.hears_money(text)
+        if heard and heard.get("kind", heard["verb"]) == "spend":
+            return None
+        if not (any(i["cents"] is not None for i in items_in(text))
+                or _just_size(text) or looks_like_budget(text)):
+            return held if _answer(held, text) else None
     if held is None and not looks_like_budget(text):
         return None
     if held is None:
@@ -288,6 +367,8 @@ def absorb(text, session="default"):
         got = fn(text)
         if got:
             held[field] = got
+    if spanish.on() and not held["label"]:
+        held["label"] = _es.label(text)
     where = re.search(r"\b(?:to|in|for)\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)", text or "")
     if where and not held["label"]:
         held["label"] = where.group(1)
@@ -309,7 +390,8 @@ def total_cents(held):
         if it["cents"] is None or it["period"] is None:
             return None
         n = it["cents"] * (people if it["per_person"] else 1)
-        per_day = {"day": 1.0, "week": 1 / 7.0, "month": 1 / 30.0}[it["period"]]
+        per_day = {"day": 1.0, "week": 1 / 7.0,
+                   "fortnight": 1 / 15.0, "month": 1 / 30.0}[it["period"]]
         total += int(round(n * per_day * days))
     return total
 

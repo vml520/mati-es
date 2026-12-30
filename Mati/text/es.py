@@ -1492,11 +1492,11 @@ TEXT = {
     "money.left": "quedan {left_c} en {name}",
     "money.due": "pagos para esta semana: {count}",
     "money.budget.unclear":
-        "Eso lo puedo preparar; solo necesito {why}. Dilo así: “a "
-        "grocery budget of 400 a month”.",
+        "Eso lo puedo preparar; solo necesito {why}. Dilo así: "
+        "“un presupuesto de 4,000 al mes para comida”.",
     "money.spend.unclear":
-        "Eso lo puedo anotar; solo necesito {why}. Dilo así: “I spent "
-        "24.50 at Safeway on groceries”.",
+        "Eso lo puedo anotar; solo necesito {why}. Dilo así: "
+        "“gasté 250 en gasolina”.",
     "money.budget.no_name":
         "Tengo {cents} por {period}, pero no sé bien cómo llamarlo. "
         "¿Qué nombre le ponemos a este presupuesto?",
@@ -1510,10 +1510,14 @@ TEXT = {
         " de {item}; no hay ningún presupuesto con ese nombre",
     "money.need.amount": "una cantidad",
     "money.need.for": "saber para qué es",
+    "money.need.period": "saberlo por semana, por quincena o por mes",
+    "money.need.in_pesos": "la cantidad en pesos",
+    "money.need.one_by_one": "que me digas los gastos uno por uno",
     "money.need.how_much": "saber cuánto fue",
     "money.period.day": "día",
     "money.period.week": "semana",
     "money.period.month": "mes",
+    "money.period.fortnight": "quincena",
     "money.at": " en {merchant}",
     "money.on": " en {item}",
     "money.recorded": "Anoté {cents}",
