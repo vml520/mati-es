@@ -170,7 +170,8 @@ Mati.command**. Tus recuerdos y tu configuración se quedan como están.
   carpeta de inicio (en el Finder: **Ir → Inicio → Aplicaciones**). Arrástralo
   al Dock para tenerlo a la mano.
 - **Escribe, o mantén presionada la barra espaciadora y habla.** La primera vez,
-  tu Mac pregunta si Mati puede usar el micrófono.
+  tu Mac pregunta si Mati puede usar el micrófono y si **Dictado de Mati** puede
+  usar el reconocimiento de voz. Lo que dices se convierte en texto en tu Mac.
 - **Para detener una respuesta**, toca la barra espaciadora con el cuadro de
   mensaje vacío, o simplemente empieza a escribir otra cosa.
 - **Cerrar la ventana no detiene a Mati.** Abre **Mati en español** para que
@@ -187,7 +188,7 @@ y abre **Configuración**:
 |---|---|
 | **Nombre** | Ponle a tu compinche el nombre que quieras. |
 | **País** | México o Estados Unidos. Cambia las unidades y los números de ayuda. |
-| **Voz** | Para que lea sus respuestas en voz alta. Las voces naturales por ahora solo hablan inglés; para español, elige una de las voces de tu Mac. |
+| **Voz** | Para que lea sus respuestas en voz alta, con una de las voces mexicanas de tu Mac. Puedes agregar más en **Configuración del Sistema → Accesibilidad**, junto a *Voz del sistema*. |
 | **Carpetas de archivos** | Dile dónde están tu música y tus películas, y pídele que las ponga. |
 | **Qué tanto dice Mati** | *Breve*, *Normal* o *A detalle*. Las respuestas cortas llegan antes. |
 | **Avisarme cuando Mati conteste** | Te avisa que ya contestó mientras haces otra cosa. |
