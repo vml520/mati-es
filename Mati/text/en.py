@@ -933,6 +933,279 @@ TEXT = {
     "keys.refused.google":
         "Google Places bills per request with a card on file. "
         "OpenStreetMap covers the same ground for free.",
+
+    # ══ playing things ══════════════════════════════════════════════════════════
+
+    # asking for something to play
+    "media.preset.empty":
+        "Preset {slot} is empty. Play a station and say “save as preset"
+        " {slot}”.",
+    "media.preset.also_free": " {free} is free too.",
+    "media.preset.failed":
+        "Preset {slot} is {name}, but it would not play — {msg}",
+    "media.preset.nothing_on":
+        "Nothing is playing, so there is nothing to save. Start a "
+        "station first, then say “save as preset”.",
+    "media.preset.full":
+        "All {slots} buttons are taken. Say “save as preset 4” to replace one.",
+    "media.could_not": "I could not: {msg}",
+    "media.preset.none":
+        "No presets yet. There are {slots} buttons — play a station and"
+        " say “save as preset 1”.",
+    "media.preset.all_set": " All ten are set.",
+    "media.which_for":
+        "Music, a station, a podcast or a film for “{what}”? I did not "
+        "want to guess and start the wrong one.",
+    "media.which":
+        "Music, radio, a podcast or a film? I would rather ask than "
+        "start the wrong thing.",
+    "media.nothing_playing": "Nothing is playing.",
+    "media.folders_forgotten":
+        "I will not read any media folders now. Nothing in them was touched.",
+    "media.no_folder": "No media folder was chosen.",
+    "media.library_gone":
+        "I do not read your music library any more — the radio is "
+        "stations and presets now. Ask me for a station, or save one to"
+        " a preset.",
+    "media.found_only": "I only found {n} station(s) last time.",
+    "media.no_list_pick": "I do not have a list of stations to pick from.",
+    "media.not_looked": "I have not looked for stations yet this session.",
+    "media.say_number": ". Say a number, or “next station”.",
+    "media.nothing_to_adjust": "Nothing is playing here to adjust.",
+    "media.not_started": "I could not start that ({name}).",
+    "media.mine.no_folder":
+        "Which folder are your files in? Add one in Settings → Media "
+        "folders, or say “add ~/Movies to my media folders”.",
+    "media.mine.or_radio": " For a station, say “play the radio”.",
+    "media.mine.empty": "Your media folders have nothing in them I can play.",
+    "media.mine.sample":
+        " That is one of the samples; choose a folder of your own in "
+        "Settings → Media folders.",
+    "media.mine.no_match": "Nothing in your media folders matches “{want}”.",
+    "media.mine.hear":
+        " Say “what's in my media folder” to hear what is there.",
+    "media.mine.no_videos":
+        "There are no videos I can play in your media folders. Name a "
+        "film, or say “play some old films”, and I will look on "
+        "archive.org.",
+    "media.mine.no_music":
+        "There is no music in your media folders. For a station, say "
+        "“play the radio”.",
+    "media.mine.random": " Picked at random — name one to choose.",
+    "media.back_on": "{msg}. Back on what you had last.",
+    "media.lots_of": "{said} You have a lot of {genre} in your library.",
+    "media.nowhere_to_start":
+        "Nothing has been on yet and no presets are set. I have not "
+        "read your music library — say “set up my music” and I will "
+        "take the genres from it once, so I have somewhere to start.",
+    "media.no_genres":
+        "Nothing has been on yet, no presets are set, and your library "
+        "gave me no genres to go on. Name one — “play some jazz” — and "
+        "I will save it to a button.",
+    "media.km_away": " — {km:.0f} km away",
+    "media.more": " Say “next station” for one of {more} more.",
+    "media.none_start":
+        "I found {count} stations for “{want}” and none would start.",
+    "media.one_failed": "{name} would not play — {msg}",
+    "media.tried": "{rest} I tried {count} that would not start.",
+    "media.skipped": " (skipped {count} that would not start)",
+    "media.when.none":
+        "I do not have a station in my record for “{when_words}”. Name "
+        "a genre and I will find one.",
+    "media.when.no_address":
+        "I played {name} then, but I did not keep the station address.",
+    "media.when.failed": "That was {name}, but it would not play now — {msg}",
+    "media.when.playing": "{msg}. That is what you had on {when_words}.",
+    "media.podcast.which": "Which show?",
+    "media.podcast.no_feed":
+        "{title} is listed but its feed would not load ({e}).",
+    "media.podcast.no_episodes": "{title} has no episodes I can reach.",
+    "media.podcast.failed":
+        "I found {title} but the episode would not play — {msg}",
+    "media.film.reel":
+        "{count} shorts on a loop, silent era — starting with {title}.",
+    "media.film.shelves": "I only look for films on shelves I know: ",
+    "media.film.no_match": "Nothing on the public-domain shelves for “{what}”.",
+    "media.film.nothing": "Nothing came back from the film shelves.",
+    "media.film.not_playable": "{f} is listed but {why}.",
+    "media.nothing_was": "Nothing was playing.",
+    "media.not_resumed": "Could not resume: {msg}.",
+    "media.the_film": "the film",
+    "media.nothing_paused": "Nothing is paused.",
+    "media.preset.free_one": " {free} button still free.",
+    "media.preset.free_many": " {free} buttons still free.",
+    "media.preset.playing": "Preset {slot}: {msg}",
+    "media.volume": "Volume {percent}%.",
+    "media.mine.which":
+        "You have {count} videos — which one? For example: {names}.",
+    "media.mine.which_sample":
+        "The samples have {count} videos — which one? For example: {names}.",
+    "media.unknown.station":
+        "I do not know “{words}” as a station. Is it a genre, a place, "
+        "or the name of something — or did I take the wrong part of "
+        "what you said?",
+    "media.unknown.podcast":
+        "I do not know “{words}” as a podcast. Is it a genre, a place, "
+        "or the name of something — or did I take the wrong part of "
+        "what you said?",
+    "media.unknown.film":
+        "I do not know “{words}” as a film. Is it a genre, a place, or "
+        "the name of something — or did I take the wrong part of what "
+        "you said?",
+    "media.stopped": "Stopped {name}.",
+    "media.paused": "Paused {name}.",
+    "media.playing": "Playing {name}.",
+    "media.paused_line": "Paused {names}. Say “resume” to carry on.",
+    "media.and": " and ",
+
+    # the radio
+    "radio.no_directory": "could not reach any radio directory ({name})",
+    "radio.no_list": "I do not have a list of stations to move through.",
+    "radio.first": "That was the first one I found.",
+    "radio.no_audio": "the audio framework would not load",
+    "radio.bad_address": "that stream address is not usable",
+    "radio.not_yours":
+        "that file is not a kept episode or in one of your media folders",
+    "radio.no_match":
+        "nothing here matched {station!r} — is that a genre, a place, "
+        "or a station's name?",
+    "radio.player_failed": "the player would not start: {e}",
+    "radio.failed": "{name} would not play",
+    "radio.timed_out":
+        "{name} did not start within {ready_timeout:.0f}s — the stream "
+        "may be down",
+    "radio.nothing_paused": "nothing is paused",
+    "radio.last": "That was the last of {count}.",
+    "radio.last_for": "That was the last of {count} for “{wanted}”.",
+
+    # podcasts
+    "podcast.no_feed": "could not reach that feed ({name})",
+    "podcast.bad_feed": "that feed is not readable XML",
+    "podcast.no_size": "an unstated size",
+    "podcast.no_file": "no file in that episode",
+    "podcast.too_large":
+        "that episode is {mb:.0f} MB, past the {max_episode_mb} MB limit",
+    "podcast.kept_already": "already kept",
+    "podcast.declared_large":
+        "the server says it is {declared:.0f} MB, past the limit",
+    "podcast.past_limit": "it kept going past the limit, so I stopped",
+    "podcast.no_download": "it would not download ({name})",
+    "podcast.kept": "  [podcast] kept {path} ({path2:.1f} MB)",
+    "podcast.no_address": "there is no episode address to play",
+
+    # the ten favourites
+    "presets.range": "presets are 1 to {slots}",
+    "presets.not_station": "that is not a station I can pin",
+    "presets.saved": "{name} is preset {n}",
+    "presets.replacing": ", replacing {name}",
+
+    # the person's media folders
+    "folders.refused":
+        "macOS has not let me open {path}. It can be allowed in System "
+        "Settings → Privacy & Security → Files and Folders.",
+    "folders.no_open": "{path} would not open ({strerror}).",
+    "folders.away": "{path} is on “{vol}”, which is not connected.",
+    "folders.missing": "{path} is not there any more.",
+    "folders.which": "Which folder? Give its path, like ~/Movies.",
+    "folders.whole_disk":
+        "Not the whole disk — choose the folder your media is in, like "
+        "Movies or Music.",
+    "folders.not_found": "I cannot find a folder at {path}.",
+    "folders.already": "{p} is already one of your media folders.",
+    "folders.not_yours": "{path} is not one of your media folders.",
+    "folders.removed":
+        "I will not read {p} any more. Nothing in it was touched.",
+    "folders.replaced": "Now reading {p} instead. {summary_sentence}",
+    "folders.no_chooser": "the folder chooser did not open",
+    "folders.none": "No media folder is chosen yet.",
+    "folders.cannot_play": "{other} I cannot play here",
+    "folders.nothing": "nothing I can play",
+    "folders.capped": " I stopped reading at {max_files} files.",
+    "folders.none_add":
+        "No media folder is chosen yet. Add one in Settings → Media "
+        "folders, or say “add ~/Movies to my media folders”.",
+    "folders.example": " For example: ",
+    "folders.samples":
+        " These are the samples; choose a folder of your own in "
+        "Settings → Media folders.",
+    "folders.wrong_kind":
+        "I found {title} in {folder}, but it is {upper}, which I cannot"
+        " play here. An app like IINA or VLC can.",
+    "folders.failed": "{title} would not play — {msg}.",
+    "folders.gone": "That file is not in your media folders any more.",
+    "folders.added": "Added {p}. {summary}",
+    "folders.choose": "Choose a folder of films, music or recordings",
+    "folders.cancelled": "cancelled",
+    "folders.playing": "{title}, from {folder}.{note}",
+
+    # films from the archive
+    "archive.down": "could not reach the archive ({name})",
+    "archive.no_video": "that item has no playable video file",
+    "archive.too_large":
+        "the smallest copy is {mb:.0f} MB, past the {max_mb} MB limit",
+    "archive.no_open": "that would not open",
+    "archive.kept": "  [film] kept {safe} ({path:.1f} MB)",
+    "media.carrying_on":
+        "{say} Carrying on from {at}; say “from the beginning” to start over.",
+
+    # the samples
+    "samples.too_large": "a file was larger than it should be",
+    "samples.wrong": "a file did not match its checksum",
+    "samples.coming": "The samples are already on their way.",
+    "samples.here": "The samples are here.",
+    "samples.failed": "The samples could not be fetched ({e}).",
+    "samples.none": "not here yet",
+
+    # answers about what played
+    "dj.taste.once":
+        "I already read your library once, on {s}. I do not do it again.",
+    "dj.taste.none_here": "the music library is not available on this machine",
+    "dj.taste.not_open":
+        "your music library is not answering yet — Music needs to be "
+        "open. Try again in a moment.",
+    "dj.taste.no_genres":
+        "I reached your library but it gave me no genres — the tracks "
+        "may be untagged. Nothing recorded, so you can ask me again.",
+    "dj.taste.noted":
+        "Noted {count} genres from your library, most common first: "
+        "{list}. I will not read it again.",
+    "dj.playlist.no_name": "a playlist needs a name",
+    "dj.playlist.no_tracks": "no tracks named",
+    "dj.playlist.exists": "“{n}” already exists — I will not overwrite it",
+    "dj.playlist.failed": "Music would not make the playlist",
+    "dj.playlist.made": "made “{n}” with {added} of {count} track(s)",
+    "dj.playlist.made_empty":
+        "made “{n}”, but none of those tracks are in the library",
+    "dj.rating.range": "a rating is 0 to 5 stars",
+    "dj.rating.no_track": "“{q}” is not in the library",
+    "dj.rating.cleared": "{out} — rating cleared",
+    "dj.not_recorded": "  [dj] could not record the play: {e!r}",
+    "dj.stopped_closed": "Stopped, and closed {list}.",
+    "dj.sealed":
+        "I have played things, but the record is sealed just now and I "
+        "cannot read it back.",
+    "dj.no_record":
+        "I do not have a record of what was playing then — tell me the "
+        "station and I will remember it next time.",
+    "dj.again": "{name} again. Here you go.",
+    "dj.was_not_now": "That was {name}, but it will not start just now.",
+    "dj.was": "That was {name}.",
+    "dj.feed_failed": "I have {title} from {feed}, but it will not play.",
+    "dj.no_directory": "I could not reach the radio directory ({e}).",
+    "dj.none_start":
+        "I found {count} {genre} stations and none of them would start "
+        "— shall I look for something near you instead, or try another "
+        "genre?",
+    "dj.not_in_library":
+        "“{what}” is not in the library. I can find a station instead "
+        "if you name a kind of music.",
+    "dj.times": " You have played it {played} times.",
+    "dj.track": "{name} — {artist}.{extra} Here you go.",
+    "dj.track_failed": "I found {name} but it would not play.",
+    "dj.that_video": "That video — {title}, from {feed}. Here you go.",
+    "dj.that_episode": "That episode — {title}, from {feed}. Here you go.",
+    "dj.stopped": "Stopped.",
+    "dj.rating.set": "{name} — {stars:g} star(s)",
 }
 
 ANSWERS = {

@@ -41,6 +41,7 @@ from . import config as C
 from .field import notes as N
 
 from . import bridge
+from .text import t
 
 class Locked(RuntimeError):
     """The record exists but cannot be read. NOT an empty history."""
@@ -265,18 +266,16 @@ def import_taste(limit=12, force=False):
     """
     s = C._settings()
     if s.get(TASTE_AT) and not force:
-        return False, (f"I already read your library once, on "
-                       f"{str(s[TASTE_AT])[:10]}. I do not do it again.")
+        return False, (t("dj.taste.once", s=str(s[TASTE_AT])[:10]))
     if not available():
-        return False, "the music library is not available on this machine"
+        return False, t("dj.taste.none_here")
 
     # ⚠️ A COLD MUSIC.APP ANSWERS 0, NOT AN ERROR, and this is a ONE-SHOT. The
     # first call may be the one that LAUNCHES Music and read 0 against a real
     # library. Marking the import done on that read would record the genres
     # as "none" permanently and never ask again.
     if not _library_ready():
-        return False, ("your music library is not answering yet — Music needs "
-                       "to be open. Try again in a moment.")
+        return False, (t("dj.taste.not_open"))
 
     out = _osa(["on run argv",
                 'tell application "Music"',
@@ -302,13 +301,11 @@ def import_taste(limit=12, force=False):
     # come too early is the expensive direction to be wrong in. Nothing is
     # saved, so asking again costs a sentence.
     if not genres:
-        return False, ("I reached your library but it gave me no genres — the "
-                       "tracks may be untagged. Nothing recorded, so you can "
-                       "ask me again.")
+        return False, (t("dj.taste.no_genres"))
 
     C.save_settings(**{TASTE_KEY: genres, TASTE_AT: N._now()})
-    return True, (f"Noted {len(genres)} genres from your library, most common "
-                  f"first: {', '.join(genres[:5])}. I will not read it again.")
+    return True, (t("dj.taste.noted", count=len(genres),
+                    list=', '.join(genres[:5])))
 
 
 def forget_taste():
@@ -502,17 +499,17 @@ def make_playlist(name, titles):
     """
     n = " ".join(str(name or "").split())
     if not n:
-        return False, 0, "a playlist needs a name"
+        return False, 0, t("dj.playlist.no_name")
     wanted = [" ".join(str(x).split()) for x in (titles or []) if str(x).strip()]
     if not wanted:
-        return False, 0, "no tracks named"
+        return False, 0, t("dj.playlist.no_tracks")
     _note_launch("Music")
     exists = _osa(["on run argv",
                    'tell application "Music" to return (exists user playlist '
                    "(item 1 of argv)) as text",
                    "end run"], n, timeout=30)
     if (exists or "").strip().lower() == "true":
-        return False, 0, f"“{n}” already exists — I will not overwrite it"
+        return False, 0, t("dj.playlist.exists", n=n)
 
     lines = ["on run argv",
              "set nm to item 1 of argv",
@@ -530,16 +527,17 @@ def make_playlist(name, titles):
     lines += ["return added as text", "end tell", "end run"]
     got = _osa(lines, n, *wanted, timeout=120)
     if got is None:
-        return False, 0, "Music would not make the playlist"
+        return False, 0, t("dj.playlist.failed")
     try:
         added = int((got or "0").strip())
     except ValueError:
         added = 0
     # ⚠️ Says how many of the asked-for tracks were actually found. A playlist
     # reported as made when it is half empty is a quiet failure.
-    return True, added, (f"made “{n}” with {added} of {len(wanted)} track(s)"
+    return True, added, (t("dj.playlist.made", n=n, added=added,
+                           count=len(wanted))
                          if added else
-                         f"made “{n}”, but none of those tracks are in the library")
+                         t("dj.playlist.made_empty", n=n))
 
 
 def rating_of(title, artist=None):
@@ -594,9 +592,9 @@ def rate(title, stars):
     try:
         s = float(stars)
     except (TypeError, ValueError):
-        return False, "a rating is 0 to 5 stars"
+        return False, t("dj.rating.range")
     if not q or not (0 <= s <= 5):
-        return False, "a rating is 0 to 5 stars"
+        return False, t("dj.rating.range")
     _note_launch("Music")
     out = _osa(["on run argv",
                 "set q to item 1 of argv",
@@ -610,9 +608,9 @@ def rate(title, stars):
                 "end tell",
                 "end run"], q, str(int(round(s * STARS))), timeout=60)
     if out is None or out.strip() == "NOTRACK":
-        return False, f"“{q}” is not in the library"
-    return True, (f"{out.strip()} — {s:g} star(s)" if s else
-                  f"{out.strip()} — rating cleared")
+        return False, t("dj.rating.no_track", q=q)
+    return True, (t("dj.rating.set", name=out.strip(), stars=s) if s else
+                  t("dj.rating.cleared", out=out.strip()))
 
 
 def reviews(limit=20):
@@ -842,7 +840,7 @@ def remember_play(kind, name, detail=None, db_path=None):
     except Exception as e:                              # noqa: BLE001
         # ⚠️ Silent to the caller, visible to a developer.
         import sys as _s
-        print(f"  [dj] could not record the play: {e!r}", file=_s.stderr)
+        print(t("dj.not_recorded", e=e), file=_s.stderr)
         return None
 
 
@@ -1104,23 +1102,22 @@ def answer_request(req, db_path=None):
         was = radio.stop()                 # the in-process stream, if any
         out = stop()                       # Music/QuickTime, if Mati opened them
         if out.get("closed"):
-            return f"Stopped, and closed {', '.join(out['closed'])}."
-        return f"Stopped {was['name']}." if was else "Stopped."
+            return t("dj.stopped_closed", list=', '.join(out['closed']))
+        return (t("media.stopped", name=was["name"]) if was
+                else t("dj.stopped"))
 
     if kind == "recall":
         try:
             row = what_played(req.get("when", ""), db_path=db_path)
         except Locked:
-            return ("I have played things, but the record is sealed just now "
-                    "and I cannot read it back.")
+            return (t("dj.sealed"))
         if not row:
-            return ("I do not have a record of what was playing then — "
-                    "tell me the station and I will remember it next time.")
+            return (t("dj.no_record"))
         if row.get("kind") == "station" and row.get("detail"):
             if play_station(row["name"], row["detail"], db_path=db_path):
-                return f"{row['name']} again. Here you go."
-            return f"That was {row['name']}, but it will not start just now."
-        return f"That was {row['name']}."
+                return t("dj.again", name=row['name'])
+            return t("dj.was_not_now", name=row['name'])
+        return t("dj.was", name=row['name'])
 
     if kind == "world":
         # ⚠️ PLAYS THE FILE THE FEED CARRIED, not a search result. The
@@ -1133,9 +1130,10 @@ def answer_request(req, db_path=None):
         played = (play_video if it.get("kind") == "video" else play_station)(
             it["title"], it["url"], db_path=db_path)
         if played:
-            what = "video" if it.get("kind") == "video" else "episode"
-            return f"That {what} — {it['title']}, from {it['feed']}. Here you go."
-        return f"I have {it['title']} from {it['feed']}, but it will not play."
+            return t("dj.that_video" if it.get("kind") == "video"
+                     else "dj.that_episode", title=it["title"],
+                     feed=it["feed"])
+        return t("dj.feed_failed", title=it['title'], feed=it['feed'])
 
     if kind == "station":
         # ⚠️ RADIO PLAYS IN-PROCESS, AND NO APPLICATION OPENS. `radio.py`
@@ -1145,7 +1143,7 @@ def answer_request(req, db_path=None):
         try:
             found = radio.by_genre(req["genre"], limit=4)
         except radio.Unavailable as e:
-            return f"I could not reach the radio directory ({e})."
+            return t("dj.no_directory", e=e)
         for st in found:
             ok, msg = radio.play(st)
             if ok:
@@ -1158,22 +1156,20 @@ def answer_request(req, db_path=None):
         # Nothing matching the words is Mati having misread them, which
         # `media._ask_instead` asks about.
         if found:
-            return (f"I found {len(found)} {req['genre']} stations and none "
-                    f"of them would start — shall I look for something near "
-                    f"you instead, or try another genre?")
+            return (t("dj.none_start", count=len(found), genre=req['genre']))
         from . import media
         return media._ask_instead(req["genre"], "station")
 
     if kind == "track":
         hits = find_track(req["what"], limit=3)
         if not hits:
-            return (f"“{req['what']}” is not in the library. I can find a "
-                    f"station instead if you name a kind of music.")
+            return (t("dj.not_in_library", what=req['what']))
         top = hits[0]
         if play_track(top["name"], top.get("artist"), db_path=db_path):
             extra = ""
             if top.get("played", 0) >= 4:
-                extra = f" You have played it {top['played']} times."
-            return f"{top['name']} — {top['artist']}.{extra} Here you go."
-        return f"I found {top['name']} but it would not play."
+                extra = t("dj.times", played=top['played'])
+            return t("dj.track", name=top['name'], artist=top['artist'],
+                     extra=extra)
+        return t("dj.track_failed", name=top['name'])
     return None

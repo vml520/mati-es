@@ -181,6 +181,14 @@ class ThePage(unittest.TestCase):
                 table = re.search(r'id="text">(.*?)</script>', got, re.S)
                 self.assertEqual(set(json.loads(table.group(1))), self.lines)
 
+    def test_it_finds_the_reason_a_resume_failed_in_every_language(self):
+        """The script takes the reason out of the server's sentence."""
+        opening = re.search(r"/\^\(\?:(.+?)\): ", self.source).group(1)
+        for code, m in text.LANGUAGES.items():
+            with self.subTest(language=code):
+                self.assertIn(m.TEXT["media.not_resumed"].split(":")[0],
+                              opening.split("|"))
+
     def test_a_line_cannot_put_markup_in_the_page(self):
         nasty = "</script><img src=x onerror=alert(1)>"
         with mock.patch.dict(text.es.TEXT, {"app.done": nasty}), \

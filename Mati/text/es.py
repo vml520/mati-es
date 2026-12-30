@@ -1027,6 +1027,290 @@ TEXT = {
     "keys.refused.google":
         "Google Places cobra por cada consulta y pide una tarjeta. "
         "OpenStreetMap hace lo mismo gratis.",
+
+    # ══ playing things ══════════════════════════════════════════════════════════
+
+    # asking for something to play
+    "media.preset.empty":
+        "No hay nada en la favorita {slot}. Pon una estación y di “save"
+        " as preset {slot}”.",
+    "media.preset.also_free": " La {free} también está libre.",
+    "media.preset.failed":
+        "La favorita {slot} es {name}, pero no arrancó: {msg}",
+    "media.preset.nothing_on":
+        "No hay nada sonando, así que no hay nada que guardar. Primero "
+        "pon una estación y luego di “save as preset”.",
+    "media.preset.full":
+        "Las {slots} favoritas ya están ocupadas. Di “save as preset 4”"
+        " para reemplazar una.",
+    "media.could_not": "No pude: {msg}",
+    "media.preset.none":
+        "Todavía no tienes favoritas. Hay {slots} lugares: pon una "
+        "estación y di “save as preset 1”.",
+    "media.preset.all_set": " Ya están las diez.",
+    "media.which_for":
+        "¿Música, una estación, un podcast o una película para "
+        "“{what}”? No quise adivinar y poner lo que no era.",
+    "media.which":
+        "¿Música, radio, un podcast o una película? Prefiero "
+        "preguntarte que poner lo que no es.",
+    "media.nothing_playing": "No hay nada sonando.",
+    "media.folders_forgotten":
+        "Ya no voy a leer ninguna carpeta. No toqué nada de lo que hay "
+        "en ellas.",
+    "media.no_folder": "No habías elegido ninguna carpeta.",
+    "media.library_gone":
+        "Ya no leo tu biblioteca de música; ahora la radio son "
+        "estaciones y favoritas. Pídeme una estación o guarda una en "
+        "tus favoritas.",
+    "media.found_only": "La última vez solo encontré estas estaciones: {n}.",
+    "media.no_list_pick": "No tengo una lista de estaciones para elegir.",
+    "media.not_looked": "Todavía no he buscado estaciones en esta sesión.",
+    "media.say_number": ". Di un número o “next station”.",
+    "media.nothing_to_adjust":
+        "No hay nada sonando aquí para subirle o bajarle.",
+    "media.not_started": "No pude ponerlo ({name}).",
+    "media.mine.no_folder":
+        "¿En qué carpeta están tus archivos? Agrega una en "
+        "Configuración → Carpetas de archivos, o di “add ~/Movies to my"
+        " media folders”.",
+    "media.mine.or_radio": " Para una estación, di “play the radio”.",
+    "media.mine.empty": "En tus carpetas no hay nada que pueda reproducir.",
+    "media.mine.sample":
+        " Es una de las muestras; elige una carpeta tuya en "
+        "Configuración → Carpetas de archivos.",
+    "media.mine.no_match": "Nada en tus carpetas coincide con “{want}”.",
+    "media.mine.hear": " Di “what's in my media folder” para saber qué hay.",
+    "media.mine.no_videos":
+        "En tus carpetas no hay videos que pueda reproducir. Dime el "
+        "nombre de una película, o di “play some old films” y busco en "
+        "archive.org.",
+    "media.mine.no_music":
+        "En tus carpetas no hay música. Para una estación, di “play the"
+        " radio”.",
+    "media.mine.random": " La elegí al azar; dime el nombre si quieres otra.",
+    "media.back_on": "{msg}. Es lo último que tenías puesto.",
+    "media.lots_of": "{said} Tienes mucho de {genre} en tu biblioteca.",
+    "media.nowhere_to_start":
+        "Todavía no has puesto nada y no tienes favoritas. No he leído "
+        "tu biblioteca de música: di “set up my music” y saco los "
+        "géneros una sola vez, para tener por dónde empezar.",
+    "media.no_genres":
+        "Todavía no has puesto nada, no tienes favoritas y tu "
+        "biblioteca no me dio géneros. Dime uno, por ejemplo “play some"
+        " jazz”, y lo guardo en tus favoritas.",
+    "media.km_away": ", a {km:.0f} km",
+    "media.more": " Di “next station” para oír otra; quedan {more}.",
+    "media.none_start":
+        "Encontré {count} estaciones para “{want}” y ninguna arrancó.",
+    "media.one_failed": "{name} no arrancó: {msg}",
+    "media.tried": "{rest} Probé {count} y no arrancaron.",
+    "media.skipped": " (me salté {count} que no arrancaron)",
+    "media.when.none":
+        "No tengo registrada ninguna estación de “{when_words}”. Dime "
+        "un género y busco una.",
+    "media.when.no_address":
+        "En ese momento puse {name}, pero no guardé la dirección de la "
+        "estación.",
+    "media.when.failed": "Era {name}, pero ahora no arranca: {msg}",
+    "media.when.playing": "{msg}. Es lo que tenías puesto: {when_words}.",
+    "media.podcast.which": "¿Cuál programa?",
+    "media.podcast.no_feed":
+        "{title} aparece en la lista, pero no se pudo abrir ({e}).",
+    "media.podcast.no_episodes":
+        "{title} no tiene episodios que yo pueda abrir.",
+    "media.podcast.failed":
+        "Encontré {title}, pero el episodio no arrancó: {msg}",
+    "media.film.reel":
+        "{count} cortos seguidos de la época del cine mudo, empezando "
+        "con {title}.",
+    "media.film.shelves":
+        "Solo busco películas en las colecciones que conozco: ",
+    "media.film.no_match":
+        "No hay nada en las colecciones de dominio público para “{what}”.",
+    "media.film.nothing": "Las colecciones de películas no me dieron nada.",
+    "media.film.not_playable": "{f} aparece en la lista, pero {why}.",
+    "media.nothing_was": "No había nada sonando.",
+    "media.not_resumed": "No se pudo continuar: {msg}.",
+    "media.the_film": "la película",
+    "media.nothing_paused": "No hay nada en pausa.",
+    "media.preset.free_one": " Queda {free} lugar libre.",
+    "media.preset.free_many": " Quedan {free} lugares libres.",
+    "media.preset.playing": "Favorita {slot}: {msg}",
+    "media.volume": "Volumen al {percent}%.",
+    "media.mine.which":
+        "Tienes {count} videos. ¿Cuál quieres? Por ejemplo: {names}.",
+    "media.mine.which_sample":
+        "En las muestras hay {count} videos. ¿Cuál quieres? Por "
+        "ejemplo: {names}.",
+    "media.unknown.station":
+        "No conozco ninguna estación “{words}”. ¿Es un género, un lugar"
+        " o el nombre de algo? ¿O entendí mal lo que dijiste?",
+    "media.unknown.podcast":
+        "No conozco ningún podcast “{words}”. ¿Es un género, un lugar o"
+        " el nombre de algo? ¿O entendí mal lo que dijiste?",
+    "media.unknown.film":
+        "No conozco ninguna película “{words}”. ¿Es un género, un lugar"
+        " o el nombre de algo? ¿O entendí mal lo que dijiste?",
+    "media.stopped": "Detuve {name}.",
+    "media.paused": "Dejé en pausa {name}.",
+    "media.playing": "Suena {name}.",
+    "media.paused_line": "Dejé en pausa {names}. Di “resume” para continuar.",
+    "media.and": " y ",
+
+    # the radio
+    "radio.no_directory":
+        "no se pudo conectar con ningún directorio de radio ({name})",
+    "radio.no_list": "No tengo una lista de estaciones para recorrer.",
+    "radio.first": "Esa fue la primera que encontré.",
+    "radio.no_audio": "no se pudo cargar el sistema de audio",
+    "radio.bad_address": "esa dirección no sirve para reproducir",
+    "radio.not_yours":
+        "ese archivo no es un episodio guardado ni está en una de tus carpetas",
+    "radio.no_match":
+        "nada coincide con {station!r}. ¿Es un género, un lugar o el "
+        "nombre de una estación?",
+    "radio.player_failed": "el reproductor no arrancó: {e}",
+    "radio.failed": "{name} no arrancó",
+    "radio.timed_out":
+        "{name} no arrancó en {ready_timeout:.0f} s; puede que la "
+        "transmisión esté caída",
+    "radio.nothing_paused": "no hay nada en pausa",
+    "radio.last": "Esa fue la última de {count}.",
+    "radio.last_for": "Esa fue la última de {count} para “{wanted}”.",
+
+    # podcasts
+    "podcast.no_feed": "no se pudo abrir ese programa ({name})",
+    "podcast.bad_feed": "la lista de episodios no se puede leer",
+    "podcast.no_size": "de tamaño desconocido",
+    "podcast.no_file": "ese episodio no trae archivo",
+    "podcast.too_large":
+        "ese episodio pesa {mb:.0f} MB y el límite es de {max_episode_mb} MB",
+    "podcast.kept_already": "ya estaba guardado",
+    "podcast.declared_large":
+        "el servidor dice que pesa {declared:.0f} MB, más del límite",
+    "podcast.past_limit": "se pasó del límite, así que lo detuve",
+    "podcast.no_download": "no se pudo descargar ({name})",
+    "podcast.kept": "  [podcast] guardado: {path} ({path2:.1f} MB)",
+    "podcast.no_address":
+        "no hay ninguna dirección de episodio para reproducir",
+
+    # the ten favourites
+    "presets.range": "las favoritas van del 1 al {slots}",
+    "presets.not_station": "esa no es una estación que pueda guardar",
+    "presets.saved": "{name} es tu favorita {n}",
+    "presets.replacing": ", en lugar de {name}",
+
+    # the person's media folders
+    "folders.refused":
+        "macOS no me deja abrir {path}. Puedes darme permiso en "
+        "Configuración del Sistema → Privacidad y seguridad → Archivos "
+        "y carpetas.",
+    "folders.no_open": "No se pudo abrir {path} ({strerror}).",
+    "folders.away": "{path} está en “{vol}”, que no está conectado.",
+    "folders.missing": "{path} ya no está ahí.",
+    "folders.which": "¿Cuál carpeta? Dame su ruta, por ejemplo ~/Movies.",
+    "folders.whole_disk":
+        "No todo el disco. Elige la carpeta donde están tus archivos, "
+        "como Películas o Música.",
+    "folders.not_found": "No encuentro ninguna carpeta en {path}.",
+    "folders.already": "{p} ya es una de tus carpetas.",
+    "folders.not_yours": "{path} no es una de tus carpetas.",
+    "folders.removed": "Ya no voy a leer {p}. No toqué nada de lo que hay ahí.",
+    "folders.replaced": "Ahora leo {p} en su lugar. {summary_sentence}",
+    "folders.no_chooser": "no se abrió la ventana para elegir carpeta",
+    "folders.none": "Todavía no eliges ninguna carpeta.",
+    "folders.cannot_play": "{other} que no puedo reproducir aquí",
+    "folders.nothing": "nada que pueda reproducir",
+    "folders.capped": " Dejé de leer al llegar a {max_files} archivos.",
+    "folders.none_add":
+        "Todavía no eliges ninguna carpeta. Agrega una en Configuración"
+        " → Carpetas de archivos, o di “add ~/Movies to my media "
+        "folders”.",
+    "folders.example": " Por ejemplo: ",
+    "folders.samples":
+        " Son las muestras; elige una carpeta tuya en Configuración → "
+        "Carpetas de archivos.",
+    "folders.wrong_kind":
+        "Encontré {title} en {folder}, pero es {upper} y aquí no lo "
+        "puedo reproducir. Una app como IINA o VLC sí puede.",
+    "folders.failed": "{title} no arrancó: {msg}.",
+    "folders.gone": "Ese archivo ya no está en tus carpetas.",
+    "folders.added": "Agregué {p}. {summary}",
+    "folders.choose": "Elige una carpeta de películas, música o grabaciones",
+    "folders.cancelled": "cancelado",
+    "folders.playing": "{title}, de {folder}.{note}",
+
+    # films from the archive
+    "archive.down": "no se pudo conectar con el archivo ({name})",
+    "archive.no_video": "no trae ningún video que se pueda reproducir",
+    "archive.too_large":
+        "la copia más ligera pesa {mb:.0f} MB y el límite es de {max_mb} MB",
+    "archive.no_open": "no se pudo abrir",
+    "archive.kept": "  [film] guardado: {safe} ({path:.1f} MB)",
+    "media.carrying_on":
+        "{say} Sigo desde el minuto {at}; di “from the beginning” para "
+        "empezar otra vez.",
+
+    # the samples
+    "samples.too_large": "un archivo pesa más de lo que debería",
+    "samples.wrong": "un archivo no coincide con su suma de verificación",
+    "samples.coming": "Las muestras ya vienen en camino.",
+    "samples.here": "Ya están las muestras.",
+    "samples.failed": "No se pudieron descargar las muestras ({e}).",
+    "samples.none": "todavía no están",
+
+    # answers about what played
+    "dj.taste.once":
+        "Ya leí tu biblioteca una vez, el {s}. No lo vuelvo a hacer.",
+    "dj.taste.none_here": "en esta computadora no hay biblioteca de música",
+    "dj.taste.not_open":
+        "tu biblioteca de música todavía no contesta; Música tiene que "
+        "estar abierta. Intenta otra vez en un momento.",
+    "dj.taste.no_genres":
+        "Llegué a tu biblioteca, pero no me dio géneros; puede que las "
+        "canciones no los tengan puestos. No guardé nada, así que me lo"
+        " puedes volver a pedir.",
+    "dj.taste.noted":
+        "Anoté {count} géneros de tu biblioteca, empezando por los que "
+        "más tienes: {list}. No la vuelvo a leer.",
+    "dj.playlist.no_name": "una lista necesita un nombre",
+    "dj.playlist.no_tracks": "no dijiste ninguna canción",
+    "dj.playlist.exists": "“{n}” ya existe y no la voy a reemplazar",
+    "dj.playlist.failed": "Música no quiso crear la lista",
+    "dj.playlist.made":
+        "creé “{n}”; canciones que encontré: {added} de {count}",
+    "dj.playlist.made_empty":
+        "creé “{n}”, pero ninguna de esas canciones está en la biblioteca",
+    "dj.rating.range": "una calificación va de 0 a 5 estrellas",
+    "dj.rating.no_track": "“{q}” no está en la biblioteca",
+    "dj.rating.cleared": "{out}: sin calificación",
+    "dj.not_recorded": "  [dj] no se pudo registrar lo que sonó: {e!r}",
+    "dj.stopped_closed": "Lo detuve y cerré {list}.",
+    "dj.sealed":
+        "Sí he puesto cosas, pero ahorita el registro está bajo llave y"
+        " no lo puedo leer.",
+    "dj.no_record":
+        "No tengo registrado qué estaba sonando entonces. Dime la "
+        "estación y la próxima vez me acuerdo.",
+    "dj.again": "Otra vez {name}. Aquí tienes.",
+    "dj.was_not_now": "Era {name}, pero ahorita no arranca.",
+    "dj.was": "Era {name}.",
+    "dj.feed_failed": "Tengo {title}, de {feed}, pero no arranca.",
+    "dj.no_directory": "No pude conectarme con el directorio de radio ({e}).",
+    "dj.none_start":
+        "Encontré {count} estaciones de {genre} y ninguna arrancó. "
+        "¿Busco algo cerca de ti o probamos con otro género?",
+    "dj.not_in_library":
+        "“{what}” no está en la biblioteca. Si me dices un tipo de "
+        "música, te busco una estación.",
+    "dj.times": " La has puesto {played} veces.",
+    "dj.track": "{name}, de {artist}.{extra} Aquí tienes.",
+    "dj.track_failed": "Encontré {name}, pero no arrancó.",
+    "dj.that_video": "Ese video: {title}, de {feed}. Aquí tienes.",
+    "dj.that_episode": "Ese episodio: {title}, de {feed}. Aquí tienes.",
+    "dj.stopped": "Listo, lo detuve.",
+    "dj.rating.set": "{name}: {stars:g} de 5 estrellas",
 }
 
 ANSWERS = {

@@ -2639,9 +2639,10 @@
                                     body: "{}" });
       const d = await r.json();
       if (path === "/resume" && !d.playing && d.said) {
-        // The server's own line opens with "Could not resume: "; what follows
-        // is the reason, which is the part that fits here.
-        const why = d.said.match(/^Could not resume: ([\s\S]*)$/);
+        // The server's own line (media.not_resumed) opens the same way in each
+        // language; what follows is the reason, which is the part that fits.
+        const why = d.said.match(
+          /^(?:Could not resume|No se pudo continuar): ([\s\S]*)$/);
         npNote = { text: why ? T("app.playing.not_started", { reason: why[1] })
                              : d.said,
                    until: Date.now() + 8000 };

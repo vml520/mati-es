@@ -44,6 +44,7 @@ import xml.etree.ElementTree as ET
 from . import bridge
 from . import outbound
 from . import config as C
+from .text import t
 
 # ⚠️ gpodder.net, NOT iTunes, and no Apple service anywhere in the path. A
 # podcast IS an RSS feed with `<enclosure>` audio — `episodes()` below parses
@@ -176,11 +177,11 @@ def episodes(feed_url, limit=10):
     try:
         raw = _fetch(feed_url)
     except Exception as e:                                   # noqa: BLE001
-        raise FeedUnavailable(f"could not reach that feed ({type(e).__name__})") from e
+        raise FeedUnavailable(t("podcast.no_feed", name=type(e).__name__)) from e
     try:
         root = ET.fromstring(raw)
     except ET.ParseError as e:
-        raise FeedUnavailable("that feed is not readable XML") from e
+        raise FeedUnavailable(t("podcast.bad_feed")) from e
     out = []
     for item in root.iter("item"):
         enc = item.find("enclosure")
@@ -222,7 +223,7 @@ def would_cost(ep):
     """What keeping this episode costs, in words. Always said before fetching."""
     if ep.get("mb"):
         return f"{ep['mb']:.0f} MB"
-    return "an unstated size"
+    return t("podcast.no_size")
 
 
 def download(ep, db_path=None, verbose=False):
@@ -233,22 +234,23 @@ def download(ep, db_path=None, verbose=False):
     """
     url = ep.get("url")
     if not url:
-        return None, "no file in that episode"
+        return None, t("podcast.no_file")
     mb = ep.get("mb")
     if mb and mb > MAX_EPISODE_MB:
-        return None, f"that episode is {mb:.0f} MB, past the {MAX_EPISODE_MB} MB limit"
+        return None, t("podcast.too_large", mb=mb,
+                       max_episode_mb=MAX_EPISODE_MB)
     os.makedirs(DIR, exist_ok=True)
     path = os.path.join(DIR, _safe_name(ep.get("title"), url))
     if os.path.exists(path):
-        return path, "already kept"
+        return path, t("podcast.kept_already")
     tmp = path + ".part"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with outbound.urlopen(req, timeout=120) as r:
             declared = int(r.headers.get("Content-Length") or 0)
             if declared and declared / 1e6 > MAX_EPISODE_MB:
-                return None, (f"the server says it is "
-                              f"{declared/1e6:.0f} MB, past the limit")
+                return None, (t("podcast.declared_large",
+                                declared=declared / 1000000.0))
             written = 0
             with open(tmp, "wb") as fh:
                 while True:
@@ -261,17 +263,17 @@ def download(ep, db_path=None, verbose=False):
                     # be able to fill the disk.
                     if written / 1e6 > MAX_EPISODE_MB:
                         fh.close(); os.remove(tmp)
-                        return None, "it kept going past the limit, so I stopped"
+                        return None, t("podcast.past_limit")
                     fh.write(chunk)
         os.replace(tmp, path)
     except Exception as e:                                   # noqa: BLE001
         if os.path.exists(tmp):
             try: os.remove(tmp)
             except OSError: pass
-        return None, f"it would not download ({type(e).__name__})"
+        return None, t("podcast.no_download", name=type(e).__name__)
     if verbose:
-        print(f"  [podcast] kept {os.path.basename(path)} "
-              f"({os.path.getsize(path)/1e6:.1f} MB)")
+        print(t("podcast.kept", path=os.path.basename(path),
+                path2=os.path.getsize(path) / 1000000.0))
     return path, None
 
 
@@ -312,7 +314,7 @@ def play(ep_or_path):
     target = ep_or_path.get("url") if is_dict else ep_or_path
     title = (ep_or_path.get("title") if is_dict else None) or "episode"
     if not target:
-        return False, "there is no episode address to play"
+        return False, t("podcast.no_address")
     target = str(target)
     if os.path.isfile(target):
         target = "file://" + urllib.parse.quote(os.path.abspath(target))

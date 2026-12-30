@@ -49,6 +49,7 @@ from __future__ import annotations
 import re
 
 from . import presets
+from .text import t
 
 # ── the verb ─────────────────────────────────────────────────────────────────
 # ⚠️ A VERB IS REQUIRED. "some jazz would be nice" is not an instruction, and
@@ -770,20 +771,19 @@ def _play_preset(slot, db_path=None):
     p = presets.recall(slot, db_path=db_path)
     if p is None:
         free = presets.free_slot(db_path=db_path)
-        return (f"Preset {slot} is empty. Play a station and say “save as "
-                f"preset {slot}”."
-                + (f" {free} is free too." if free and free != int(slot) else ""))
+        return (t("media.preset.empty", slot=slot)
+                + (t("media.preset.also_free", free=free) if free and free != int(slot) else ""))
     ok, msg = radio.play({"name": p["name"], "url": p["url"],
                           "bitrate": p["bitrate"], "country": p["country"]})
     if not ok:
         # ⚠️ NAMES THE BUTTON. A pinned station that has gone off the air is a
         # different problem from a bad search, and the person can re-save it.
-        return f"Preset {slot} is {p['name']}, but it would not play — {msg}"
+        return t("media.preset.failed", slot=slot, name=p['name'], msg=msg)
     # ⚠️ THE URL GOES IN TOO. Without `detail` the history records that a
     # station played and not WHICH stream, so "play that station from earlier"
     # could name it and not replay it.
     _remember(kind="preset", name=p["name"], detail=p["url"], db_path=db_path)
-    return f"Preset {slot}: {msg}"
+    return t("media.preset.playing", slot=slot, msg=msg)
 
 
 def _save_preset(slot, db_path=None):
@@ -796,28 +796,26 @@ def _save_preset(slot, db_path=None):
     from . import radio
     now = radio.playing()
     if not now:
-        return ("Nothing is playing, so there is nothing to save. Start a "
-                "station first, then say “save as preset”.")
+        return (t("media.preset.nothing_on"))
     if slot is None:
         slot = presets.free_slot(db_path=db_path)
         if slot is None:
-            return (f"All {presets.SLOTS} buttons are taken. Say “save as "
-                    f"preset 4” to replace one.")
+            return (t("media.preset.full", slots=presets.SLOTS))
     ok, msg, displaced = presets.save(slot, now, db_path=db_path)
-    return msg if ok else f"I could not: {msg}"
+    return msg if ok else t("media.could_not", msg=msg)
 
 
 def _list_presets(db_path=None):
     """⚠️ EMPTY AND UNREADABLE ARE DIFFERENT SENTENCES, as everywhere here."""
     rows = presets.all_presets(db_path=db_path)
     if not rows:
-        return (f"No presets yet. There are {presets.SLOTS} buttons — play a "
-                f"station and say “save as preset 1”.")
+        return (t("media.preset.none", slots=presets.SLOTS))
     listed = "; ".join(f"{p['slot']}: {p['name']}" for p in rows)
     free = presets.SLOTS - len(rows)
     return (f"{listed}."
-            + (f" {free} button{'s' if free != 1 else ''} still free."
-               if free else " All ten are set."))
+            + (t("media.preset.free_one" if free == 1
+                 else "media.preset.free_many", free=free)
+               if free else t("media.preset.all_set")))
 
 
 def _remember(kind, name, detail=None, db_path=None):
@@ -838,10 +836,8 @@ def _ask_which(req):
     """⚠️ THE HONEST ANSWER TO AN UNCLEAR REQUEST. Not a default."""
     what = req.get("what")
     if what:
-        return (f"Music, a station, a podcast or a film for “{what}”? "
-                f"I did not want to guess and start the wrong one.")
-    return ("Music, radio, a podcast or a film? I would rather ask than "
-            "start the wrong thing.")
+        return (t("media.which_for", what=what))
+    return (t("media.which"))
 
 
 def answer(req, db_path=None):
@@ -859,7 +855,7 @@ def _answer(req, db_path=None):
     verb = req.get("verb")
 
     if verb == "what":
-        return now_playing_line(db_path=db_path) or "Nothing is playing."
+        return now_playing_line(db_path=db_path) or t("media.nothing_playing")
 
     if verb in ("folder_add", "folder_set", "folder_remove", "folders_forget",
                 "mine_list"):
@@ -871,9 +867,8 @@ def _answer(req, db_path=None):
         if verb == "folder_remove":
             return L.remove_folder(req.get("path"))[1]
         if verb == "folders_forget":
-            return ("I will not read any media folders now. Nothing in them "
-                    "was touched." if L.forget_folders()
-                    else "No media folder was chosen.")
+            return (t("media.folders_forgotten") if L.forget_folders()
+                    else t("media.no_folder"))
         return L.describe()
 
     # ⚠️ PLAYLISTS, REVIEWS AND RATINGS ARE DECLINED AT THE DOOR. All three
@@ -884,15 +879,13 @@ def _answer(req, db_path=None):
     # here: `dj.import_taste()`, run once at setup, which records genres so a
     # first set of presets can be suggested.
     if verb in ("playlists", "reviews", "rate"):
-        return ("I do not read your music library any more — the radio is "
-                "stations and presets now. Ask me for a station, or save one "
-                "to a preset.")
+        return (t("media.library_gone"))
 
     if verb == "setup_music":
         # ⚠️ THE ONLY PATH TO THE LIBRARY, and it refuses to run twice.
         from . import dj
         ok, msg = dj.import_taste()
-        return msg if ok else f"I could not: {msg}"
+        return msg if ok else t("media.could_not", msg=msg)
 
     if verb == "next":
         return _next_station(db_path=db_path)
@@ -909,20 +902,20 @@ def _answer(req, db_path=None):
         st = radio.nth_found(req.get("n"))
         if st is None:
             n = radio.found_count()
-            return (f"I only found {n} station(s) last time."
-                    if n else "I do not have a list of stations to pick from.")
+            return (t("media.found_only", n=n)
+                    if n else t("media.no_list_pick"))
         return _play_one(st, db_path=db_path)
 
     if verb == "listing":
         from . import radio
         rows = radio.listing()
         if not rows:
-            return "I have not looked for stations yet this session."
+            return t("media.not_looked")
         return "; ".join(
             f"{r['n']}: {r['name']}"
             + (f" ({r['km']:.0f} km)" if isinstance(r.get("km"), (int, float))
                else "")
-            for r in rows) + ". Say a number, or “next station”."
+            for r in rows) + t("media.say_number")
 
     if verb == "played_when":
         return _played_when(req.get("when"), db_path=db_path)
@@ -946,9 +939,9 @@ def _answer(req, db_path=None):
         from . import radio
         cur = radio.volume()
         if cur is None:
-            return "Nothing is playing here to adjust."
+            return t("media.nothing_to_adjust")
         lvl = radio.volume(cur + (0.15 if verb == "louder" else -0.15))
-        return f"Volume {int(round(lvl * 100))}%."
+        return t("media.volume", percent=int(round(lvl * 100)))
 
     if verb != "play":
         return None
@@ -970,7 +963,7 @@ def _answer(req, db_path=None):
         if own is not None:
             return own
     except Exception as e:
-        return f"I could not start that ({type(e).__name__})."
+        return t("media.not_started", name=type(e).__name__)
 
     kind = req.get("kind")
     if kind is None:
@@ -999,7 +992,7 @@ def _answer(req, db_path=None):
                               documentary=req.get("documentary"))
     except Exception as e:                                   # noqa: BLE001
         # ⚠️ One backend failing is one sentence, never a broken turn.
-        return f"I could not start that ({type(e).__name__})."
+        return t("media.not_started", name=type(e).__name__)
     return None
 
 
@@ -1007,43 +1000,37 @@ def _play_mine(req, db_path=None):
     from . import local_media as L
     kind = req.get("mine_kind")
     if not L.folders():
-        return ("Which folder are your files in? Add one in Settings → Media "
-                "folders, or say “add ~/Movies to my media folders”."
-                + (" For a station, say “play the radio”."
+        return (t("media.mine.no_folder")
+                + (t("media.mine.or_radio")
                    if kind == "sound" else ""))
     r = L.reading()
     away = " ".join(n["why"] for n in r["notes"] if n["state"] != "ok")
     if not r["items"]:
-        return away or "Your media folders have nothing in them I can play."
+        return away or t("media.mine.empty")
     want = (req.get("mine_what") or "").strip()
-    samples = (" That is one of the samples; choose a folder of your own in "
-               "Settings → Media folders." if L.only_samples() else "")
+    samples = (t("media.mine.sample") if L.only_samples() else "")
     if want:
         it = L.find(want, kind=kind)
         if it is None:
-            return (f"Nothing in your media folders matches “{want}”."
+            return (t("media.mine.no_match", want=want)
                     + (f" {away}" if away else "")
-                    + " Say “what's in my media folder” to hear what is "
-                      "there.")
+                    + t("media.mine.hear"))
         return L.play(it, db_path=db_path)
     if kind == "video":
         vids = [it for it in r["items"] if it["kind"] == "video"]
         if not vids:
-            return ("There are no videos I can play in your media folders. "
-                    "Name a film, or say “play some old films”, and I will "
-                    "look on archive.org.")
+            return (t("media.mine.no_videos"))
         if len(vids) == 1:
             return L.play(vids[0], db_path=db_path, note=samples)
         names = [it["title"] for it in vids]
-        whose = "The samples have" if L.only_samples() else "You have"
-        return (f"{whose} {len(names)} videos — which one? For example: "
-                f"{'; '.join(names[:4])}.")
+        return t("media.mine.which_sample" if L.only_samples()
+                 else "media.mine.which", count=len(names),
+                 names="; ".join(names[:4]))
     it = L.any_of("sound")
     if it is None:
-        return ("There is no music in your media folders. For a station, "
-                "say “play the radio”.")
+        return (t("media.mine.no_music"))
     return L.play(it, db_path=db_path,
-                  note=samples or " Picked at random — name one to choose.")
+                  note=samples or t("media.mine.random"))
 
 
 def _own_copy(req, db_path=None):
@@ -1124,9 +1111,7 @@ def _ask_instead(want, what_of="station"):
     w = " ".join((want or "").split())
     if not w:
         return _switch_on()
-    return (f"I do not know “{w}” as a {what_of}. Is it a genre, a place, "
-            f"or the name of something — or did I take the wrong part of "
-            f"what you said?")
+    return t(f"media.unknown.{what_of}", words=w)
 
 
 def _switch_on(db_path=None):
@@ -1156,7 +1141,7 @@ def _switch_on(db_path=None):
                 if ok:
                     _remember(kind="station", name=row["name"],
                               detail=row["detail"], db_path=db_path)
-                    return f"{msg}. Back on what you had last."
+                    return t("media.back_on", msg=msg)
                 break        # it was there and would not play; fall through
     except Exception:                                        # noqa: BLE001
         pass
@@ -1181,16 +1166,12 @@ def _switch_on(db_path=None):
                 # ⚠️ SAYS WHERE THE CHOICE CAME FROM. Mati picking a genre
                 # out of nowhere is a guess; picking one because it is in the
                 # library is a reason, and the person can correct it.
-                return f"{said} You have a lot of {genre} in your library."
+                return t("media.lots_of", said=said, genre=genre)
 
     # 4. ⚠️ ONLY NOW A QUESTION, and it says what would fix it.
     if liked is None:
-        return ("Nothing has been on yet and no presets are set. I have not "
-                "read your music library — say “set up my music” and I will "
-                "take the genres from it once, so I have somewhere to start.")
-    return ("Nothing has been on yet, no presets are set, and your library "
-            "gave me no genres to go on. Name one — “play some jazz” — and "
-            "I will save it to a button.")
+        return (t("media.nowhere_to_start"))
+    return (t("media.no_genres"))
 
 
 def _start_from(found, want, db_path=None):
@@ -1203,12 +1184,12 @@ def _start_from(found, want, db_path=None):
             dj.remember_play(kind="station", name=st["name"],
                              detail=st["url"], db_path=db_path)
             km = st.get("km")
-            where = f" — {km:.0f} km away" if isinstance(km, (int, float)) else ""
+            where = t("media.km_away", km=km) if isinstance(km, (int, float)) else ""
             more = radio.remaining()
-            tail = (f" Say “next station” for one of {more} more."
+            tail = (t("media.more", more=more)
                     if more > 0 else "")
             return f"{msg}{where}.{tail}"
-    return f"I found {len(found)} stations for “{want}” and none would start."
+    return t("media.none_start", count=len(found), want=want)
 
 
 def _play_one(st, db_path=None):
@@ -1216,12 +1197,12 @@ def _play_one(st, db_path=None):
     from . import radio
     ok, msg = radio.play(st)
     if not ok:
-        return f"{st.get('name')} would not play — {msg}"
+        return t("media.one_failed", name=st.get('name'), msg=msg)
     radio.mark_played(st)
     _remember(kind="station", name=st["name"], detail=st.get("url"),
               db_path=db_path)
     km = st.get("km")
-    where = f" — {km:.0f} km away" if isinstance(km, (int, float)) else ""
+    where = t("media.km_away", km=km) if isinstance(km, (int, float)) else ""
     return f"{msg}{where}."
 
 
@@ -1245,7 +1226,7 @@ def _next_station(db_path=None):
                 # ⚠️ NAMES WHAT WAS TRIED. "none would start" after silently
                 # skipping four stations is a different fact from "the list
                 # is finished", and only one of them suggests the network.
-                return (f"{rest} I tried {len(tried)} that would not start.")
+                return (t("media.tried", rest=rest, count=len(tried)))
             return rest                  # the explanation, not a station
         ok, msg = radio.play(st)
         if ok:
@@ -1253,12 +1234,12 @@ def _next_station(db_path=None):
             _remember(kind="station", name=st["name"], detail=st.get("url"),
                       db_path=db_path)
             km = st.get("km")
-            where = (f" — {km:.0f} km away"
+            where = (t("media.km_away", km=km)
                      if isinstance(km, (int, float)) else "")
             more = radio.remaining()
-            tail = (f" Say “next station” for one of {more} more."
+            tail = (t("media.more", more=more)
                     if more > 0 else "")
-            skipped = (f" (skipped {len(tried)} that would not start)"
+            skipped = (t("media.skipped", count=len(tried))
                        if tried else "")
             return f"{msg}{where}.{skipped}{tail}"
         # Advance the cursor past the dead one so the loop makes progress.
@@ -1273,22 +1254,21 @@ def _played_when(when_words, db_path=None):
     from . import radio, dj
     row = dj.what_played(when_words, db_path=db_path)
     if not row:
-        return (f"I do not have a station in my record for “{when_words}”. "
-                f"Name a genre and I will find one.")
+        return (t("media.when.none", when_words=when_words))
     url, name = row.get("detail"), row.get("name")
     if not url:
-        return f"I played {name} then, but I did not keep the station address."
+        return t("media.when.no_address", name=name)
     ok, msg = radio.play({"name": name, "url": url})
     if not ok:
-        return f"That was {name}, but it would not play now — {msg}"
+        return t("media.when.failed", name=name, msg=msg)
     dj.remember_play(kind="station", name=name, detail=url, db_path=db_path)
-    return f"{msg}. That is what you had on {when_words}."
+    return t("media.when.playing", msg=msg, when_words=when_words)
 
 
 def _find_podcast(what):
     from . import podcast
     if not what:
-        return "Which show?"
+        return t("media.podcast.which")
     shows = podcast.search(what, limit=3)
     if not shows:
         return _ask_instead(what, "podcast")
@@ -1308,15 +1288,15 @@ def _find_podcast(what):
     try:
         eps = podcast.episodes(s["feed"], limit=1)
     except podcast.FeedUnavailable as e:
-        return f"{s['title']} is listed but its feed would not load ({e})."
+        return t("media.podcast.no_feed", title=s['title'], e=e)
     if not eps:
-        return f"{s['title']} has no episodes I can reach."
+        return t("media.podcast.no_episodes", title=s['title'])
     # ⚠️ A TUPLE NOW. `podcast.play` returned a bare bool while it went through
     # Music.app; it goes through `radio.play` and reports WHY it failed, which
     # is the difference between "would not play" and "the feed is down".
     ok, msg = podcast.play(eps[0])
     if not ok:
-        return f"I found {s['title']} but the episode would not play — {msg}"
+        return t("media.podcast.failed", title=s['title'], msg=msg)
     _remember(kind="podcast", name=f"{eps[0]['title']} — {s['title']}",
               detail=eps[0].get("url"))
     return f"{eps[0]['title']} — {s['title']}."
@@ -1369,8 +1349,8 @@ def _find_film(what, feature=None, documentary=None):
         reel = A.reel(limit=6)
         if reel:
             total = sum(r.get("megabytes") or 0 for r in reel)
-            return {"say": (f"{len(reel)} shorts on a loop, silent era — "
-                            f"starting with {reel[0]['title']}."),
+            return {"say": (t("media.film.reel", count=len(reel),
+                              title=reel[0]['title'])),
                     "play_reel": reel, "reel_mb": round(total)}
         # Fall through to the ordinary search if the reel came back empty.
 
@@ -1396,10 +1376,10 @@ def _find_film(what, feature=None, documentary=None):
         # is always a named request and is deliberately NOT screened.
         films = A.search(what or None, limit=5)
     if films is None:
-        return "I only look for films on shelves I know: " + ", ".join(A.collections())
+        return t("media.film.shelves") + ", ".join(A.collections())
     if not films:
-        return (f"Nothing on the public-domain shelves for “{what}”."
-                if what else "Nothing came back from the film shelves.")
+        return (t("media.film.no_match", what=what)
+                if what else t("media.film.nothing"))
     # ⚠️ A NAME SEARCH, SO THE NAME HAS TO MATCH. Same rule as the podcast
     # path: a search engine returns its best guess whatever it is asked and
     # never says "nothing like this exists", so the resemblance is checked
@@ -1409,7 +1389,7 @@ def _find_film(what, feature=None, documentary=None):
         return _ask_instead(what, "film")
     got, why = A.playable(f["id"])
     if not got:
-        return f"{A.describe(f)} is listed but {why}."
+        return t("media.film.not_playable", f=A.describe(f), why=why)
     # ⚠️ The URL goes to the caller, which hands it to the page. Nothing opens.
     return {"say": f"{A.describe(f)} — {got['licence']}.", "play_video": got}
 
@@ -1425,19 +1405,19 @@ def stop_all(db_path=None):
     """
     from . import radio
     was = radio.stop()
-    return f"Stopped {was['name']}." if was else "Nothing was playing."
+    return t("media.stopped", name=was["name"]) if was else t("media.nothing_was")
 
 
 def pause_all():
     from . import radio
     was = radio.pause()
-    return f"Paused {was['name']}." if was else "Nothing was playing."
+    return t("media.paused", name=was["name"]) if was else t("media.nothing_was")
 
 
 def resume_all():
     from . import radio
     ok, msg = radio.resume()
-    return f"Playing {msg}." if ok else f"Could not resume: {msg}."
+    return t("media.playing", name=msg) if ok else t("media.not_resumed", msg=msg)
 
 
 _PAUSED_TOGETHER = False
@@ -1448,7 +1428,7 @@ def _film_of(req_film):
 
 
 def _film_name(film):
-    return " ".join(str(film.get("title") or "").split()) or "the film"
+    return " ".join(str(film.get("title") or "").split()) or t("media.the_film")
 
 
 def _pause(film=None):
@@ -1464,8 +1444,8 @@ def _pause(film=None):
         names.append(_film_name(film))
     _PAUSED_TOGETHER = bool(was) and act
     if not names:
-        return "Nothing was playing."
-    said = "Paused " + " and ".join(names) + ". Say “resume” to carry on."
+        return t("media.nothing_was")
+    said = t("media.paused_line", names=t("media.and").join(names))
     return {"say": said, "film": "pause"} if act else said
 
 
@@ -1480,15 +1460,15 @@ def _resume(req, db_path=None):
         if ok:
             names.append(msg)
         elif not act:
-            return f"Could not resume: {msg}."
+            return t("media.not_resumed", msg=msg)
     _PAUSED_TOGETHER = False
     if act:
         names.append(_film_name(film))
     if not names:
         if req.get("or_else"):
             return _answer(req["or_else"], db_path=db_path)
-        return "Nothing is paused."
-    said = "Playing " + " and ".join(names) + "."
+        return t("media.nothing_paused")
+    said = t("media.playing", name=t("media.and").join(names))
     return {"say": said, "film": "play"} if act else said
 
 
