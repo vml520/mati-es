@@ -14,11 +14,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/vml520/Mati/archive/refs/heads/main.zip"><img src="../docs/easy-install.svg" width="300" alt="Easy Install: download Mati for Mac"></a>
+  <a href="https://github.com/vml520/mati-es/archive/refs/heads/main.zip"><img src="../docs/easy-install.svg" width="300" alt="Easy Install: download Mati for Mac"></a>
 </p>
 
 <p align="center">
-  <sub>Download it, open the <b>Mati-main</b> folder, and double-click <b>Install Mati.command</b>.<br>
+  <sub>Download it, open the <b>mati-es-main</b> folder, and double-click <b>Instalar Mati.command</b>.<br>
   macOS asks you to allow it the first time: <a href="#install-it">here's how</a>. Needs a Mac with 8 GB of memory.</sub>
 </p>
 
@@ -105,6 +105,21 @@ held back. If Mati is useful to you,
 
 ## Install Mati
 
+This is the Spanish version of Mati, and its installer speaks Spanish. It can
+sit next to the original on the same Mac, and neither changes the other:
+
+| | the original | this version |
+|---|---|---|
+| Folder, with the memories in it | `~/Mati` | `~/Mati-es` |
+| App | Mati | Mati en español |
+| Address | `127.0.0.1:8756` | `127.0.0.1:8757` |
+| Encyclopedia server | port 8099 | port 8100 |
+| Keychain label | `ollin-vault` | `mati-es-vault` |
+
+They do share Ollama, its models and the Python packages. A model you delete
+from one version's settings is gone from the other too. On a Mac with 8 GB of
+memory, run one at a time.
+
 ### What you need
 
 - **A Mac.** Apple silicon (M1 or later) is much faster. Intel Macs work, but a
@@ -122,12 +137,12 @@ about GitHub or Terminal.
 
 ### Install it
 
-1. **[Download Mati](https://github.com/vml520/Mati/archive/refs/heads/main.zip)**
+1. **[Download Mati](https://github.com/vml520/mati-es/archive/refs/heads/main.zip)**
    — a zip file of a few megabytes. If your browser does not open it by itself,
    double-click it in your **Downloads** folder. You now have a folder called
-   **Mati-main**.
+   **mati-es-main**.
 
-2. **Open that folder and double-click `Install Mati.command`.**
+2. **Open that folder and double-click `Instalar Mati.command`.**
 
    The first time, macOS stops it with a message that it cannot verify the
    developer. That is because Mati is not signed with a paid Apple developer
@@ -135,7 +150,7 @@ about GitHub or Terminal.
 
    - **macOS 15 Sequoia or later:** click **Done**. Open **System Settings →
      Privacy & Security**, scroll down to the message about
-     *Install Mati.command*, click **Open Anyway**, and confirm.
+     *Instalar Mati.command*, click **Open Anyway**, and confirm.
    - **Earlier versions of macOS:** hold **Control**, click the file, choose
      **Open**, then click **Open** again.
 
@@ -144,14 +159,14 @@ about GitHub or Terminal.
 
    1. checks that your Mac can run Mati
    2. installs Apple's free Command Line Tools if they are missing — a window
-      asks; click **Install**
+      asks; click **Instalar**
    3. installs a few small Python packages Mati uses
    4. installs [Ollama](https://ollama.com), the free program that runs the
       language model
    5. downloads the language model, Llama 3.2 (about 2 GB)
-   6. puts Mati in a folder called **Mati** in your home folder
+   6. puts Mati in a folder called **Mati-es** in your home folder
    7. runs the first-time setup — see the next step
-   8. adds a **Mati** app to the **Applications** folder in your home folder
+   8. adds a **Mati en español** app to the **Applications** folder in your home folder
 
    It never asks for your administrator password.
 
@@ -167,39 +182,40 @@ about GitHub or Terminal.
    - **What to call you**, and a little about you. Only the name is needed;
      press Return to skip the rest.
 
-5. **When the window says *Mati is installed*,** Mati starts and its window
+5. **When the window says *Mati ya está instalado*,** Mati starts and its window
    opens in your web browser.
 
 **Prefer Terminal?** Paste this instead. It runs the same installer:
 
 ```sh
-bash -c "$(curl -fsSL 'https://raw.githubusercontent.com/vml520/Mati/main/Install%20Mati.command')"
+bash -c "$(curl -fsSL 'https://raw.githubusercontent.com/vml520/mati-es/main/Instalar%20Mati.command')"
 ```
 
-**Updating.** Download the zip again and double-click `Install Mati.command`.
+**Updating.** Download the zip again and double-click `Instalar Mati.command`.
 It replaces Mati's program files and leaves your memories, your settings and
 your key exactly as they are.
 
 ### Starting and stopping Mati
 
-- **To start**, open **Mati** from the Applications folder in your home folder
+- **To start**, open **Mati en español** from the Applications folder in your home folder
   (in Finder: **Go → Home**, then **Applications**). Drag it to the Dock to keep
   it handy. Starting takes 10–30 seconds — a few minutes on an older Mac — and,
   if your memories are locked with Touch ID, your Mac asks for your fingerprint.
   Then Mati's window opens in your browser. If nobody was there to answer
   Touch ID, or your memories open only with a passphrase, the window says
   *Memories are locked* and opens them from there.
-- **The window is a page at `http://127.0.0.1:8756`.** That address is your own
+- **The window is a page at `http://127.0.0.1:8757`.** That address is your own
   Mac, not a website. You can bookmark it.
 - **Closing the browser tab does not stop Mati.** It keeps running quietly so it
-  is ready when you come back. Open the Mati app again to bring the window back.
-- **To stop**, open the Mati app while Mati is running and choose **Stop Mati**.
-  It saves first, which can take a couple of minutes.
+  is ready when you come back. Open **Mati en español** again to bring the window
+  back.
+- **To stop**, open **Mati en español** while it is running and choose **Detener
+  Mati**. It saves first, which can take a couple of minutes.
 - **Ollama runs alongside it** — a small llama in the menu bar. Leave it
   running; Mati needs it to speak.
 
 If Mati will not start, the Mati app says why, and everything Mati printed is in
-the file `mati.log` inside `Mati/.cache` in your home folder. (Finder hides
+the file `mati.log` inside `Mati-es/.cache` in your home folder. (Finder hides
 folders whose names start with a dot; press **⌘ ⇧ .** to show them.)
 
 ## A tour of the window
@@ -215,7 +231,7 @@ in.
 - **The message box** at the bottom. Type, then press Return or click the
   arrow — or hold the space bar and talk, and let go to see your words in the
   box. The first time, your browser asks to use the microphone and macOS asks
-  to allow speech recognition. Recognition runs on this Mac only.
+  to allow speech recognition for *Dictado de Mati*. Recognition runs on this Mac only.
 - **To stop a reply**, tap the space bar while the message box is empty, or
   just start on your next message. Mati stops writing and stops talking, and
   remembers how far it got.
@@ -249,8 +265,8 @@ the pointer is over the window; hold it over one to see its name.
 | **Notify me when Mati answers** | a notification when an answer arrives while you are looking at another window. |
 | **How much Mati says** | *Brief* (fastest, about 22 seconds), *Normal* (about 32) or *Thorough* (slowest). Shorter answers arrive sooner. |
 | **Speak answers aloud** | Mati reads its answers out loud. Lists, tables and code stay on the screen; when a reply is only one of those, Mati says what is there instead. |
-| **Speaking pace**, **Voice** | how fast, and which voice: one of your Mac's own, or a natural voice, Ximena or Leonel, on macOS 15 or later. A natural voice is downloaded once, when you pick it (about 75 MB); until then Mati speaks with your Mac's voices. |
-| **Add a voice** | a natural voice of your own, from a `.safetensors` voice file on this Mac. **Remove** deletes only the copy Mati keeps. |
+| **Speaking pace**, **Voice** | how fast, and which voice. In Spanish, Mati uses your Mac's own Mexican voices: Paulina, or a better recording if you have one. Add more in System Settings → Accessibility, beside *System voice*. In English there are also two natural voices, Ximena and Leonel, on macOS 15 or later. A natural voice is downloaded once, when you pick it (about 75 MB); until then Mati speaks with your Mac's voices. |
+| **Add a voice** | only when Mati is in English: a natural voice of your own, from a `.safetensors` voice file on this Mac. **Remove** deletes only the copy Mati keeps. |
 | **Media folders** | folders of your own films, music and recordings. Mati reads them when you ask and copies nothing. With no folders, **Samples** offers a Popeye cartoon and Mozart's Symphony No. 40 (about 885 MB, from the Internet Archive). |
 | **Name** | what Mati calls itself — anything you like. |
 | **Country** | where you live. Sets the crisis line, the units, and which services are on: store deals are for the United States only. |
@@ -319,7 +335,7 @@ machine](#talking-to-something-other-than-your-own-machine). Turning it on
 means your conversation goes to that company — that is the trade, stated
 plainly.)
 
-**Looking things up in an encyclopedia** — `http://127.0.0.1:8099`, your own
+**Looking things up in an encyclopedia** — `http://127.0.0.1:8100`, your own
 machine, and off unless you set it up. Mati can search Wikipedia offline from
 a file on your disk. It does **not** use Wikipedia's search API, and that is a
 deliberate choice rather than an oversight: a research query says what you are
@@ -347,7 +363,7 @@ Mati ships neither.
 | a podcast | `gpodder.net` | the search words |
 | something to read or watch | `archive.org` | the search words |
 | local deals, in the United States | `backflipp.wishabi.com` | a postal code and what you are shopping for |
-| a natural voice, when you pick one | `github.com`, `huggingface.co` | nothing but the request: a one-time download of pinned, checksummed files |
+| a natural voice, when you pick one (only when Mati is in English) | `github.com`, `huggingface.co` | nothing but the request: a one-time download of pinned, checksummed files |
 | the media samples, when you click **Get** | `archive.org` | nothing but the request: a one-time download |
 
 Every one of those carries the same fixed header — `Mati/0.1 (personal
@@ -647,7 +663,7 @@ python3 -m Mati.setup             # once: encrypt, and say who you are
 python3 -m Mati.server &          # Mati itself
 ```
 
-Then open **<http://127.0.0.1:8756>**. That is Mati — the axolotl, the
+Then open **<http://127.0.0.1:8757>**. That is Mati — the axolotl, the
 settings, the conversation. The window is the way Mati is meant to be used;
 everything below about the terminal is for scripting and repair.
 
@@ -767,42 +783,46 @@ not a list.
 Mati keeps everything in one folder and one keychain item, plus the Mati app
 if you used the installer. There is no daemon, and nothing in `/Library`.
 
-**1. Stop it.** Open the Mati app and choose **Stop Mati** — or, in Terminal:
+**1. Stop it.** Open **Mati en español** and choose **Detener Mati** — or, in
+Terminal:
 
 ```sh
-pkill -f Mati.server
+~/Mati-es/installer/start-mati.sh --stop
 ```
 
-**2. Delete the folder.** The installer puts Mati in **Mati** in your home
+⚠️ Not `pkill -f Mati.server`: that stops the original Mati too, if you have it.
+
+**2. Delete the folder.** The installer puts Mati in **Mati-es** in your home
 folder; everything Mati knows is in `.cache` inside it (or in your `MATI_HOME`).
 Deleting it deletes your memories, your settings and the field. It cannot be
-undone and nothing else has a copy. Drag the **Mati** folder to the Trash and
+undone and nothing else has a copy. Drag the **Mati-es** folder to the Trash and
 empty it, or:
 
 ```sh
-rm -rf ~/Mati          # or the folder you put Mati in
+rm -rf ~/Mati-es       # or the folder you put Mati in
 ```
 
-**3. Delete the Mati app** from the Applications folder in your home folder.
+**3. Delete the Mati en español app** from the Applications folder in your home folder.
 
 **4. Remove the key from your keychain.** ⚠️ **This step is the one people
 miss.** Deleting the folder leaves the encryption key behind in macOS's
 keychain, where it will sit forever protecting nothing.
 
 ```sh
-security delete-generic-password -s ollin-vault
+security delete-generic-password -s mati-es-vault
 ```
 
 Run it again until it says the item could not be found: each install keeps its
 key under an account of its own (`data-key-` and a random suffix, recorded in
 the vault file), and Keychain Access finds them all by searching for
-`ollin-vault`.
+`mati-es-vault`.
 
-⚠️ `ollin-vault` is the right item. The name is a fixed label, not the
-product's name: renaming it would orphan every key already stored under it.
+⚠️ **Do not delete `ollin-vault` items if you have the original Mati.** They are
+its keys. Memories you brought over from the original with a transfer also keep
+the `ollin-vault` label they were made with.
 
 **5. Optionally, remove Ollama and the model.** Ollama is a separate program
-and Mati does not manage it. If you installed it only for Mati, quit it from
+and Mati does not manage it. If you installed it only for this Mati, quit it from
 its menu-bar icon and drag **Ollama** from Applications to the Trash; the model
 it downloaded is in the hidden folder `.ollama` in your home folder. If you
 installed it with Homebrew instead:
@@ -871,9 +891,9 @@ last thing it published.
 The server speaks plain HTTP on `127.0.0.1`, so anything can be a client:
 
 ```sh
-curl -N localhost:8756/chat -d '{"text":"hello"}'    # streams tokens
-curl localhost:8756/state
-curl localhost:8756/health
+curl -N localhost:8757/chat -d '{"text":"hello"}'    # streams tokens
+curl localhost:8757/state
+curl localhost:8757/health
 ```
 
 It binds to loopback and refuses to bind anywhere else. "Nothing leaves your
@@ -886,9 +906,9 @@ field and work on it directly. Only one thing can hold it at a time, so they
 open when Mati is shut down, or has let the field go:
 
 ```sh
-curl -X POST localhost:8756/release  # finishes up, saves, lets go
+curl -X POST localhost:8757/release  # finishes up, saves, lets go
 # another process may now open the field
-curl -X POST localhost:8756/wake     # back in a few seconds
+curl -X POST localhost:8757/wake     # back in a few seconds
 ```
 
 `/release` returns once Mati has finished whatever it was already doing, so it
@@ -1033,7 +1053,7 @@ Five, and this is the whole list.
 | | what it does |
 |---|---|
 | `MATI_HOME` | where the field, memories and settings live. Point it somewhere else to run a second, separate Mati — a test one, say — without touching the first. |
-| `MATI_PORT` | the local port. Default `8756`; change it if something else has that port. |
+| `MATI_PORT` | the local port. Default `8757`; change it if something else has that port. |
 | `MATI_MODEL` | which Ollama model to speak through, e.g. `llama3.2:1b`. |
 | `MATI_PROVIDER` | `local` (default) or a cloud provider. See [Talking to something other than your own machine](#talking-to-something-other-than-your-own-machine). |
 | `MATI_APP_DIR` | where the HTML app is served from. |

@@ -2,8 +2,8 @@
 The one process that owns the field.
 
     python3 -m Mati.server                    # start it
-    python3 -m Mati.server --port 8756
-    curl -N localhost:8756/chat -d '{"text":"hello"}'
+    python3 -m Mati.server --port 8757
+    curl -N localhost:8757/chat -d '{"text":"hello"}'
 
 WHY A SERVER. θ₀ is mutable state backed by a file. Two processes holding it
 would write over each other, so exactly one may own it — and Mati is two apps
@@ -1123,7 +1123,7 @@ class FieldService:
         # needs no model of the shutdown's timing, and it recovers from a slow
         # release rather than dying on one.
         # ⚠️ `SERVER_PORT`, NOT `PORT`. `C.PORT` does not exist; reading it
-        # would fall back to 8756 on every machine, which is right only by
+        # would fall back to 8757 on every machine, which is right only by
         # coincidence — on any other port the waiter would poll the wrong
         # socket and the successor would die on the exclusive lock.
         port = C.SERVER_PORT

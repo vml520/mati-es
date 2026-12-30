@@ -4,7 +4,7 @@
 #   start-mati.sh --start    start Ollama and Mati if needed, then open the window
 #   start-mati.sh --open     open the window
 #   start-mati.sh --stop     stop Mati (it saves first)
-#   start-mati.sh --status   prints "running" or "stopped"
+#   start-mati.sh --status   prints "running", "stopped" or "busy"
 #
 # ⚠️ EVERY BACKGROUND PROCESS IS FULLY DETACHED (stdin, stdout and stderr all
 # redirected). The app runs this through AppleScript's `do shell script`, which
@@ -13,7 +13,7 @@
 
 set -u
 MATI_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-PORT="${MATI_PORT:-8756}"
+PORT="${MATI_PORT:-8757}"
 URL="http://127.0.0.1:$PORT/"
 OLLAMA_API="http://127.0.0.1:11434"
 PY=/usr/bin/python3
@@ -48,7 +48,7 @@ start_ollama() {
     until ollama_up; do
         sleep 2; waited=$((waited + 2))
         if [ "$waited" -ge 90 ]; then
-            echo "Ollama is not running. Open Ollama from the Applications folder, then open Mati again."
+            echo "Ollama no está funcionando. Ábrelo desde la carpeta Aplicaciones y abre Mati otra vez."
             return 1
         fi
     done
@@ -70,7 +70,7 @@ case "${1:---start}" in
         while running && [ "$waited" -lt 120 ]; do sleep 2; waited=$((waited + 2)); done ;;
     --start)
         if busy; then
-            echo "Another program is using Mati's port ($PORT). Quit it, then open Mati again."
+            echo "Otro programa está usando el puerto de Mati (${PORT}). Ciérralo y abre Mati otra vez."
             exit 1
         fi
         start_ollama || exit 1
@@ -85,7 +85,7 @@ case "${1:---start}" in
             until ours && running; do
                 sleep 2; waited=$((waited + 2))
                 if [ "$waited" -ge 300 ]; then
-                    echo "Mati did not start within five minutes. What it said is in $LOG"
+                    echo "Pasaron cinco minutos y Mati no arrancó. Lo que dijo está en ${LOG}"
                     exit 1
                 fi
             done
