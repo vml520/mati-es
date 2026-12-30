@@ -1502,6 +1502,168 @@ TEXT = {
         "I have not made a morning report yet. I make one each day, an "
         "hour before sunrise.",
     "report.offer": "My morning report is ready. Would you like to see it?",
+
+    # ══ the clock, the weather, routes, deals, drafts and the desk ══════════════
+
+    # when it is, and when they last talked
+    "clock.never": "We haven't talked before this.",
+    "clock.last.today": "We talked earlier today, at {last}.",
+    "clock.last.yesterday": "We last talked yesterday, at {last}.",
+    "clock.last.how_long": "It's been {days} days: we last talked on {last}.",
+    "clock.last.day": "We last talked on {last}, {days} days ago.",
+    "clock.first_now":
+        "We haven't talked before this: this is our first conversation.",
+    "clock.age": "I was initiated on {bd}, so I'm {days} old.",
+    "clock.first": "We first talked on {bd}, {days} ago.",
+    "clock.since": " The last time was {last}, {days}.",
+    "clock.not_today": "We haven't talked yet today.",
+    "clock.earlier": "We talked earlier today: {n}.",
+    "clock.not_that_day": "We didn't talk {label} ({d}).",
+    "clock.that_day": "We talked {label}, {d}: {n}.",
+    "clock.not_this_week": "We haven't talked this week, since {monday}.",
+    "clock.this_week": "This week, since {monday}, we've had {n}.",
+    "clock.not_last_week":
+        "We didn't talk last week ({a} to {b}), or in the 7 days before today.",
+    "clock.last_week":
+        "Last week, {a} to {b}, we had {n_cal}; in the 7 days before "
+        "today, {n_7}.",
+    "date.ordinals":
+        "1st 2nd 3rd 4th 5th 6th 7th 8th 9th 10th 11th 12th 13th 14th "
+        "15th 16th 17th 18th 19th 20th 21st 22nd 23rd 24th 25th 26th "
+        "27th 28th 29th 30th 31st",
+    "clock.day": "{d:%A, %-d %B %Y}",
+    "clock.day_no_year": "{d:%A, %-d %B}",
+    "clock.weekday_nth": "{d:%A}, the {nth}",
+    "clock.weekday": "{d:%A}",
+    "clock.nth": "the {nth}",
+    "clock.month_year": "{d:%B %Y}",
+    "clock.month": "{d:%B}",
+    "clock.year": "{d:%Y}",
+    "clock.time": "{time}",
+    "clock.on": "on {when}",
+    "clock.in": "in {when}",
+    "clock.just_day": "{when}",
+    "clock.just_month": "{when}",
+    "clock.now": "It's {said}.",
+    "clock.yes": "Yes, it's {said}.",
+    "clock.no": "No, it's {said}.",
+    "clock.part.night": "the middle of the night",
+    "clock.part.early": "early morning",
+    "clock.part.morning": "morning",
+    "clock.part.afternoon": "afternoon",
+    "clock.part.evening": "evening",
+    "clock.part.late": "late evening",
+    "clock.ago.today": "today",
+    "clock.ago.yesterday": "yesterday",
+    "clock.ago.days": "{days} days ago",
+    "clock.on_weekday": "on {d:%A}",
+    "clock.days_one": "{count} day",
+    "clock.days_many": "{count} days",
+
+    # an exchange is one message and its reply
+    "clock.exchanges_one": "{count} exchange",
+    "clock.exchanges_many": "{count} exchanges",
+
+    # the weather
+    "weather.no_lookup": "could not look that place up ({name})",
+    "weather.down": "could not reach the weather service ({name})",
+    "weather.now": "{sky} and {now:.0f}{units} in {place}",
+    "weather.range": ", between {low:.0f} and {high:.0f} today",
+    "weather.rain": ", {rain_chance}% chance of rain",
+
+    # the sky, by its WMO code
+    "weather.sky.0": "clear",
+    "weather.sky.1": "mostly clear",
+    "weather.sky.2": "partly cloudy",
+    "weather.sky.3": "overcast",
+    "weather.sky.45": "foggy",
+    "weather.sky.48": "freezing fog",
+    "weather.sky.51": "drizzling lightly",
+    "weather.sky.53": "drizzling",
+    "weather.sky.55": "drizzling heavily",
+    "weather.sky.56": "freezing drizzle",
+    "weather.sky.57": "heavy freezing drizzle",
+    "weather.sky.61": "raining lightly",
+    "weather.sky.63": "raining",
+    "weather.sky.65": "raining heavily",
+    "weather.sky.66": "freezing rain",
+    "weather.sky.67": "heavy freezing rain",
+    "weather.sky.71": "snowing lightly",
+    "weather.sky.73": "snowing",
+    "weather.sky.75": "snowing heavily",
+    "weather.sky.77": "snow grains",
+    "weather.sky.80": "passing showers",
+    "weather.sky.81": "showers",
+    "weather.sky.82": "violent showers",
+    "weather.sky.85": "snow showers",
+    "weather.sky.86": "heavy snow showers",
+    "weather.sky.95": "thunderstorms",
+    "weather.sky.96": "thunderstorms with hail",
+    "weather.sky.99": "thunderstorms with heavy hail",
+    "weather.sky.unknown": "hard to characterise",
+
+    # getting there
+    "route.offline_off": "offline routing is off",
+    "route.answering": "a routing engine is answering at {url}",
+    "route.not_answering":
+        "offline routing is on, but nothing is answering at {url} ({name})",
+    "route.no_lookup":
+        "I could not look that place up ({name}). Which town or country"
+        " is it in?",
+    "route.no_framework": "the map framework is not available here",
+    "route.no_mapkit": "MapKit would not load",
+    "route.too_long": "the route took too long to work out",
+    "route.none":
+        "no route came back for that. Are both places right, and should"
+        " I be routing by car?",
+    "route.unclear":
+        "I could not get a route for those two. Can you give me the "
+        "place names more exactly — a city or a street address?",
+    "route.engine_silent": "the local routing engine did not answer ({name})",
+    "route.engine_none": "the local engine returned no route",
+    "route.no_start":
+        "I don't know where to start from — set a place with /weather "
+        "set, or name one",
+    "route.miles": "{mi:.1f} miles",
+    "route.feet": "{feet} feet",
+    "route.summary": "{distance}, about {time}",
+    "route.via": " via {via}",
+
+    # places nearby
+    "places.down": "could not reach the map data ({name})",
+    "places.bad": "the map data came back in a shape I don't know",
+
+    # store deals
+    "deals.not_here": "store deals do not cover this country",
+    "deals.down": "could not read the local flyers ({name})",
+    "deals.bad": "the local flyers came back in a shape I don't know",
+    "deals.at": " at {merchant}",
+    "deals.was": " (was {was})",
+    "deals.through": ", through {day}",
+
+    # a piece of writing in hand
+    "drafts.noted": "Noted, against {where}: {note}",
+    "drafts.opened_about":
+        "I'll keep “{title}” open as what we're working on, with what "
+        "you just told me about it, until you say we're done.",
+    "drafts.back": "Back to “{title}”.",
+    "drafts.closed":
+        "Closed “{title}” for now — it is kept, and “let's work on "
+        "{title}” brings it back.",
+    "drafts.open": "Open: “{title}”. I will keep it until you say we are done.",
+    "drafts.at_end": "where the writing stops",
+    "drafts.whole": "the piece as a whole",
+
+    # a text pasted to talk about
+    "desk.placeholder": "[pasted: “{title}” — {words:,} words, on your desk]",
+    "desk.ack_one":
+        "It's on my desk: “{title}” — {words:,} words, {count} section."
+        " I have not read it into memory; I can look at any part of it "
+        "while we talk. What would you like to start with?",
+    "desk.ack_many":
+        "It's on my desk: “{title}” — {words:,} words, {count} "
+        "sections. I have not read it into memory; I can look at any "
+        "part of it while we talk. What would you like to start with?",
 }
 
 ANSWERS = {

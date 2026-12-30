@@ -41,6 +41,7 @@ import datetime as dt
 import re
 import sqlite3
 import sys
+from .text import t as _t
 
 TABLE = "drafts"
 OPEN, DONE = "open", "done"
@@ -515,11 +516,11 @@ def note_from(text_in, db_path=None):
         # anchor has to be short enough to survive the rest being reworded.
         tail_words = (cur.get("body") or "").split()
         anchor = " ".join(tail_words[-14:]) if tail_words else ""
-        where = "where the writing stops" if anchor else "the piece as a whole"
+        where = _t("drafts.at_end" if anchor else "drafts.whole")
     if not anchor:
         return None
     annotate(anchor, note, db_path)
-    return f"Noted, against {where}: {note}"
+    return _t("drafts.noted", where=where, note=note)
 
 
 def act(text_in, db_path=None):
@@ -561,19 +562,17 @@ def act(text_in, db_path=None):
                 open_draft(title, db_path=db_path, about=t)   # fill it in
             return None                  # already in hand; say nothing
         title = open_draft(title, db_path=db_path, about=t)
-        return (f"I'll keep “{title}” open as what we're working on, with "
-                f"what you just told me about it, until you say we're done.")
+        return (_t("drafts.opened_about", title=title))
 
     # 2. A KNOWN TITLE, QUOTED: resume it.
     known = find_title(t, db_path)
     if known and not (cur and cur["title"] == known):
         open_draft(known, db_path=db_path)
-        return f"Back to “{known}”."
+        return _t("drafts.back", title=known)
 
     if _CLOSE_RE.search(t) and cur:
         title = close(db_path)
-        return (f"Closed “{title}” for now — it is kept, and “let's work on "
-                f"{title}” brings it back.") if title else None
+        return (_t("drafts.closed", title=title)) if title else None
 
     m = _OPEN_RE.search(t)
     if not m:
@@ -591,11 +590,11 @@ def act(text_in, db_path=None):
         if not last:
             return None                  # nothing to resume; just talk
         open_draft(last, db_path=db_path)
-        return f"Back to “{last}”."
+        return _t("drafts.back", title=last)
     if cur and cur["title"].lower() == title.lower():
         return None                      # already in hand; say nothing
     title = open_draft(title, db_path=db_path)
-    return f"Open: “{title}”. I will keep it until you say we are done."
+    return _t("drafts.open", title=title)
 
 
 def recall_query(text_in, db_path=None):

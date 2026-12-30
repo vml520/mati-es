@@ -99,6 +99,7 @@ class CrisisLine(Settings):
 class Units(Settings):
 
     def test_the_saved_place_decides_until_a_country_is_chosen(self):
+        C.save_settings(language="en")
         for place, units in ((TORONTO, "metric"), (TUCSON, "imperial")):
             C.save_settings(**place)
             self.assertEqual(weather.where()["units"], units)

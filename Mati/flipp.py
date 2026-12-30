@@ -48,6 +48,7 @@ import urllib.parse
 import urllib.request
 
 from . import config as C
+from .text import t
 
 API = "https://backflipp.wishabi.com/flipp/items/search"
 UA = C.USER_AGENT
@@ -155,7 +156,7 @@ def search(query, code=None, limit=20):
     """
     from . import region
     if not region.service_on("flipp"):
-        raise Unavailable("store deals do not cover this country")
+        raise Unavailable(t("deals.not_here"))
     code = code or postal()
     if not code:
         return []
@@ -171,12 +172,11 @@ def search(query, code=None, limit=20):
         with urllib.request.urlopen(req, timeout=NET_TIMEOUT) as r:
             data = json.loads(r.read().decode("utf-8", "replace"))
     except Exception as e:                                   # noqa: BLE001
-        raise Unavailable(f"could not read the local flyers "
-                          f"({type(e).__name__})") from e
+        raise Unavailable(t("deals.down", name=type(e).__name__)) from e
     if not isinstance(data, dict):
         # ⚠️ An undocumented endpoint may change shape without warning. That
         # is a failure to report, not a reason to crash the turn.
-        raise Unavailable("the local flyers came back in a shape I don't know")
+        raise Unavailable(t("deals.bad"))
 
     out = []
     for raw in (data.get("items") or []):
@@ -232,11 +232,11 @@ def describe(deal):
     """
     s = f"{deal['name']} {money(deal['cents'])}"
     if deal.get("merchant"):
-        s += f" at {deal['merchant']}"
+        s += t("deals.at", merchant=deal["merchant"])
     if deal.get("was_cents"):
-        s += f" (was {money(deal['was_cents'])})"
+        s += t("deals.was", was=money(deal["was_cents"]))
     if deal.get("valid_to"):
-        s += f", through {deal['valid_to']}"
+        s += t("deals.through", day=deal["valid_to"])
     return s
 
 

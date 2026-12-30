@@ -49,6 +49,7 @@ import urllib.parse
 import urllib.request
 
 from . import config as C
+from .text import t
 
 FORECAST_API = "https://api.open-meteo.com/v1/forecast"
 GEOCODE_API = "https://geocoding-api.open-meteo.com/v1/search"
@@ -90,7 +91,13 @@ CODES = {
 
 
 def _describe(code):
+    """The sky, for the model."""
     return CODES.get(code, "hard to characterise")
+
+
+def _sky(code):
+    """The sky, for the person."""
+    return t(f"weather.sky.{code if code in CODES else 'unknown'}")
 
 
 # ── where the person is ──────────────────────────────────────────────────────
@@ -102,13 +109,13 @@ def find_place(name, count=5):
     a failure raises, so the caller never says "no such place" about an outage.
     """
     q = urllib.parse.urlencode({"name": name, "count": str(count),
-                                "language": "en", "format": "json"})
+                                "language": C.language(), "format": "json"})
     req = urllib.request.Request(f"{GEOCODE_API}?{q}", headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=NET_TIMEOUT) as r:
             data = json.loads(r.read().decode())
     except Exception as e:                                   # noqa: BLE001
-        raise Unavailable(f"could not look that place up ({type(e).__name__})") from e
+        raise Unavailable(t("weather.no_lookup", name=type(e).__name__)) from e
     out = []
     for r in data.get("results", []):
         if r.get("latitude") is None or r.get("longitude") is None:
@@ -222,8 +229,7 @@ def _fetch(lat, lon, units):
         with urllib.request.urlopen(req, timeout=NET_TIMEOUT) as r:
             return json.loads(r.read().decode())
     except Exception as e:                                   # noqa: BLE001
-        raise Unavailable(f"could not reach the weather service "
-                          f"({type(e).__name__})") from e
+        raise Unavailable(t("weather.down", name=type(e).__name__)) from e
 
 
 def _clock(iso):
@@ -264,6 +270,7 @@ def facts(force=False):
         "units": deg,
         "now": cur.get("temperature_2m"),
         "feels_like": cur.get("apparent_temperature"),
+        "code": cur.get("weather_code"),
         "sky": _describe(cur.get("weather_code")),
         "is_day": bool(cur.get("is_day")),
         "high": first("temperature_2m_max"),
@@ -287,11 +294,12 @@ def line(force=False):
         return ""
     if not f or f.get("now") is None:
         return ""
-    s = f"{f['sky']} and {f['now']:.0f}{f['units']} in {f['place']}"
+    s = t("weather.now", sky=_sky(f["code"]), now=f['now'], units=f['units'],
+          place=f['place'])
     if f.get("high") is not None and f.get("low") is not None:
-        s += f", between {f['low']:.0f} and {f['high']:.0f} today"
+        s += t("weather.range", low=f['low'], high=f['high'])
     if f.get("rain_chance"):
-        s += f", {f['rain_chance']}% chance of rain"
+        s += t("weather.rain", rain_chance=f['rain_chance'])
     return s
 
 

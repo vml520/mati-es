@@ -52,6 +52,7 @@ import urllib.parse
 import urllib.request
 
 from . import config as C
+from .text import t as _t
 
 # Transport, as MapKit numbers them.
 MODES = {"driving": 1, "walking": 2, "transit": 4}
@@ -102,16 +103,16 @@ def engine_ready():
     """
     on, url = offline()
     if not on:
-        return False, "offline routing is off"
+        return False, _t("route.offline_off")
     try:
         req = urllib.request.Request(f"{url}/status",
                                      headers={"User-Agent": C.USER_AGENT})
         with urllib.request.urlopen(req, timeout=4) as r:
             r.read(2048)
-        return True, f"a routing engine is answering at {url}"
+        return True, _t("route.answering", url=url)
     except Exception as e:                                   # noqa: BLE001
-        return False, (f"offline routing is on, but nothing is answering at "
-                       f"{url} ({type(e).__name__})")
+        return False, (_t("route.not_answering", url=url,
+                          name=type(e).__name__))
 
 
 # ── finding a place ──────────────────────────────────────────────────────────
@@ -137,8 +138,7 @@ def locate(text):
         hits = weather.find_place(t, count=1)
     except Exception as e:                                   # noqa: BLE001
         raise Unavailable(
-            f"I could not look that place up ({type(e).__name__}). Which "
-            f"town or country is it in?") from e
+            _t("route.no_lookup", name=type(e).__name__)) from e
     if not hits:
         return None
     h = hits[0]
@@ -166,11 +166,11 @@ def _route_mapkit(o_lat, o_lon, d_lat, d_lon, mode):
         import objc
         from Foundation import NSBundle, NSRunLoop, NSDate
     except ImportError as e:
-        raise Unavailable("the map framework is not available here") from e
+        raise Unavailable(_t("route.no_framework")) from e
 
     if not NSBundle.bundleWithPath_(
             "/System/Library/Frameworks/MapKit.framework").load():
-        raise Unavailable("MapKit would not load")
+        raise Unavailable(_t("route.no_mapkit"))
 
     # ⚠️ HAND-REGISTERED BLOCK SIGNATURE. PyObjC has no metadata for this
     # selector and fails with "Argument 2 is a block, but no signature
@@ -216,19 +216,17 @@ def _route_mapkit(o_lat, o_lon, d_lat, d_lon, mode):
             break
         loop.runUntilDate_(NSDate.dateWithTimeIntervalSinceNow_(0.1))
     if not done.is_set():
-        raise Unavailable("the route took too long to work out")
+        raise Unavailable(_t("route.too_long"))
     if box.get("err") is not None and not box.get("routes"):
         raise Unavailable(
-            "no route came back for that. Are both places right, and should "
-            "I be routing by car?")
+            _t("route.none"))
     routes = box.get("routes") or []
     if not routes:
         # ⚠️ ASKS WHICH PLACE, because "no route between those" is far more
         # often two places Mati resolved wrongly than two places with no
         # road between them. Naming them back is what lets the person see it.
         raise Unavailable(
-            "I could not get a route for those two. Can you give me the "
-            "place names more exactly — a city or a street address?")
+            _t("route.unclear"))
 
     r = routes[0]
     steps = []
@@ -263,12 +261,11 @@ def _route_offline(o_lat, o_lon, d_lat, d_lon, mode):
         with urllib.request.urlopen(req, timeout=OFFLINE_TIMEOUT) as r:
             data = json.loads(r.read().decode("utf-8", "replace"))
     except Exception as e:                                   # noqa: BLE001
-        raise Unavailable(f"the local routing engine did not answer "
-                          f"({type(e).__name__})") from e
+        raise Unavailable(_t("route.engine_silent", name=type(e).__name__)) from e
     trip = (data or {}).get("trip") or {}
     legs = trip.get("legs") or []
     if not legs:
-        raise Unavailable("the local engine returned no route")
+        raise Unavailable(_t("route.engine_none"))
     steps = []
     for leg in legs:
         for m in (leg.get("maneuvers") or []):
@@ -298,8 +295,7 @@ def route(destination, origin=None, mode=DEFAULT_MODE):
         return None
     o = locate(origin) if origin else here()
     if not o:
-        raise Unavailable("I don't know where to start from — set a place "
-                          "with /weather set, or name one")
+        raise Unavailable(_t("route.no_start"))
 
     on, _ = offline()
     if on:
@@ -327,7 +323,8 @@ def _imperial():
 def distance(metres):
     if _imperial():
         mi = metres / 1609.34
-        return f"{mi:.1f} miles" if mi >= 0.2 else f"{int(metres * 3.28)} feet"
+        return (_t("route.miles", mi=mi) if mi >= 0.2
+                else _t("route.feet", feet=int(metres * 3.28)))
     return (f"{metres / 1000:.1f} km" if metres >= 300 else f"{metres} m")
 
 
@@ -341,9 +338,10 @@ def duration(seconds):
 def summary(r):
     """One sentence. ⚠️ Distance and time, never an arrival time — that would
     be a promise about traffic Mati has no basis for."""
-    s = f"{distance(r['metres'])}, about {duration(r['seconds'])}"
+    s = _t("route.summary", distance=distance(r["metres"]),
+           time=duration(r["seconds"]))
     if r.get("via"):
-        s += f" via {r['via']}"
+        s += _t("route.via", via=r["via"])
     return s
 
 
