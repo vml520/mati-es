@@ -379,6 +379,12 @@ _FILLER = {"a", "an", "the", "of", "my", "me", "some", "please", "and", "to",
 
 
 def _words(text):
+    from . import spanish
+    if spanish.on():
+        # A file name on a Mac may carry its accents apart from the letters.
+        from .spanish.media import FILLER
+        text = " ".join(w for w in re.findall(
+            r"[\w']+", spanish.plain(spanish.tidy(text))) if w not in FILLER)
     return [w for w in re.findall(r"[\w']+", (text or "").lower())
             if w not in _FILLER and len(w) > 1]
 

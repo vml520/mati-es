@@ -648,6 +648,11 @@ _ASKS = ("free movie", "free film", "public domain film", "old movie",
 
 def asks_about_films(text_in):
     t = (text_in or "").lower()
+    from . import spanish
+    if spanish.on():
+        from .spanish.media import FILMS
+        if FILMS.search(spanish.plain(spanish.tidy(t))):
+            return True
     return any(p in t for p in _ASKS)
 
 

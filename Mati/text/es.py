@@ -1032,21 +1032,20 @@ TEXT = {
 
     # asking for something to play
     "media.preset.empty":
-        "No hay nada en la favorita {slot}. Pon una estación y di “save"
-        " as preset {slot}”.",
+        "No hay nada en la favorita {slot}. Pon una estación y di “guárdala como favorita {slot}”.",
     "media.preset.also_free": " La {free} también está libre.",
     "media.preset.failed":
         "La favorita {slot} es {name}, pero no arrancó: {msg}",
     "media.preset.nothing_on":
         "No hay nada sonando, así que no hay nada que guardar. Primero "
-        "pon una estación y luego di “save as preset”.",
+        "pon una estación y luego di “guárdala como favorita”.",
     "media.preset.full":
-        "Las {slots} favoritas ya están ocupadas. Di “save as preset 4”"
+        "Las {slots} favoritas ya están ocupadas. Di “guárdala como favorita 4”"
         " para reemplazar una.",
     "media.could_not": "No pude: {msg}",
     "media.preset.none":
         "Todavía no tienes favoritas. Hay {slots} lugares: pon una "
-        "estación y di “save as preset 1”.",
+        "estación y di “guárdala como favorita 1”.",
     "media.preset.all_set": " Ya están las diez.",
     "media.which_for":
         "¿Música, una estación, un podcast o una película para "
@@ -1066,41 +1065,38 @@ TEXT = {
     "media.found_only": "La última vez solo encontré estas estaciones: {n}.",
     "media.no_list_pick": "No tengo una lista de estaciones para elegir.",
     "media.not_looked": "Todavía no he buscado estaciones en esta sesión.",
-    "media.say_number": ". Di un número o “next station”.",
+    "media.say_number": ". Di un número o “siguiente estación”.",
     "media.nothing_to_adjust":
         "No hay nada sonando aquí para subirle o bajarle.",
     "media.not_started": "No pude ponerlo ({name}).",
     "media.mine.no_folder":
         "¿En qué carpeta están tus archivos? Agrega una en "
-        "Configuración → Carpetas de archivos, o di “add ~/Movies to my"
-        " media folders”.",
-    "media.mine.or_radio": " Para una estación, di “play the radio”.",
+        "Configuración → Carpetas de archivos, o di “agrega ~/Movies a mis carpetas”.",
+    "media.mine.or_radio": " Para una estación, di “pon la radio”.",
     "media.mine.empty": "En tus carpetas no hay nada que pueda reproducir.",
     "media.mine.sample":
         " Es una de las muestras; elige una carpeta tuya en "
         "Configuración → Carpetas de archivos.",
     "media.mine.no_match": "Nada en tus carpetas coincide con “{want}”.",
-    "media.mine.hear": " Di “what's in my media folder” para saber qué hay.",
+    "media.mine.hear": " Di “qué hay en mis carpetas” para saber qué hay.",
     "media.mine.no_videos":
         "En tus carpetas no hay videos que pueda reproducir. Dime el "
-        "nombre de una película, o di “play some old films” y busco en "
+        "nombre de una película, o di “pon películas viejas” y busco en "
         "archive.org.",
     "media.mine.no_music":
-        "En tus carpetas no hay música. Para una estación, di “play the"
-        " radio”.",
+        "En tus carpetas no hay música. Para una estación, di “pon la radio”.",
     "media.mine.random": " La elegí al azar; dime el nombre si quieres otra.",
     "media.back_on": "{msg}. Es lo último que tenías puesto.",
     "media.lots_of": "{said} Tienes mucho de {genre} en tu biblioteca.",
     "media.nowhere_to_start":
         "Todavía no has puesto nada y no tienes favoritas. No he leído "
-        "tu biblioteca de música: di “set up my music” y saco los "
+        "tu biblioteca de música: di “lee mi música” y saco los "
         "géneros una sola vez, para tener por dónde empezar.",
     "media.no_genres":
         "Todavía no has puesto nada, no tienes favoritas y tu "
-        "biblioteca no me dio géneros. Dime uno, por ejemplo “play some"
-        " jazz”, y lo guardo en tus favoritas.",
+        "biblioteca no me dio géneros. Dime uno, por ejemplo “pon jazz”, y lo guardo en tus favoritas.",
     "media.km_away": ", a {km:.0f} km",
-    "media.more": " Di “next station” para oír otra; quedan {more}.",
+    "media.more": " Di “siguiente estación” para oír otra; quedan {more}.",
     "media.none_start":
         "Encontré {count} estaciones para “{want}” y ninguna arrancó.",
     "media.one_failed": "{name} no arrancó: {msg}",
@@ -1155,7 +1151,7 @@ TEXT = {
     "media.stopped": "Detuve {name}.",
     "media.paused": "Dejé en pausa {name}.",
     "media.playing": "Suena {name}.",
-    "media.paused_line": "Dejé en pausa {names}. Di “resume” para continuar.",
+    "media.paused_line": "Dejé en pausa {names}. Di “reanuda” para continuar.",
     "media.and": " y ",
 
     # the radio
@@ -1225,8 +1221,7 @@ TEXT = {
     "folders.capped": " Dejé de leer al llegar a {max_files} archivos.",
     "folders.none_add":
         "Todavía no eliges ninguna carpeta. Agrega una en Configuración"
-        " → Carpetas de archivos, o di “add ~/Movies to my media "
-        "folders”.",
+        " → Carpetas de archivos, o di “agrega ~/Movies a mis carpetas”.",
     "folders.example": " Por ejemplo: ",
     "folders.samples":
         " Son las muestras; elige una carpeta tuya en Configuración → "
@@ -1249,7 +1244,7 @@ TEXT = {
     "archive.no_open": "no se pudo abrir",
     "archive.kept": "  [film] guardado: {safe} ({path:.1f} MB)",
     "media.carrying_on":
-        "{say} Sigo desde el minuto {at}; di “from the beginning” para "
+        "{say} Sigo desde el minuto {at}; di “desde el principio” para "
         "empezar otra vez.",
 
     # the samples
@@ -1832,8 +1827,7 @@ TEXT = {
         "Se borrarían para siempre {n} pasajes de {count} obra(s). "
         "Envíalo de nuevo con confirm para hacerlo.",
     "folders.not_opened":
-        "No se abrió la ventana para elegir carpeta. Di “add ~/Movies "
-        "to my media folders”.",
+        "No se abrió la ventana para elegir carpeta. Di “agrega ~/Movies a mis carpetas”.",
     "server.samples": "Descargando las muestras: unos {total_mb} MB.",
     "server.which_one": "¿cuál? n empieza en 1",
     "server.cannot_read": "no se puede leer: {e}",

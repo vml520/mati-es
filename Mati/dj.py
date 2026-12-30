@@ -905,6 +905,10 @@ def what_played(when_words, db_path=None):
     ambiguous is worse than asking which one was meant.
     """
     words = (when_words or "").lower()
+    from . import spanish
+    if spanish.on():
+        from .spanish import media as _es
+        words = _es.when_words(words)
     day = next((d for d in _WEEKDAYS if d in words), None)
     evening = any(w in words for w in ("night", "evening", "tonight"))
 
