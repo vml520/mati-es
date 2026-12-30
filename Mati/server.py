@@ -3299,7 +3299,7 @@ class Handler(BaseHTTPRequestHandler):
             # an ebook reader carrying someone's library, which is a
             # licensing problem and a product problem at once.
             try:
-                from . import library, study
+                from . import library
                 return self._json({
                     "works": library.catalogue(),
                     "reading": study.status(),
@@ -3705,7 +3705,6 @@ class Handler(BaseHTTPRequestHandler):
                         _t("server.rtf")}, 400)
                 origin = title or _t("server.pasted")
                 try:
-                    from . import study
                     with svc.field():
                         q = study.enqueue(text, origin, svc.tok)
                     q["minutes"] = round(q["chunks"] * 30 / 60.0)
@@ -3716,7 +3715,6 @@ class Handler(BaseHTTPRequestHandler):
             if not src or not os.path.exists(os.path.expanduser(src)):
                 return self._json({"error": _t("server.no_file", src=src)}, 400)
             try:
-                from . import study
                 text = study.read_file(os.path.expanduser(src))
                 with svc.field():
                     q = study.enqueue(text, os.path.basename(src), svc.tok)
@@ -3743,7 +3741,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": _t("server.which_work")}, 400)
             try:
                 import sqlite3 as _sq
-                from . import bridge
                 conn = _sq.connect(bridge.NOTES_DB_PATH)
                 try:
                     bridge._ensure_schema(conn)
@@ -3774,7 +3771,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": _t("server.which_work")}, 400)
             try:
                 import sqlite3 as _sq
-                from . import bridge
                 conn = _sq.connect(bridge.NOTES_DB_PATH)
                 try:
                     bridge._ensure_schema(conn)
@@ -3813,7 +3809,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": _t("server.which_work")}, 400)
             try:
                 import sqlite3 as _sq
-                from . import bridge, library
+                from . import library
                 conn = _sq.connect(bridge.NOTES_DB_PATH)
                 try:
                     bridge._ensure_schema(conn)
