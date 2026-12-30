@@ -34,6 +34,7 @@ import re
 import sqlite3
 
 from . import config as C
+from .text import t as _t
 
 # Only a question gets clarified. A statement does not need a fact before it
 # can be answered: "I'm tired" met with "before I answer, you corrected me
@@ -189,5 +190,4 @@ def needed(user_text, surfaced_ids, db_path=None):
     # reciting its recalled memories as substance; this is the person's own
     # correction read back so they can confirm it, which is what makes the
     # question checkable rather than vague.
-    return (f"Before I answer — I've had this wrong before, and what you told "
-            f"me was: “{said}”  Is that still right?")
+    return (_t("clarify.ask", said=said))

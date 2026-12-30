@@ -10,6 +10,7 @@ import tempfile
 import threading
 
 from . import config as C
+from .text import t as _t
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC_DIR = os.path.join(HERE, "hearing")
@@ -52,8 +53,7 @@ def build():
             return True, "ready"
         swiftc = shutil.which("swiftc")
         if not swiftc:
-            return False, ("Dictation needs Apple's Command Line Tools: "
-                           "run xcode-select --install in Terminal.")
+            return False, (_t("dictation.needs_tools"))
         tmp = APP + ".building"
         shutil.rmtree(tmp, ignore_errors=True)
         os.makedirs(os.path.join(tmp, "Contents", "MacOS"))
@@ -68,19 +68,19 @@ def build():
                 capture_output=True, text=True, timeout=600)
         except subprocess.TimeoutExpired:
             shutil.rmtree(tmp, ignore_errors=True)
-            return False, "Building the recognizer took too long."
+            return False, _t("dictation.build_slow")
         if out.returncode:
             shutil.rmtree(tmp, ignore_errors=True)
-            last = (out.stderr.strip().splitlines() or ["no reason given"])[-1]
-            return False, f"The recognizer did not build: {last}"
+            last = (out.stderr.strip().splitlines() or [_t("dictation.no_reason")])[-1]
+            return False, _t("dictation.not_built", last=last)
         with open(_stamp_path(tmp), "w") as f:
             f.write(_stamp() + "\n")
         sign = subprocess.run(["codesign", "--force", "--sign", "-", tmp],
                               capture_output=True, text=True, timeout=120)
         if sign.returncode:
             shutil.rmtree(tmp, ignore_errors=True)
-            last = (sign.stderr.strip().splitlines() or ["no reason given"])[-1]
-            return False, f"The recognizer could not be signed: {last}"
+            last = (sign.stderr.strip().splitlines() or [_t("dictation.no_reason")])[-1]
+            return False, _t("dictation.not_signed", last=last)
         shutil.rmtree(APP, ignore_errors=True)
         os.rename(tmp, APP)
         return True, "built"
@@ -99,9 +99,9 @@ def kind_of(audio):
 def transcribe(audio, locale="en-US"):
     ext = kind_of(audio)
     if ext is None:
-        return {"error": "That was not a recording.", "code": "format"}
+        return {"error": _t("dictation.not_audio"), "code": "format"}
     if len(audio) > MAX_BYTES:
-        return {"error": "That recording is longer than two minutes.",
+        return {"error": _t("dictation.too_long"),
                 "code": "long"}
     locale = locale if isinstance(locale, str) and _LOCALE.fullmatch(locale) \
         else "en-US"
@@ -120,17 +120,17 @@ def transcribe(audio, locale="en-US"):
                                 "--args", wav, heard, locale],
                                capture_output=True, timeout=WAIT_S)
             except subprocess.TimeoutExpired:
-                return {"error": "No answer from the recognizer.",
+                return {"error": _t("dictation.no_answer"),
                         "code": "timeout"}
             try:
                 with open(heard) as f:
                     got = json.load(f)
             except (OSError, ValueError):
-                return {"error": "The recognizer stopped without an answer.",
+                return {"error": _t("dictation.stopped"),
                         "code": "crashed"}
         finally:
             shutil.rmtree(work, ignore_errors=True)
     if "text" in got:
         return {"text": " ".join(str(got["text"]).split())}
-    return {"error": str(got.get("error") or "Not recognised."),
+    return {"error": str(got.get("error") or _t("dictation.not_heard")),
             "code": str(got.get("code") or "recognizer")}

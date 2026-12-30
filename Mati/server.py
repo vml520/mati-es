@@ -71,6 +71,7 @@ from . import speaker
 from . import gatelog
 from . import learning
 from .ollin import SYSTEM_PROMPT, system_prompt, turn
+from .text import t as _t, tn as _tn
 
 
 def _takes_should_stop(fn):
@@ -276,10 +277,8 @@ class FieldService:
         if not exclusive.take("Mati server"):
             cur = exclusive.held_by() or {}
             raise SystemExit(
-                f"\n  {cur.get('holder', 'Something')} (pid {cur.get('pid')}) "
-                f"is holding the field.\n"
-                f"  Close it first — two processes writing θ₀ overwrite each "
-                f"other.\n")
+                _t("server.field_held",
+                   holder=cur.get('holder', 'Something'), pid=cur.get('pid')))
 
         # ⚠️⚠️ A LOCKED VAULT MUST NOT STOP THE SERVER FROM STARTING.
         # `vault.unlock()` RAISES on a passphrase-only vault — there is no
@@ -297,7 +296,7 @@ class FieldService:
         if vault.is_set_up() and not vault.unlocked():
             self.telemetry.publish(stage="locked")
             try:
-                vault.unlock(reason="unlock Mati's memories")
+                vault.unlock(reason=_t("server.unlock_reason"))
             except Exception as e:                           # noqa: BLE001
                 self.locked_at_start = True
                 if verbose:
@@ -580,7 +579,7 @@ class FieldService:
         ok, detail = llm.available()
         if not ok:
             raise LLMUnavailable(detail)
-        return llm, detail + " — standing in"
+        return llm, detail + _t("server.standing_in")
 
     def switch_model(self):
         """Use whatever `config.model_choice` now says. From the next reply.
@@ -882,7 +881,7 @@ class FieldService:
         and whoever asked is waiting on this reply.
         """
         if not vault.is_set_up():
-            return {"unlocked": None, "reason": "there is no vault"}
+            return {"unlocked": None, "reason": _t("server.no_vault")}
         if vault.unlocked():
             return {"unlocked": True, "already": True}
         now = time.time()
@@ -891,11 +890,10 @@ class FieldService:
         if passphrase and len(self._unlock_failures) >= self.UNLOCK_TRIES:
             wait = self.UNLOCK_WINDOW - (now - self._unlock_failures[0])
             return {"unlocked": False, "retry_after": round(max(1.0, wait)),
-                    "error": "too many wrong passphrases — wait a minute "
-                             "and try again"}
+                    "error": _t("server.too_many_tries")}
         try:
             vault.unlock(passphrase=passphrase or None,
-                         reason="unlock Mati's memories", quiet=True)
+                         reason=_t("server.unlock_reason"), quiet=True)
         except Exception as e:                               # noqa: BLE001
             if passphrase:
                 self._unlock_failures.append(now)
@@ -1156,12 +1154,10 @@ class FieldService:
         except Exception as e:                               # noqa: BLE001
             # ⚠️ NOTHING IS STOPPED. The current server keeps serving.
             return {"restarting": False,
-                    "detail": f"could not launch a successor ({e}); "
-                              "nothing was stopped"}
+                    "detail": _t("server.no_successor", e=e)}
         out = self.stop()
         out["restarting"] = True
-        out["detail"] = ("stopping now; a fresh one will take about two "
-                         "minutes to wake")
+        out["detail"] = (_t("server.restarting"))
         # ⚠️ SAY IF THE SUCCESSOR MAY COME BACK UNABLE TO READ ANYTHING.
         # Bodies are sealed and the successor starts with nobody present, so
         # it cannot answer a Touch ID prompt. If the keychain does not release
@@ -1172,9 +1168,7 @@ class FieldService:
             from . import vault
             if vault.is_set_up() and not vault.adopted():
                 out["warning"] = (
-                    "this Mac's keychain does not hold the key, so the new "
-                    "server will not be able to read your memories until you "
-                    "unlock it")
+                    _t("server.restart_locked"))
         except Exception:
             pass
         return out
@@ -1491,13 +1485,12 @@ class FieldService:
         if self.asleep or self.lm is None:
             out = self.wake()
             if out.get("refused"):
-                who = out.get("held_by") or "something else"
+                who = out.get("held_by") or _t("server.something")
                 raise self.Asleep(
-                    f"the field is held by {who} — close it and Mati will "
-                    f"take it back.")
+                    _t("server.held_by", who=who))
             if self.asleep or self.lm is None:
                 raise self.Asleep(
-                    "Mati could not take the field back. POST /wake.")
+                    _t("server.not_taken_back"))
 
     def _remember_action(self, session_id, asked, said):
         """An action Mati took is a lived moment, and is recorded as one.
@@ -1588,8 +1581,7 @@ class FieldService:
                 n = desk.done()
                 if len(text.split()) <= 12:
                     return self._said_in_code(
-                        session_id, text, "All right — I've cleared "
-                        + ("it" if n == 1 else "them") + " from my desk.",
+                        session_id, text, _tn("desk.done", n),
                         remember, on_chunk, t0, {"action": "desk_done"})
         except Exception as e:
             print(f"  [desk] skipped: {e!r}", file=sys.stderr)
@@ -3162,8 +3154,8 @@ class Handler(BaseHTTPRequestHandler):
         # argument: anything running as this user could reach them.
         if path in _TERMINAL_ONLY and not _terminal_on():
             return self._json(
-                {"error": "the terminal is switched off",
-                 "how": "Settings → Show terminal, in the Mati app"}, 403)
+                {"error": _t("server.terminal_off"),
+                 "how": _t("server.terminal_how")}, 403)
         if path == "/models":
             # ⚠️ WHAT OLLAMA ACTUALLY HAS, not a list we believe in. Offering
             # a model that is not pulled produces a failure at the first turn
@@ -3378,12 +3370,12 @@ class Handler(BaseHTTPRequestHandler):
             from . import natural_voice as _nv
             if int(self.headers.get("Content-Length") or 0) > _nv.MAX_VOICE_BYTES * 4 // 3 + 4096:
                 self.close_connection = True
-                return self._json({"ok": False, "said": "That file is far larger than a voice file."}, 413)
+                return self._json({"ok": False, "said": _t("voices.too_large")}, 413)
         if path == "/listen":
             from . import dictation as _dict
             if int(self.headers.get("Content-Length") or 0) > _dict.MAX_BYTES * 4 // 3 + 4096:
                 self.close_connection = True
-                return self._json({"error": "That recording is longer than two minutes.",
+                return self._json({"error": _t("dictation.too_long"),
                                    "code": "long"}, 413)
         body = self._body()
         if body is None:
@@ -3454,11 +3446,10 @@ class Handler(BaseHTTPRequestHandler):
                 from . import machine as _m
                 _ok, names = _m.ollama_ready()
                 if ch[len("local:"):] not in (names or []):
-                    return self._json({"error": "that model is not in Ollama "
-                                       "on this Mac"}, 400)
+                    return self._json({"error": _t("server.model_missing")}, 400)
             elif ch.startswith("conn:"):
                 if not _c.connection(ch[len("conn:"):]):
-                    return self._json({"error": "no such connection"}, 400)
+                    return self._json({"error": _t("server.no_connection")}, 400)
             else:
                 return self._json({"error": "choose local:<name> or "
                                    "conn:<id>"}, 400)
@@ -3471,8 +3462,7 @@ class Handler(BaseHTTPRequestHandler):
             _lic = _ms.licence_for(_name)
             if _lic:
                 if body.get("agree") is not True:
-                    return self._json({"error": "its licence has to be "
-                                       "agreed to", "licence": _lic}, 409)
+                    return self._json({"error": _t("server.licence"), "licence": _lic}, 409)
                 _ms.agree(_name)
             before = _c.model_choice()["choice"]
             _c.save_settings(model_choice=ch, **(
@@ -3483,8 +3473,7 @@ class Handler(BaseHTTPRequestHandler):
                 _c.save_settings(model_choice=before)
                 svc.switch_model()
                 return self._json({"error": res.get("fallback")
-                                   or res.get("error") or "it could not be "
-                                   "used", "kept": before}, 409)
+                                   or res.get("error") or _t("server.model_unusable"), "kept": before}, 409)
             return self._json(dict(res, choice=ch))
         if path == "/model/connect":
             # ⚠️ ADDING A SERVICE, with the key the person brings. Tested
@@ -3502,17 +3491,15 @@ class Handler(BaseHTTPRequestHandler):
             url = str(body.get("url") or "").strip().rstrip("/")
             key = " ".join(str(body.get("key") or "").split()) or None
             if kind not in _c.CONNECTION_KINDS or not model:
-                return self._json({"error": "a kind and a model name are "
-                                   "needed"}, 400)
+                return self._json({"error": _t("server.model_needs")}, 400)
             if kind == "anthropic":
                 url = _c.ANTHROPIC_URL
                 if not key:
-                    return self._json({"error": "Claude needs an API key"},
+                    return self._json({"error": _t("server.claude_key")},
                                       400)
             remote = kind == "anthropic" or not _L.is_local_url(url)
             if remote and body.get("understood") is not True:
-                return self._json({"error": "the warning has to be accepted "
-                                   "first"}, 400)
+                return self._json({"error": _t("server.warning_first")}, 400)
             try:
                 test = (_L.ClaudeLLM("", model, key, label=label or "Claude")
                         if kind == "anthropic" else
@@ -3535,8 +3522,8 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception as e:                       # noqa: BLE001
                     _c.save_settings(model_connections=[
                         c for c in conns if c["id"] != cid])
-                    return self._json({"error": f"the key could not be "
-                                       f"stored: {e}"}, 500)
+                    return self._json({"error": _t("server.key_not_stored",
+                                                   e=e)}, 500)
             before = _c.model_choice()["choice"]
             _c.save_settings(model_choice=f"conn:{cid}")
             res = svc.switch_model()
@@ -3550,7 +3537,7 @@ class Handler(BaseHTTPRequestHandler):
             from . import config as _c, model_settings as _ms
             model = _c.model_choice()["model"]
             if str((body or {}).get("model") or "") != model:
-                return self._json({"error": "that is not the model in use"},
+                return self._json({"error": _t("server.not_that_model")},
                                   400)
             _ms.agree(model)
             return self._json({"agreed": model})
@@ -3561,7 +3548,7 @@ class Handler(BaseHTTPRequestHandler):
             cid = str((body or {}).get("id") or "")
             cid = cid[len("conn:"):] if cid.startswith("conn:") else cid
             if not _c.connection(cid):
-                return self._json({"error": "no such connection"}, 400)
+                return self._json({"error": _t("server.no_connection")}, 400)
             _c.save_settings(model_connections=[
                 c for c in _c.model_connections() if c["id"] != cid])
             try:
@@ -3597,7 +3584,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 data = _b64.b64decode(str(body.get("data") or ""), validate=True)
             except (_ba.Error, ValueError):
-                return self._json({"ok": False, "said": "That file did not arrive whole."}, 400)
+                return self._json({"ok": False, "said": _t("voices.not_whole")}, 400)
             ok, said, vid = _nv.add_voice(str(body.get("name") or ""), data)
             return self._json({"ok": ok, "said": said, "id": vid,
                                "natural": _nv.voices()}, 200 if ok else 400)
@@ -3620,7 +3607,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 audio = _b64.b64decode(str(body.get("audio") or ""), validate=True)
             except (_ba.Error, ValueError):
-                return self._json({"error": "That recording did not arrive whole.",
+                return self._json({"error": _t("dictation.not_whole"),
                                    "code": "format"}, 400)
             got = _dict.transcribe(audio, str(body.get("locale") or "en-US"))
             return self._json(got, 200 if "text" in got else 422)
@@ -3654,7 +3641,7 @@ class Handler(BaseHTTPRequestHandler):
                 # characters from wherever it was copied.
                 text = _st.clean_text(str(raw))
                 if not text.strip():
-                    return self._json({"error": "nothing to read"}, 400)
+                    return self._json({"error": _t("server.nothing_to_read")}, 400)
                 # ⚠️ REFUSE MARKUP RATHER THAN STUDY IT. The browser cannot
                 # run `textutil`, so an RTF pasted or dropped here cannot be
                 # converted — and studying it would succeed, queue thousands
@@ -3663,9 +3650,8 @@ class Handler(BaseHTTPRequestHandler):
                 head = text.lstrip()[:16]
                 if head.startswith("{\\rtf"):
                     return self._json({"error":
-                        "that is RTF, not text. Convert it first:  "
-                        "textutil -convert txt <file>"}, 400)
-                origin = title or "pasted text"
+                        _t("server.rtf")}, 400)
+                origin = title or _t("server.pasted")
                 try:
                     from . import study
                     with svc.field():
@@ -3676,7 +3662,7 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception as e:                       # noqa: BLE001
                     return self._json({"error": str(e)}, 400)
             if not src or not os.path.exists(os.path.expanduser(src)):
-                return self._json({"error": f"no file at {src!r}"}, 400)
+                return self._json({"error": _t("server.no_file", src=src)}, 400)
             try:
                 from . import study
                 text = study.read_file(os.path.expanduser(src))
@@ -3702,7 +3688,7 @@ class Handler(BaseHTTPRequestHandler):
             body = body or {}
             title = (body.get("title") or "").strip()
             if not title:
-                return self._json({"error": "which work?"}, 400)
+                return self._json({"error": _t("server.which_work")}, 400)
             try:
                 import sqlite3 as _sq
                 from . import bridge
@@ -3733,7 +3719,7 @@ class Handler(BaseHTTPRequestHandler):
             body = body or {}
             title = (body.get("title") or "").strip()
             if not title:
-                return self._json({"error": "which work?"}, 400)
+                return self._json({"error": _t("server.which_work")}, 400)
             try:
                 import sqlite3 as _sq
                 from . import bridge
@@ -3748,15 +3734,15 @@ class Handler(BaseHTTPRequestHandler):
                         "SELECT DISTINCT source FROM notes WHERE source LIKE ?",
                         (like,))]
                     if not n:
-                        return self._json({"error": f"nothing matches {title!r}"},
+                        return self._json({"error": _t("server.no_match",
+                                                       title=title)},
                                           404)
                     if not body.get("confirm"):
                         return self._json({
                             "title": title, "would_delete": n,
                             "works": works, "confirm_required": True,
-                            "detail": (f"{n} passages across {len(works)} "
-                                       f"work(s) would be deleted for good. "
-                                       f"Send again with confirm to do it.")})
+                            "detail": (_t("server.would_delete", n=n,
+                                          count=len(works)))})
                     conn.execute("DELETE FROM notes WHERE source LIKE ?", (like,))
                     conn.commit()
                 finally:
@@ -3772,7 +3758,7 @@ class Handler(BaseHTTPRequestHandler):
             body = body or {}
             title = (body.get("title") or "").strip()
             if not title:
-                return self._json({"error": "which work?"}, 400)
+                return self._json({"error": _t("server.which_work")}, 400)
             try:
                 import sqlite3 as _sq
                 from . import bridge, library
@@ -3799,15 +3785,13 @@ class Handler(BaseHTTPRequestHandler):
                     if got:
                         ok, said = local_media.set_folder(got)
                     else:
-                        ok, said = False, ("" if why == "cancelled" else
-                                           "The folder chooser did not open. "
-                                           "Say “add ~/Movies to my media "
-                                           "folders” instead.")
+                        ok, said = False, ("" if why == _t("folders.cancelled") else
+                                           _t("folders.not_opened"))
                 elif body.get("samples"):
                     from . import media_samples
                     media_samples.install_async()
-                    said = (f"Fetching the samples — about "
-                            f"{media_samples.total_mb()} MB.")
+                    said = (_t("server.samples",
+                               total_mb=media_samples.total_mb()))
                 elif body.get("add"):
                     ok, said = local_media.add_folder(str(body["add"]))
                 elif body.get("remove"):
@@ -3852,7 +3836,7 @@ class Handler(BaseHTTPRequestHandler):
             except (TypeError, ValueError):
                 n = 0
             if n < 1:
-                return self._json({"error": "which one? n starts at 1"}, 400)
+                return self._json({"error": _t("server.which_one")}, 400)
             # ⚠️ A PRESET AND A FOUND-LIST ROW ARE DIFFERENT THINGS with the
             # same shaped request, so the caller says which. Both go through
             # `media.answer`, the path the spoken forms use.
@@ -4021,10 +4005,10 @@ class Handler(BaseHTTPRequestHandler):
                     text = study.read_file(body["path"])
                     origin = origin or os.path.basename(body["path"])
                 except OSError as e:
-                    return self._json({"error": f"cannot read: {e}"}, 400)
+                    return self._json({"error": _t("server.cannot_read", e=e)}, 400)
             if not text or not text.strip():
-                return self._json({"error": "text or path required"}, 400)
-            summary = study.enqueue(text, origin or "an untitled document",
+                return self._json({"error": _t("server.text_or_path")}, 400)
+            summary = study.enqueue(text, origin or _t("server.untitled"),
                                     svc.tok)
             svc.work.put(("reading episode", lambda s=summary: bridge.remember(
                 svc.lm, svc.tok,
@@ -4044,9 +4028,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "text required"}, 400)
             if when is None:
                 # Refused rather than approximated — see Mati/schedule.py.
-                return self._json({"error": "could not read a time",
-                                   "detail": "say when, e.g. 'in 2 hours' or "
-                                             "'at 3pm'"}, 400)
+                return self._json({"error": _t("server.no_time"),
+                                   "detail": _t("server.say_when")}, 400)
             sid = schedule.say_later(text, kind=schedule.REMINDER, due_at=when)
             return self._json({"id": sid, "text": text, "due_at": when})
         if path == "/study_now":

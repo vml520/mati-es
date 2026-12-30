@@ -12,6 +12,7 @@ import sys
 import tarfile
 import threading
 import time
+from .text import t as _t
 
 PREFIX = "natural:"
 MINE = PREFIX + "mine:"
@@ -86,7 +87,7 @@ def supported():
         return _support["ok"], _support["why"]
     ok, why = True, ""
     if sys.platform != "darwin":
-        ok, why = False, "they run only on a Mac"
+        ok, why = False, _t("voices.only_mac")
     else:
         try:
             major = int((platform.mac_ver()[0] or "0").split(".")[0])
@@ -94,13 +95,13 @@ def supported():
             major = 0
         arch = _arch()
         if major < 15:
-            ok, why = False, "they need macOS 15 or later"
+            ok, why = False, _t("voices.old_macos")
         elif arch is None:
-            ok, why = False, "this Mac's processor is not one they are built for"
+            ok, why = False, _t("voices.other_chip")
         elif arch == "x86_64" and not all(
                 _sysctl(k) == "1" for k in ("hw.optional.avx2_0", "hw.optional.fma",
                                             "hw.optional.f16c")):
-            ok, why = False, "this Mac's processor is too old for them"
+            ok, why = False, _t("voices.old_chip")
     _support.update(ok=ok, why=why)
     return ok, why
 
@@ -146,18 +147,16 @@ def state():
 def describe():
     st = state()
     if st == "unsupported":
-        return f"Not available on this Mac: {supported()[1]}."
+        return _t("voices.unsupported", supported=supported()[1])
     if st == "fetching":
         done, total = _fetch["done"], _fetch["total"] or DOWNLOAD_MB * 1e6
-        return (f"Downloading, once: {done / 1e6:.0f} of {total / 1e6:.0f} MB. "
-                "This Mac's voice speaks meanwhile.")
+        return (_t("voices.fetching", done=done / 1000000.0,
+                   total=total / 1000000.0))
     if st == "failed":
-        return (f"The download failed ({_fetch['error']}). This Mac's voice "
-                "speaks meanwhile; choose one to try again.")
+        return (_t("voices.failed", error=_fetch['error']))
     if st == "missing":
-        return (f"Made on this Mac. Choosing one downloads them once, about "
-                f"{DOWNLOAD_MB} MB.")
-    return "Made on this Mac; nothing you hear leaves it."
+        return (_t("voices.missing", download_mb=DOWNLOAD_MB))
+    return _t("voices.ready")
 
 
 def _download(url, size, sha, dest):
@@ -176,13 +175,13 @@ def _download(url, size, sha, dest):
                     break
                 got += len(chunk)
                 if got > size:
-                    raise ValueError("a file was larger than it should be")
+                    raise ValueError(_t("voices.file_large"))
                 h.update(chunk)
                 fh.write(chunk)
                 with _lock:
                     _fetch["done"] += len(chunk)
         if got != size or h.hexdigest() != sha:
-            raise ValueError("a file did not match its checksum")
+            raise ValueError(_t("voices.file_sum"))
         os.replace(tmp, dest)
     finally:
         if os.path.exists(tmp):
@@ -212,7 +211,7 @@ def _unpack(archive, stem):
             os.replace(tmp, dest)
             found.add(name)
     if "ptts" not in found:
-        raise ValueError("the program was not in the download")
+        raise ValueError(_t("voices.no_program"))
 
 
 def _credits():
@@ -305,7 +304,7 @@ def _save_mine(rows):
 def voices():
     out = [{"id": PREFIX + n, "name": n, "kind": "built-in"} for n, *_r in BUILT_IN]
     for r in _mine():
-        out.append({"id": r["id"], "name": r.get("name") or "My voice", "kind": "yours"})
+        out.append({"id": r["id"], "name": r.get("name") or _t("voices.mine"), "kind": "yours"})
     return out
 
 
@@ -331,46 +330,44 @@ _SOUND_MAGIC = (b"RIFF", b"ID3", b"fLaC", b"OggS", b"FORM", b"\xff\xfb", b"\xff\
 
 def check_voice_bytes(data):
     if not data:
-        return "That file is empty."
+        return _t("voices.empty")
     if len(data) > MAX_VOICE_BYTES:
-        return "That file is far larger than a voice file."
+        return _t("voices.too_large")
     if any(data.startswith(m) for m in _SOUND_MAGIC) or data[4:8] == b"ftyp":
-        return ("That is a recording, not a voice file. This model cannot make "
-                "a voice from a recording on this Mac; it takes a .safetensors "
-                "voice file.")
+        return (_t("voices.recording"))
     if len(data) < 8:
-        return "That is not a voice file."
+        return _t("voices.not_voice")
     n = struct.unpack("<Q", data[:8])[0]
     if n < 2 or n > 64 * 1024 or 8 + n > len(data):
-        return "That is not a voice file (a .safetensors file)."
+        return _t("voices.not_safetensors")
     try:
         head = json.loads(data[8:8 + n].decode("utf-8"))
     except (UnicodeDecodeError, ValueError):
-        return "That is not a voice file (a .safetensors file)."
+        return _t("voices.not_safetensors")
     if not isinstance(head, dict):
-        return "That is not a voice file."
+        return _t("voices.not_voice")
     size_of = {"F32": 4, "F16": 2, "BF16": 2}
     body = len(data) - 8 - n
     tensors = {k: v for k, v in head.items() if k != "__metadata__"}
     if not tensors:
-        return "That file holds no voice."
+        return _t("voices.holds_none")
     end = 0
     for name, t in tensors.items():
         if not isinstance(t, dict) or t.get("dtype") not in size_of:
-            return "That file holds something other than a voice."
+            return _t("voices.holds_other")
         shape, offs = t.get("shape"), t.get("data_offsets")
         if (not isinstance(shape, list) or not all(isinstance(d, int) and d > 0 for d in shape)
                 or not isinstance(offs, list) or len(offs) != 2
                 or not all(isinstance(o, int) for o in offs)):
-            return "That file is damaged."
+            return _t("voices.damaged")
         count = 1
         for d in shape:
             count *= d
         if not (0 <= offs[0] <= offs[1] <= body) or offs[1] - offs[0] != count * size_of[t["dtype"]]:
-            return "That file is damaged."
+            return _t("voices.damaged")
         end = max(end, offs[1])
     if end != body:
-        return "That file is damaged."
+        return _t("voices.damaged")
     return None
 
 
@@ -434,16 +431,14 @@ def add_voice(name, data):
         return False, why, None
     if not ready():
         install_async()
-        return False, ("The natural voices are not on this Mac yet, so the file "
-                       "cannot be tried. They are downloading now; add it again "
-                       "in a minute."), None
-    name = _clean_name(name) or "My voice"
+        return False, (_t("voices.not_yet")), None
+    name = _clean_name(name) or _t("voices.mine")
     taken = {v["name"].lower() for v in voices()}
     if name.lower() in taken:
-        return False, f"There is already a voice called {name}. Rename the file and add it again.", None
+        return False, _t("voices.name_taken", name=name), None
     digest = hashlib.sha256(data).hexdigest()
     if any(r.get("sha256") == digest for r in _mine()):
-        return False, "That voice is already here.", None
+        return False, _t("voices.already"), None
     slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:24] or "voice"
     fname = f"{slug}-{digest[:8]}.safetensors"
     os.makedirs(_dir("mine"), exist_ok=True)
@@ -459,7 +454,7 @@ def add_voice(name, data):
         except OSError:
             pass
         if not good:
-            return False, "That file is not a voice this model can use.", None
+            return False, _t("voices.unusable"), None
         os.replace(trial, _dir("mine", fname))
     finally:
         if os.path.exists(trial):
@@ -469,20 +464,21 @@ def add_voice(name, data):
     rows.append({"id": vid, "name": name, "file": fname, "sha256": digest,
                  "added": time.strftime("%Y-%m-%d")})
     _save_mine(rows)
-    return True, f"Added {name}.", vid
+    return True, _t("voices.added", name=name), vid
 
 
 def remove_voice(choice):
     rows = _mine()
     row = next((r for r in rows if r["id"] == choice), None)
     if row is None:
-        return False, "That is not one of the voices you added."
+        return False, _t("voices.not_yours")
     try:
         os.remove(_dir("mine", os.path.basename(row["file"])))
     except OSError:
         pass
     _save_mine([r for r in rows if r["id"] != choice])
-    return True, f"Removed {row.get('name') or 'that voice'}."
+    return True, _t("voices.removed",
+                    name=row.get("name") or _t("voices.that"))
 
 
 def _main(argv=None):

@@ -36,6 +36,7 @@ from __future__ import annotations
 import sqlite3
 
 from . import bridge
+from .text import t
 
 # Measured, not assumed. `WORK_S_PER_PASSAGE` is the time a passage costs while
 # it is being studied; `WALL_S_PER_PASSAGE` is how long one takes to come round,
@@ -75,16 +76,14 @@ def describe_size(text):
     """The honest sentence to say when someone asks Mati to read something."""
     s = size_of(text)
     if s["passages"] <= 3:
-        return (f"That is short — {s['words']} words. I can take it in now.")
+        return (t("intake.short", words=s['words']))
     wall = s["wall_hours"]
     if wall < 24:
-        when = f"about {wall:.0f} hours"
+        when = t("intake.hours", wall=wall)
     else:
-        when = f"about {wall / 24:.1f} days"
-    return (f"That is {s['words']:,} words, roughly {s['passages']:,} passages. "
-            f"Reading it properly takes {when} of quiet time, because I take "
-            f"each passage in separately and only while nothing else is "
-            f"happening. I can summarise it now and read it in the background.")
+        when = t("intake.days", wall=wall / 24)
+    return (t("intake.long", words=s['words'], passages=s['passages'],
+              when=when))
 
 
 def _sample(text, words=SAMPLE_WORDS):

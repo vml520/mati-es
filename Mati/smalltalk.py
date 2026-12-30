@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from .text import t
 
 # Nothing shorter than this is worth interrupting the silence for.
 MIN_MEMORY_WORDS = 6
@@ -84,11 +85,13 @@ MIN_DENSITY = 5.0
 # ⚠️ CONVERSATION IS THE DEFAULT, SERVICE IS THE EXCEPTION. Mati is a casual
 # converser who happens to be able to do other things on the side, so a
 # greeting must not be met with "Let me take care of that". Which register
-# applies is decided in `_register` below; the banks only supply words.
+# applies is decided in `_register` below; the banks only name lines, and
+# `_pick` says the one it chose in the person's language.
 
 # Someone said hello. Say hello. ⚠️ NOTHING IS APPENDED to a greeting — there
 # is no task to hand off and no topic to be relevant about.
-_GREET = ("Hey.", "Hi.", "Hello.", "Hey there.")
+_GREET = ("smalltalk.hey", "smalltalk.hi", "smalltalk.hello",
+          "smalltalk.hey_there")
 
 # A question. Mati is about to think, and saying so is the honest filler.
 # ⚠️ NO "Good question." It is never timely. The others say only that Mati is
@@ -98,7 +101,7 @@ _GREET = ("Hey.", "Hi.", "Hello.", "Hey there.")
 # person and starts reading as a tic.
 # ⚠️ Do not add praise in any wording. The register is "I am thinking",
 # not "you did well to ask".
-_THINKING = ("Let me think.", "Hm.", "Let me sit with that a second.")
+_THINKING = ("smalltalk.think", "smalltalk.hm", "smalltalk.sit")
 
 # ⚠️ THERE IS NO BANK FOR A REMARK, AND THAT IS THE POINT. A bank — "Mm.",
 # "I'm listening.", "I hear you.", "Okay." — answers "thank you" with "I'm
@@ -107,10 +110,11 @@ _THINKING = ("Let me think.", "Hm.", "Let me sit with that a second.")
 # See `opening`: the register returns "" and lets the model speak first.
 
 # An instruction. Only here is service register correct.
-_ACK = ("Sure thing.", "Of course.", "Right.", "On it.", "Let me look.")
+_ACK = ("smalltalk.sure", "smalltalk.of_course", "smalltalk.right",
+        "smalltalk.on_it", "smalltalk.look")
 
-_HANDOFF = ("Here you go.", "One moment.", "Give me a second.",
-            "Let me pull that together.")
+_HANDOFF = ("smalltalk.here", "smalltalk.moment", "smalltalk.second",
+            "smalltalk.together")
 
 # ⚠️ Affect only. Every one of these is true of the ACT, not of any fact —
 # nothing here can be false about the world.
@@ -201,7 +205,7 @@ def _pick(options, seed_text):
     transcript unreproducible, and this project debugs by replaying.
     """
     h = int(hashlib.sha256((seed_text or "").encode("utf-8")).hexdigest(), 16)
-    return options[h % len(options)]
+    return t(options[h % len(options)])
 
 
 def _greet_back(text):
@@ -210,7 +214,7 @@ def _greet_back(text):
     m = _HELLO.match(text)
     tod = ((m.group(2) if m else None) or (m.group(1) if m else "")).lower()
     if tod in ("morning", "afternoon", "evening"):
-        return f"Good {tod}."
+        return t(f"greet.{tod}") + "."
     return _pick(_GREET, text)
 
 

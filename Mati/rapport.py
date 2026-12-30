@@ -61,6 +61,7 @@ import time
 from datetime import datetime
 
 from . import accents
+from .text import t as _t
 
 # ⚠️ THE TURN MUST BE THE WHOLE PATTERN. "hello" is a greeting; "hello, what did
 # you read yesterday?" is a question with a greeting attached, and answering it
@@ -267,33 +268,30 @@ def _answer(kind, db_path=None, now=None, said=None):
     """The settled answer for a kind, composed from sources at answer time."""
     if kind == "greeting":
         who = _owner(db_path)
-        return (f"Good {_part_of_day(now)}"
-                + (f", {who}." if who else ".") + " I am here.")
+        hello = _t(f"greet.{_part_of_day(now)}")
+        return (_t("rapport.hello_name", hello=hello, who=who) if who
+                else _t("rapport.hello", hello=hello))
     if kind == "who_are_you":
         # ⚠️ THE NAME THIS PERSON GAVE IT, read at answer time — never the
         # product's name written in. `system_prompt()` makes the same choice.
         from . import config as C
-        return (f"I am {C.assistant_name()}. I run entirely on this computer, "
-                "I make no outbound network connections by default, and what I "
-                "hold is stored here and changes as we talk.")
+        return _t("rapport.who_i_am", name=C.assistant_name())
     if kind == "who_am_i":
         who = _owner(db_path)
-        return (f"You are {who}." if who else
-                "I do not have your name yet — tell me and I will keep it.")
+        return (_t("rapport.you_are", who=who) if who
+                else _t("rapport.no_name"))
     if kind == "introduction":
         who = _owner(db_path)
         if who and said and said.lower() == who.lower():
-            return f"Hello, {who}. I am here."
+            return _t("rapport.hello_name", hello=_t("greet.hello"), who=who)
         # ⚠️ `said` CAN BE None, and interpolating it would greet the person
         # with "Hello, None." The kind is matched on the NORMALISED
         # (lowercased) question, but `_ITS_ME` requires a capital letter, so
         # anyone typing "i am <name>" without the capital lands here with no
         # name at all. That is common, and it must not read as a malfunction.
         if not said:
-            return ("Hello. I did not catch the name — say it again and I will "
-                    "keep it.")
-        return (f"Hello, {said}. I will file this under your name; I have no "
-                f"way to check it, so I am taking your word.")
+            return _t("rapport.name_missed")
+        return _t("rapport.taken", said=said)
     return None
 
 

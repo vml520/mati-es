@@ -1775,6 +1775,338 @@ TEXT = {
         "Está en mi escritorio: “{title}”, {words:,} palabras, {count} "
         "secciones. No lo guardé en mis recuerdos; puedo ver cualquier "
         "parte mientras platicamos. ¿Con qué quieres empezar?",
+
+    # ══ the server's messages, the voices, dictation, questions, greetings and feeds ═══
+
+    # what the server answers
+    "server.field_held":
+        "\n"
+        "  {holder} (pid {pid}) está usando el campo.\n"
+        "  Ciérralo primero: si dos procesos escriben en θ₀, cada uno "
+        "borra lo del otro.\n",
+    "server.unlock_reason": "desbloquear los recuerdos de Mati",
+    "server.no_vault": "no hay bóveda",
+    "server.too_many_tries":
+        "demasiadas frases incorrectas; espera un minuto e inténtalo de nuevo",
+    "server.no_successor":
+        "no se pudo iniciar otro servidor ({e}); no se detuvo nada",
+    "server.restarting":
+        "deteniéndome; el nuevo tarda unos dos minutos en despertar",
+    "server.restart_locked":
+        "el llavero de esta Mac no tiene la clave, así que el nuevo "
+        "servidor no podrá leer tus recuerdos hasta que los desbloquees",
+    "server.held_by": "{who} está usando el campo; ciérralo y Mati lo retoma.",
+    "server.something": "otro programa",
+    "server.not_taken_back": "Mati no pudo retomar el campo. POST /wake.",
+    "server.terminal_off": "la terminal está apagada",
+    "server.terminal_how":
+        "Configuración → Mostrar terminal, en la aplicación de Mati",
+    "voices.too_large":
+        "Ese archivo es mucho más grande que un archivo de voz.",
+    "dictation.too_long": "Esa grabación dura más de dos minutos.",
+    "server.model_missing": "ese modelo no está en Ollama en esta Mac",
+    "server.no_connection": "no existe esa conexión",
+    "server.licence": "primero hay que aceptar su licencia",
+    "server.model_unusable": "no se pudo usar",
+    "server.model_needs": "faltan el tipo y el nombre del modelo",
+    "server.claude_key": "Claude necesita una clave de API",
+    "server.warning_first": "primero hay que aceptar la advertencia",
+    "server.key_not_stored": "no se pudo guardar la clave: {e}",
+    "server.not_that_model": "ese no es el modelo en uso",
+    "voices.not_whole": "Ese archivo no llegó completo.",
+    "dictation.not_whole": "Esa grabación no llegó completa.",
+    "server.nothing_to_read": "no hay nada que leer",
+    "server.rtf":
+        "eso es RTF, no texto. Conviértelo primero:  textutil -convert "
+        "txt <file>",
+    "server.pasted": "texto pegado",
+    "server.no_file": "no hay ningún archivo en {src!r}",
+    "server.which_work": "¿qué obra?",
+    "server.no_match": "nada coincide con {title!r}",
+    "server.would_delete":
+        "Se borrarían para siempre {n} pasajes de {count} obra(s). "
+        "Envíalo de nuevo con confirm para hacerlo.",
+    "folders.not_opened":
+        "No se abrió la ventana para elegir carpeta. Di “add ~/Movies "
+        "to my media folders”.",
+    "server.samples": "Descargando las muestras: unos {total_mb} MB.",
+    "server.which_one": "¿cuál? n empieza en 1",
+    "server.cannot_read": "no se puede leer: {e}",
+    "server.text_or_path": "hace falta un texto o una ruta",
+    "server.untitled": "un documento sin título",
+    "server.no_time": "no entendí la hora",
+    "server.say_when": "di cuándo, por ejemplo 'in 2 hours' o 'at 3pm'",
+    "server.standing_in": ", mientras tanto",
+    "desk.done_one": "Listo, ya lo quité de mi escritorio.",
+    "desk.done_many": "Listo, ya los quité de mi escritorio.",
+
+    # the natural voices
+    "voices.only_mac": "solo funcionan en una Mac",
+    "voices.old_macos": "necesitan macOS 15 o posterior",
+    "voices.other_chip": "no están hechas para el procesador de esta Mac",
+    "voices.old_chip":
+        "el procesador de esta Mac es demasiado antiguo para ellas",
+    "voices.unsupported": "No están disponibles en esta Mac: {supported}.",
+    "voices.fetching":
+        "Descargando, una sola vez: {done:.0f} de {total:.0f} MB. "
+        "Mientras tanto habla la voz de esta Mac.",
+    "voices.failed":
+        "La descarga falló ({error}). Mientras tanto habla la voz de "
+        "esta Mac; elige una para intentarlo de nuevo.",
+    "voices.missing":
+        "Se generan en esta Mac. Al elegir una se descargan una sola "
+        "vez, unos {download_mb} MB.",
+    "voices.ready": "Se generan en esta Mac; nada de lo que oyes sale de ella.",
+    "voices.file_large": "un archivo era más grande de lo debido",
+    "voices.file_sum": "un archivo no coincidió con su suma de verificación",
+    "voices.no_program": "el programa no venía en la descarga",
+    "voices.mine": "Mi voz",
+    "voices.empty": "Ese archivo está vacío.",
+    "voices.recording":
+        "Eso es una grabación, no un archivo de voz. Este modelo no "
+        "puede crear una voz a partir de una grabación en esta Mac; "
+        "necesita un archivo de voz .safetensors.",
+    "voices.not_voice": "Eso no es un archivo de voz.",
+    "voices.not_safetensors":
+        "Eso no es un archivo de voz (un archivo .safetensors).",
+    "voices.holds_none": "Ese archivo no contiene ninguna voz.",
+    "voices.holds_other": "Ese archivo contiene algo que no es una voz.",
+    "voices.damaged": "Ese archivo está dañado.",
+    "voices.not_yet":
+        "Las voces naturales todavía no están en esta Mac, así que no "
+        "se puede probar el archivo. Se están descargando; agrégalo de "
+        "nuevo en un minuto.",
+    "voices.name_taken":
+        "Ya hay una voz que se llama {name}. Cámbiale el nombre al "
+        "archivo y agrégalo de nuevo.",
+    "voices.already": "Esa voz ya está aquí.",
+    "voices.unusable": "Este modelo no puede usar ese archivo como voz.",
+    "voices.not_yours": "Esa no es una de las voces que agregaste.",
+    "voices.added": "Listo, agregué {name}.",
+    "voices.removed": "Listo, quité {name}.",
+    "voices.that": "esa voz",
+
+    # dictation
+    "dictation.needs_tools":
+        "El dictado necesita las herramientas de línea de comandos de "
+        "Apple: ejecuta xcode-select --install en la Terminal.",
+    "dictation.build_slow": "Preparar el reconocedor tardó demasiado.",
+    "dictation.no_reason": "no dio ninguna razón",
+    "dictation.not_built": "No se pudo preparar el reconocedor: {last}",
+    "dictation.not_signed": "No se pudo firmar el reconocedor: {last}",
+    "dictation.not_audio": "Eso no era una grabación.",
+    "dictation.no_answer": "El reconocedor no contestó.",
+    "dictation.stopped": "El reconocedor se detuvo sin contestar.",
+    "dictation.not_heard": "No se reconoció lo que dijiste.",
+
+    # what Mati asks once, and what it says to the answer
+    "asks.never": "Está bien, no te lo vuelvo a preguntar.",
+    "asks.place.kept":
+        "{label}. Lo voy a recordar. Pregúntame por el clima cuando quieras.",
+    "asks.voice.default":
+        " Voy a usar la voz predeterminada de {assistant_name}; en la "
+        "configuración hay {count} para elegir.",
+    "asks.voice.on": "A partir de ahora voy a leer mis respuestas en voz alta.",
+    "asks.idle.on":
+        "Voy a usar los ratos tranquilos para ordenar lo que sé. Nada "
+        "sale de esta máquina, y puedes desactivarlo en la "
+        "configuración.",
+    "asks.idle.off":
+        "No voy a hacer nada por mi cuenta, a menos que me pidas algo.",
+    "asks.interrupt.on":
+        "Te voy a avisar cuando llegue el momento de algo. En las horas"
+        " de silencio no: esas mandan.",
+    "asks.interrupt.off": "Voy a guardar las cosas hasta que me preguntes.",
+    "asks.reading.how":
+        "Bien. Agrega un archivo de texto simple en la terminal de la "
+        "biblioteca con `read <path>`, y te digo cuánto va a tardar "
+        "antes de empezar.",
+    "asks.encyclopedia.how":
+        "Bien. Son dos cosas y se hacen una sola vez: instalar "
+        "kiwix-serve y poner un archivo .zim en mi carpeta de "
+        "enciclopedias. En Comandos, Enciclopedia te muestra dónde está"
+        " y qué falta. Las versiones por tema son pequeñas; la de "
+        "matemáticas pesa menos de 60 MB. Una vez que esté ahí, nada de"
+        " esto se conecta a internet.",
+    "asks.encyclopedia.off": "Está bien, entonces contesto con lo que sé.",
+    "asks.encyclopedia.ask":
+        "No tengo una enciclopedia en esta máquina, así que contesté de"
+        " memoria. ¿Quieres que pueda buscar cosas sin conexión?",
+    "asks.place.ask":
+        "¿Dónde estás? Solo necesito saberlo una vez, y se queda en "
+        "esta máquina.",
+    "asks.voice.ask": "¿Quieres que lea mis respuestas en voz alta?",
+    "asks.idle.ask":
+        "¿Puedo usar los ratos tranquilos para repasar lo que sé? Gasta"
+        " batería, y nada sale de esta máquina.",
+    "asks.interrupt.ask":
+        "Llegó el momento de algo. ¿Te aviso cuando surjan cosas, o "
+        "espero a que me preguntes?",
+    "asks.reading.ask":
+        "¿Hay algo que quieras que lea? Puedo estudiar un archivo de "
+        "texto mientras tanto.",
+
+    # what Mati says before a reply, and instead of one
+    "clarify.ask":
+        "Antes de contestar: en esto ya me equivoqué una vez, y lo que "
+        "me dijiste fue: “{said}”  ¿Sigue siendo así?",
+    "voice.none_fits":
+        "Sí guardo recuerdos entre conversaciones, y hace un momento me"
+        " vinieron {n} a la mente. Pero no puedo relacionar ninguno con"
+        " lo que me preguntas. ¿Me das una palabra de eso?",
+    "voice.none_here":
+        "Guardo recuerdos entre conversaciones, eso es cierto. Solo que"
+        " de esto no encuentro nada ahora. Dame un detalle y vuelvo a "
+        "buscar.",
+    "memory.first":
+        "Esta es nuestra primera conversación, así que todavía no hay "
+        "nada, pero lo que hablemos se queda conmigo.",
+    "memory.kept":
+        "Sí. Lo que hablamos se queda conmigo de una conversación a otra.",
+    "memory.count": "{kept:,}, desde hace más o menos {age}.",
+    "memory.no_reply_yet":
+        "Todavía no tengo una respuesta anterior que mostrarte.",
+    "memory.came_back_empty":
+        "Busqué eso y no encontré nada que pueda asegurar. Pregúntame "
+        "otra vez con una palabra que sepas que está ahí, o cuéntamelo "
+        "y lo guardo.",
+    "memory.hours_one": "{count} hora",
+    "memory.hours_many": "{count} horas",
+    "memory.days_one": "{count} día",
+    "memory.days_many": "{count} días",
+    "memory.weeks_one": "{count} semana",
+    "memory.weeks_many": "{count} semanas",
+    "memory.months_one": "{count} mes",
+    "memory.months_many": "{count} meses",
+    "segue.urgent":
+        "Antes de que te vayas: me pediste que te dijera esto: {body}",
+
+    # how long something would take to read
+    "intake.short": "Es corto: {words} palabras. Puedo leerlo ahora.",
+    "intake.hours": "unas {wall:.0f} horas",
+    "intake.days": "unos {wall:.1f} días",
+    "intake.long":
+        "Son {words:,} palabras, más o menos {passages:,} pasajes. "
+        "Leerlo bien toma {when} de tiempo tranquilo, porque leo cada "
+        "pasaje por separado y solo cuando no está pasando nada más. "
+        "Puedo resumirlo ahora y leerlo poco a poco.",
+
+    # greetings
+    "greet.morning": "Buenos días",
+    "greet.afternoon": "Buenas tardes",
+    "greet.evening": "Buenas noches",
+    "greet.hello": "Hola",
+    "rapport.hello": "{hello}. Aquí estoy.",
+    "rapport.hello_name": "{hello}, {who}. Aquí estoy.",
+    "rapport.who_i_am":
+        "Soy {name}. Funciono por completo en esta computadora, de "
+        "forma predeterminada no me conecto a internet, y lo que guardo"
+        " se queda aquí y cambia conforme platicamos.",
+    "rapport.you_are": "Eres {who}.",
+    "rapport.no_name": "Todavía no sé cómo te llamas. Dímelo y lo guardo.",
+    "rapport.name_missed":
+        "Hola. No alcancé a entender el nombre. Dímelo otra vez y lo guardo.",
+    "rapport.taken":
+        "Hola, {said}. Voy a guardar esto con tu nombre; no tengo cómo "
+        "comprobarlo, así que confío en tu palabra.",
+
+    # what Mati says while it thinks
+    "smalltalk.hey": "Qué tal.",
+    "smalltalk.hi": "Hola.",
+    "smalltalk.hello": "Hola, hola.",
+    "smalltalk.hey_there": "Hola, qué gusto.",
+    "smalltalk.think": "Déjame pensar.",
+    "smalltalk.hm": "Mm.",
+    "smalltalk.sit": "Déjame pensarlo un segundo.",
+    "smalltalk.sure": "Claro que sí.",
+    "smalltalk.of_course": "Por supuesto.",
+    "smalltalk.right": "Va.",
+    "smalltalk.on_it": "Ya voy.",
+    "smalltalk.look": "Déjame ver.",
+    "smalltalk.here": "Aquí tienes.",
+    "smalltalk.moment": "Un momento.",
+    "smalltalk.second": "Dame un segundo.",
+    "smalltalk.together": "Déjame juntarlo.",
+
+    # a voice's own demo, and what is on the screen
+    "speech.this_voice": "esta voz",
+    "speech.demo_added": "¡Hola! Esta es {who}, la voz que agregaste.",
+    "speech.demo": "¡Hola! Soy {who}. Así sueno.",
+    "speech.demo_mac": "¡Hola! Me llamo {name}.",
+    "speech.code": "algo de código",
+    "speech.screen": "Está en la pantalla.",
+    "speech.there_is": "En la pantalla hay {bits}.",
+    "speech.list_one": "una lista con un solo punto",
+    "speech.list_many": "una lista de {count} puntos",
+    "speech.table_one": "una tabla con un renglón",
+    "speech.table_many": "una tabla con {count} renglones",
+
+    # the encyclopedia on this machine
+    "encyclopedia.not_http":
+        "la enciclopedia tiene que ser http simple en esta máquina, no "
+        "{scheme!r}",
+    "encyclopedia.not_here":
+        "la enciclopedia tiene que estar en esta máquina; {host!r} está"
+        " en otro lugar",
+    "encyclopedia.none":
+        "No tengo una enciclopedia. Hace falta el programa kiwix-serve "
+        "y al menos un archivo .zim. No incluyo ninguno de los dos, y "
+        "una vez instalada nada de esto se conecta a internet.",
+    "encyclopedia.no_files":
+        "kiwix-serve está instalado, pero todavía no hay archivos .zim "
+        "en {zim_dir}.",
+    "encyclopedia.no_program_one":
+        "Veo {count} archivo de enciclopedia, pero no el programa "
+        "kiwix-serve, que hace falta para leerlo.",
+    "encyclopedia.no_program_many":
+        "Veo {count} archivos de enciclopedia, pero no el programa "
+        "kiwix-serve, que hace falta para leerlos.",
+    "encyclopedia.have_one":
+        "Tengo {count} enciclopedia sin conexión aquí ({names}), "
+        "{mb:.0f} MB en total, y puedo buscar en todo el texto sin "
+        "conectarme a internet.",
+    "encyclopedia.have_many":
+        "Tengo {count} enciclopedias sin conexión aquí ({names}), "
+        "{mb:.0f} MB en total, y puedo buscar en todo el texto sin "
+        "conectarme a internet.",
+    "encyclopedia.kind.mini": "introducciones de los artículos",
+    "encyclopedia.kind.nopic": "texto completo",
+    "encyclopedia.kind.maxi": "texto completo con imágenes",
+    "encyclopedia.when": "{month} de {year}",
+    "encyclopedia.title":
+        "Enciclopedia de {subject} ({source}, {what}, {when})",
+
+    # addresses and news feeds
+    "outbound.no_host": "eso no tiene servidor",
+    "outbound.local": "esa dirección está en esta máquina, no en internet",
+    "outbound.resolves_local": "{host} apunta a esta máquina o a su red",
+    "outbound.unresolved": "no se encontró {host}",
+    "outbound.no_connection": "no se pudo conectar con {host}",
+    "outbound.only_http": "solo direcciones http y https",
+    "outbound.need_http": "tiene que ser una dirección http o https",
+    "outbound.not_found": "no se pudo encontrar esa dirección ({name})",
+    "feeds.already": "ya sigo esa fuente",
+    "feeds.added": "ahora sigo {name}",
+    "feeds.page_down": "no se pudo leer esa página ({name})",
+    "feeds.is_one": "esa página ya es una fuente",
+    "feeds.published": "la página publica una",
+    "feeds.known": "una dirección de fuente conocida para ese sitio",
+    "feeds.none": "esa página no publica ninguna fuente",
+    "feeds.silent": "esa página no dice nada de sí misma",
+    "feeds.down": "no se pudo conectar con {feed_url} ({name})",
+    "feeds.bad": "{feed_url} no es XML legible",
+
+    # what the picture is doing, as its tooltip
+    "expression.attending": "tienes toda mi atención",
+    "expression.thinking": "pensando en eso",
+    "expression.away": "con la atención en otra cosa",
+    "expression.dreaming": "soñando: repasa lo que vivió",
+    "expression.asleep":
+        "durmiendo: el campo está guardado, pero Mati sigue aquí",
+    "expression.shutdown":
+        "apagado: los recuerdos están guardados y se pueden copiar",
+    "expression.locked": "la bóveda está cerrada; espera a que la abras",
+    "expression.idle": "con calma, sin nada pendiente",
 }
 
 ANSWERS = {

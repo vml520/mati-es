@@ -24,6 +24,7 @@ import subprocess
 import sys
 import threading
 import time
+from .text import t, tn
 
 _SAY = "/usr/bin/say"
 _AFPLAY = "/usr/bin/afplay"
@@ -145,16 +146,16 @@ def sample(name):
         if not path:
             NV.install_async()
             return False
-        who = NV.display_name(name) or "this voice"
-        line = (f"Hello! This is {who}, the voice you added."
+        who = NV.display_name(name) or t("speech.this_voice")
+        line = (t("speech.demo_added", who=who)
                 if str(name).startswith(NV.MINE)
-                else f"Hello! I'm {who}. This is how I sound.")
+                else t("speech.demo", who=who))
         drain()
         return _queue_put([(line, None, path)])
     row = next((r for r in _voice_table() if r[0] == name), None)
     if row is None:
         return False
-    demo = row[2] or f"Hello! My name is {name}."
+    demo = row[2] or t("speech.demo_mac", name=name)
     try:
         stop()
         gen = _duck()
@@ -499,17 +500,16 @@ class Shape:
             return ""
         bits = []
         if self.items:
-            bits.append(f"a list of {count_words(self.items)}")
+            bits.append(tn("speech.list", (self.items, count_words(self.items))))
         rows = self._table_lines - 2 * self._table_seps \
             if self._table_seps else self._table_lines
         if rows > 0:
-            bits.append(f"a table with {count_words(rows)} "
-                        f"row{'' if rows == 1 else 's'}")
+            bits.append(tn("speech.table", (rows, count_words(rows))))
         if self.code:
-            bits.append("some code")
+            bits.append(t("speech.code"))
         if not bits:
-            return "It is on the screen."
-        return f"There's {listed(bits)} on the screen."
+            return t("speech.screen")
+        return t("speech.there_is", bits=listed(bits))
 
 
 def spoken(text):

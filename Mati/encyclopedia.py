@@ -44,6 +44,7 @@ import xml.etree.ElementTree as ET
 
 from . import config as C
 from . import untrusted
+from .text import t, tn
 
 NET_TIMEOUT = 8          # it is on localhost; slower than this means broken
 START_TIMEOUT = 25       # a cold ZIM index can take a moment to mount
@@ -75,12 +76,10 @@ def _loopback_only(url):
     """
     p = urllib.parse.urlsplit(url)
     if p.scheme != "http":
-        raise ValueError(f"the encyclopedia must be plain http on this "
-                         f"machine, not {p.scheme!r}")
+        raise ValueError(t("encyclopedia.not_http", scheme=p.scheme))
     host = (p.hostname or "").lower()
     if host not in _LOOPBACK:
-        raise ValueError(f"the encyclopedia must be on this machine; "
-                         f"{host!r} is somewhere else")
+        raise ValueError(t("encyclopedia.not_here", host=host))
     return url
 
 
@@ -116,12 +115,6 @@ def zims():
     return sorted(got, key=lambda z: z["name"], reverse=True)
 
 
-_FLAVOURS = {"mini": "article introductions", "nopic": "full text",
-             "maxi": "full text with pictures"}
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July",
-           "August", "September", "October", "November", "December")
-
-
 def title_of(name):
     """A person's name for a ZIM file. `wikipedia_en_mathematics_mini_2026-06`
     -> "Encyclopedia of mathematics (Wikipedia, article introductions, June
@@ -132,9 +125,11 @@ def title_of(name):
         return name
     source, _lang, subject, flavour, year, month = m.groups()
     subject = subject.replace("_", " ")
-    when = f"{_MONTHS[int(month) - 1]} {year}" if 1 <= int(month) <= 12 else year
-    return (f"Encyclopedia of {subject} ({source.capitalize()}, "
-            f"{_FLAVOURS[flavour]}, {when})")
+    when = (t("encyclopedia.when", year=year,
+              month=t("date.months").split()[int(month) - 1])
+            if 1 <= int(month) <= 12 else year)
+    return t("encyclopedia.title", subject=subject, when=when,
+             source=source.capitalize(), what=t(f"encyclopedia.kind.{flavour}"))
 
 
 def binary():
@@ -541,23 +536,15 @@ def describe():
     """One short paragraph on where this stands, in Mati's voice."""
     s = status()
     if not s["binary"] and not s["zims"]:
-        return ("I have no encyclopedia. It needs the kiwix-serve program and "
-                "at least one .zim file — I ship neither, and nothing about "
-                "this goes online once it is set up.")
+        return (t("encyclopedia.none"))
     if not s["binary"]:
-        n = len(s["zims"])
-        return (f"I can see {n} encyclopedia file{'s' if n != 1 else ''} but "
-                f"not the kiwix-serve program needed to read them.")
+        return tn("encyclopedia.no_program", len(s["zims"]))
     if not s["zims"]:
-        return (f"kiwix-serve is installed, but there are no .zim files in "
-                f"{s['zim_dir']} yet.")
+        return (t("encyclopedia.no_files", zim_dir=s['zim_dir']))
     mb = s["bytes"] / 1e6
     names = ", ".join(z["name"].replace("wikipedia_en_", "")
                       for z in s["zims"][:4])
-    return (f"I have {len(s['zims'])} offline encyclopedia"
-            f"{'s' if len(s['zims']) != 1 else ''} here — {names} — "
-            f"{mb:.0f} MB in all, and I can search the full text without "
-            f"going online.")
+    return tn("encyclopedia.have", len(s["zims"]), names=names, mb=mb)
 
 
 def main(argv=None):
