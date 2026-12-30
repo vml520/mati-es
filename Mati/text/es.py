@@ -219,7 +219,7 @@ TEXT = {
         "  `kiwix-serve` y pones un archivo .zim en {folder}.\n"
         "  Las versiones por tema son pequeñas (la de matemáticas pesa menos\n"
         "  de 60 MB) y, con el archivo ahí, nada sale a internet. En la\n"
-        "  ventana, Commands → Encyclopedia te dice qué falta.\n",
+        "  ventana, Comandos → Enciclopedia te dice qué falta.\n",
     "setup.encyclopedia.failed":
         "  Saltamos la revisión de la enciclopedia ({error}).\n",
 
@@ -281,6 +281,415 @@ TEXT = {
     "setup.help.model": "elige con qué modelo local habla Mati",
     "setup.help.force":
         "corre aunque Mati esté usando el campo (no es seguro)",
+
+    # ══ app/index.html, the window ══════════════════════════════════════════════
+
+    # ⚠️ THE PAGE FILLS THESE IN ITSELF, so a brace holds a bare {word} and no
+
+    # # format. `{name}` is what the assistant is called.
+
+    # the front
+    "app.model_group": "Modelo y terminal",
+    "app.open_terminal": "Abrir la terminal",
+    "app.model_unnamed": "modelo",
+    "app.change_model": "Cambiar el modelo",
+    "app.library": "Biblioteca",
+    "app.commands": "Comandos",
+    "app.settings": "Configuración",
+    "app.patience": "Sigo pensando… dame un momento.",
+    "app.axolotl": "ajolote",
+    "app.play": "Reproducir",
+    "app.pause": "Pausar",
+    "app.stop": "Detener",
+    "app.dismiss": "Cerrar",
+    "app.stations_found": "Estaciones encontradas",
+    "app.stations": "Estaciones",
+    "app.stations_close": "Cerrar estaciones",
+    "app.unlock.form": "Abrir los recuerdos",
+    "app.unlock.locked": "Los recuerdos están bajo llave.",
+    "app.unlock.phrase": "Frase de recuperación",
+    "app.unlock.go": "Abrir",
+    "app.unlock.touch_id": "Usar Touch ID",
+    "app.entry.hint":
+        "escribe, o mantén presionada la BARRA ESPACIADORA para hablar",
+    "app.entry.label": "Mensaje",
+    "app.send": "Enviar",
+
+    # the terminal
+    "app.terminal": "Terminal",
+    "app.back": "Regresar",
+    "app.back_label": "Regresar a Mati",
+    "app.field": "Campo",
+    "app.field.dream": "Soñar ahora",
+    "app.field.dream_cost": "Soñar: unos minutos de trabajo en silencio.",
+    "app.field.study": "Estudiar ahora",
+    "app.field.study_cost": "Estudiar: como 30 segundos por pasaje.",
+    "app.field.reindex": "Reindexar",
+    "app.field.reindex_cost":
+        "Reindexar vuelve a ubicar los recuerdos en uso. Tarda varios "
+        "minutos y ocupa el campo todo ese tiempo.",
+    "app.field.pack": "Guardar",
+    "app.field.pack_cost":
+        "Guardar escribe todo en el disco. Puedes hacerlo cuando "
+        "quieras, sin riesgo.",
+    "app.record": "El registro: qué se dijo y con qué se armó cada respuesta",
+
+    # the library
+    "app.library.close": "Cerrar la biblioteca",
+    "app.done": "Listo",
+    "app.library.read": "Lo que Mati ha leído",
+    "app.library.give": "Dale a Mati algo para leer",
+    "app.library.add": "Agregar",
+    "app.library.paste": "…o pega el texto aquí",
+    "app.library.hint":
+        "Texto simple. Antes de empezar te dice cuánto va a tardar en "
+        "estudiarlo.",
+
+    # the film
+    "app.film": "Película",
+    "app.close": "Cerrar",
+
+    # the commands sheet
+    "app.commands.hint":
+        "Son cosas para hacer ahora, no preferencias. Cada una te dice "
+        "qué implica antes de que la elijas.",
+    "app.sleep": "Dormir",
+    "app.sleep.hint":
+        "Conserva el campo, repasa lo del día y sueña. Si le hablas, te"
+        " contesta.",
+    "app.wake": "Despertar",
+    "app.wake.hint":
+        "Termina el sueño. Si la terminal tenía el campo, lo recupera; "
+        "tarda como dos minutos.",
+    "app.restart.label": "Reiniciar Mati",
+    "app.restart.hint":
+        "Primero guarda y luego arranca de nuevo. Tarda como dos "
+        "minutos en volver a contestar.",
+    "app.restart": "Reiniciar",
+    "app.media": "Tus archivos",
+    "app.media.hint": "Una película, canción o grabación de tus carpetas.",
+    "app.media.open": "Abrir…",
+    "app.encyclopedia": "Enciclopedia",
+    "app.checking": "Revisando…",
+    "app.check": "Revisar",
+    "app.cancel": "Cancelar",
+    "app.media.reading": "Leyendo tus carpetas…",
+    "app.media.find_label": "Buscar en tus archivos",
+    "app.media.find": "Buscar",
+
+    # the settings sheet
+    "app.settings.hint":
+        "La terminal guarda la conversación y muestra de dónde salió "
+        "cada respuesta. Está apagada hasta que tú la actives.",
+    "app.settings.terminal": "Mostrar la terminal",
+    "app.settings.notify": "Avisarme cuando Mati conteste",
+    "app.settings.notify_hint":
+        "Solo cuando estés viendo otra cosa. Una respuesta tarda un par"
+        " de minutos, así que la última línea se queda en pantalla "
+        "hasta que regreses, aunque esto esté apagado.",
+    "app.settings.length": "Qué tanto dice Mati",
+    "app.settings.length_brief": "Breve, unos 22 s",
+    "app.settings.length_normal": "Normal, unos 32 s",
+    "app.settings.length_thorough": "A detalle, más lento",
+    "app.settings.length_hint":
+        "Las respuestas cortas llegan antes: unos 20 segundos en vez de"
+        " un minuto. Lo que más tarda es el largo de la respuesta.",
+    "app.settings.speak": "Leer las respuestas en voz alta",
+    "app.settings.pace": "Velocidad de la voz",
+    "app.settings.pace_unhurried": "Sin prisa",
+    "app.settings.pace_normal": "Normal",
+    "app.settings.pace_brisk": "Ágil",
+    "app.settings.pace_quick": "Rápida",
+    "app.voice": "Voz",
+    "app.voice.hint":
+        "Se genera en esta Mac; nada de lo que oyes sale de ella.",
+    "app.voice.add": "Agregar una voz",
+    "app.voice.add_hint":
+        "Un archivo de voz .safetensors que esté en esta Mac.",
+    "app.choose": "Elegir…",
+    "app.voice.remove_hint":
+        "Solo la copia que se guarda aquí; tu archivo se queda donde está.",
+    "app.remove": "Quitar",
+    "app.settings.name": "Nombre",
+    "app.settings.country": "País",
+    "app.settings.country_hint":
+        "Define las unidades y qué servicios están activos.",
+    "app.country.MX": "México",
+    "app.country.US": "Estados Unidos",
+    "app.settings.avatar": "Avatar",
+    "app.settings.avatar_on": "Animado",
+    "app.settings.avatar_still": "Imagen fija",
+    "app.settings.avatar_off": "Apagado",
+    "app.folders": "Carpetas de archivos",
+    "app.folders.hint":
+        "Carpetas con tus propias películas, música y grabaciones. "
+        "{name} las lee cuando se lo pides y no copia nada.",
+    "app.folders.add": "Agregar una carpeta",
+
+    # connecting another model
+    "app.connect.title": "Conectar otro modelo",
+    "app.connect.hint":
+        "{name} se puede conectar con casi todos los modelos conocidos."
+        " Si hace falta una clave, se guarda cifrada en esta Mac.",
+    "app.connect.kind": "Tipo",
+    "app.connect.openai": "Compatible con OpenAI",
+    "app.connect.address": "Dirección",
+    "app.connect.address_hint": "la dirección que te da el modelo",
+    "app.connect.model": "Modelo",
+    "app.connect.model_hint": "el nombre del modelo en ese servicio",
+    "app.connect.label": "Ponle nombre",
+    "app.connect.label_hint": "opcional",
+    "app.connect.key": "Clave de API",
+    "app.connect.key_hint": "no hace falta si el servidor está en esta Mac",
+    "app.connect.warn_title": "Antes de conectarte a un modelo en internet",
+    "app.connect.warn":
+        "Cada vez que hablas, ese modelo recibe todo lo que recibe "
+        "{name}: tus recuerdos, tu perfil y la conversación de hoy. "
+        "{name} también lo usa por su cuenta cuando no estás, para "
+        "estudiar, para sus propias preguntas y para la reflexión de la"
+        " noche, y el servicio te puede cobrar cada una de esas veces. "
+        "Lo que recibe queda bajo los términos de ese servicio, no los "
+        "de {name}.",
+    "app.connect.understood": "Entiendo",
+    "app.connect.go": "Conectar",
+
+    # talking
+    "app.tap": "toca para cerrar",
+    "app.unreachable":
+        "No logro conectarme con Mati. ¿Está corriendo el servidor?",
+    "app.error_status": "Mati contestó con un error ({status}).",
+    "app.error": "Algo salió mal: {error}",
+    "app.stopped_early": "La respuesta se cortó antes de terminar.",
+    "app.taken": "Mati ya está abierto en otra ventana.",
+    "app.waking": "Despertando.",
+    "app.here": "Aquí estoy.",
+    "app.mac_only": "Solo en una Mac.",
+
+    # what happened in a turn, in the terminal
+    "app.fired.weather_shown": "consultó el clima",
+    "app.fired.money_shown": "consultó los presupuestos",
+    "app.fired.directions_shown": "explicó cómo llegar a un lugar",
+    "app.fired.films_offered": "ofreció películas de licencia abierta",
+    "app.fired.events_off": "no pudo buscar eventos",
+    "app.fired.library_shown": "revisó el librero",
+    "app.fired.report_shown": "dio el reporte de la mañana",
+    "app.fired.world_shown": "leyó las noticias",
+    "app.fired.about_self": "habló de sí mismo",
+    "app.fired.correcting": "aceptó una corrección",
+    "app.fired.challenging": "cuestionó algo",
+    "app.fired.interrupted": "fue interrumpido",
+    "app.fired.delivered": "sacó un tema que tenía pendiente",
+    "app.fired.will_research": "lo va a investigar",
+    "app.fired.reminder_at": "puso un recordatorio",
+    "app.record.empty": "Todavía no hay nada en esta sesión.",
+    "app.record.shaped": "qué influyó en esto",
+    "app.record.held": "guardado",
+    "app.record.surfaced_one": "{count} recuerdo salió a flote",
+    "app.record.surfaced_many": "{count} recuerdos salieron a flote",
+    "app.record.by_name": "recordados por nombre: {count}",
+    "app.record.settled": "se estabilizó en {value}",
+    "app.record.counted":
+        "los contó el servidor; para nombrar cada recuerdo hace falta "
+        "una función que todavía no existe",
+
+    # notifications
+    "app.notify.none":
+        "Este navegador no tiene notificaciones. De todos modos, la "
+        "respuesta se queda en pantalla hasta que regreses.",
+    "app.notify.blocked":
+        "Tu navegador está bloqueando las notificaciones de esta "
+        "página. Permítelas en la configuración del sitio y vuelve a "
+        "activar esto. De cualquier forma, la respuesta se queda en "
+        "pantalla.",
+    "app.notify.when": "Solo cuando estés viendo otra cosa.",
+    "app.notify.answered": "Mati contestó.",
+
+    # the voices
+    "app.voice.too_large":
+        "Ese archivo es mucho más grande que un archivo de voz.",
+    "app.voice.trying": "Probando {file}…",
+    "app.voice.not_added": "No se pudo agregar ese archivo.",
+    "app.voice.not_read": "No se pudo leer ese archivo.",
+    "app.voice.remove_named": "Quitar {voice}",
+    "app.voice.natural": "Naturales",
+    "app.voice.add_item": "Agregar una voz…",
+    "app.voice.mac": "Esta Mac",
+
+    # commands, while they run
+    "app.sleep.doing": "Durmiéndose…",
+    "app.wake.doing": "Despertando…",
+    "app.restart.doing": "Reiniciando…",
+    "app.restart.gone":
+        "Reiniciando. Va a volver a contestar en unos dos minutos.",
+    "app.command.done": "Listo.",
+    "app.command.failed": "No funcionó.",
+    "app.command.no_answer": "Mati no contesta.",
+    "app.command.run": "{cost}\n\n¿Lo hago?",
+    "app.not_reached": "Eso no le llegó a Mati.",
+    "app.server_not_reached": "Eso no llegó al servidor.",
+    "app.server_silent": "El servidor no contestó.",
+
+    # the library, as it changes
+    "app.library.empty": "Todavía no ha leído nada.",
+    "app.library.reference": "enciclopedia, {size} MB",
+    "app.library.work": "{count} pasajes",
+    "app.library.work_archived": "{count} pasajes · en archivo",
+    "app.library.reshelf": "Regresar al librero",
+    "app.library.deshelve": "Eliminar",
+    "app.library.archive": "Archivar",
+    "app.library.silent": "La biblioteca no contestó.",
+    "app.library.left": "Se quedó como estaba.",
+    "app.library.deleted": "Pasajes eliminados: {count}.",
+    "app.library.restored": "Pasajes de regreso en el librero: {count}.",
+    "app.library.archived": "Pasajes archivados: {count}.",
+    "app.library.pasted": "texto pegado",
+    "app.library.nothing": "Todavía no hay nada que leer.",
+    "app.library.queueing": "Poniéndolo en la fila…",
+    "app.library.queued":
+        "Pasajes en la fila: {count}. Son unos {minutes} minutos de lectura.",
+
+    # the model menu
+    "app.model.remote":
+        "Abrir la terminal. Está contestando un modelo en internet",
+    "app.model.local": "Abrir la terminal. El modelo está en esta Mac",
+    "app.model.standing_in": "{line}. Está de suplente, porque: {reason}",
+    "app.model.silent": "El servidor no contesta.",
+    "app.model.on_mac": "En esta Mac",
+    "app.model.tight": "{size} GB, muy justo aquí",
+    "app.model.delete": "eliminar",
+    "app.model.delete_title": "Lo manda al Basurero",
+    "app.model.delete_label": "Eliminar {model}",
+    "app.model.none": "Todavía no hay modelos en Ollama.",
+    "app.model.others": "Otros modelos",
+    "app.model.internet": "internet",
+    "app.model.network": "esta red",
+    "app.model.no_key": "internet, sin clave",
+    "app.model.remove_label": "Quitar {model}",
+    "app.model.connect_another": "Conectar otro modelo…",
+    "app.model.licence":
+        "{model}: {licence}\n\n"
+        "{text}\n\n"
+        "La licencia completa: {link}\n\n"
+        "¿Aceptas sus términos?",
+    "app.model.remote_warning":
+        "Cada vez que hablas, un modelo en internet recibe todo lo que "
+        "recibe {name}: tus recuerdos, tu perfil y la conversación de "
+        "hoy. {name} también lo usa por su cuenta cuando no estás, para"
+        " estudiar, para sus propias preguntas y para la reflexión de "
+        "la noche, y el servicio te puede cobrar cada una de esas "
+        "veces. Lo que recibe queda bajo los términos de ese servicio, "
+        "no los de {name}.\n\n"
+        "¿Conectar?",
+    "app.model.switching": "Cambiando…",
+    "app.model.unusable": "No se pudo usar ese modelo.",
+    "app.model.delete_ask":
+        "¿Eliminar {model}?\n\n"
+        "Se va al Basurero. {name} no podrá volver a usarlo, a menos "
+        "que lo saques del Basurero o lo descargues otra vez.",
+    "app.model.delete_ask_size":
+        "¿Eliminar {model}?\n\n"
+        "Se va al Basurero ({size} GB, que se liberan cuando lo "
+        "vacías). {name} no podrá volver a usarlo, a menos que lo "
+        "saques del Basurero o lo descargues otra vez.",
+    "app.model.not_moved": "No se pudo mover ese modelo.",
+    "app.model.forget_ask": "¿Quitar {model} y su clave?",
+    "app.connect.model_claude": "por ejemplo: claude-haiku-5-5",
+    "app.connect.key_claude": "tu clave de API de Anthropic",
+    "app.connect.tick":
+        "Primero lee la advertencia de arriba y marca “Entiendo”.",
+    "app.connect.checking": "Revisando la conexión…",
+    "app.connect.failed": "No se pudo conectar.",
+    "app.connect.connected":
+        "Conectado. Empieza a contestar en la siguiente respuesta.",
+    "app.connect.added": "Se agregó, pero todavía no se puede usar: {reason}",
+
+    # the encyclopedia
+    "app.encyclopedia.ready": "Lista: {files}",
+    "app.encyclopedia.found": "Está, pero todavía no se abre: {files}",
+    "app.encyclopedia.no_program":
+        "Hace falta instalar kiwix-serve. Es opcional; una vez lista, "
+        "nada sale a internet.",
+    "app.encyclopedia.no_files":
+        "No hay archivos .zim en {folder}. Las versiones por tema son "
+        "pequeñas: la de matemáticas pesa 56 MB.",
+    "app.encyclopedia.folder": "la carpeta",
+    "app.encyclopedia.failed": "No se pudo revisar.",
+
+    # the person's own files
+    "app.folders.sound_one": "{count} archivo de audio",
+    "app.folders.sound_many": "{count} archivos de audio",
+    "app.folders.video_one": "{count} video",
+    "app.folders.video_many": "{count} videos",
+    "app.folders.other": "{count} que no se pueden reproducir aquí",
+    "app.folders.nothing": "Aquí no hay nada que se pueda reproducir",
+    "app.folders.provided": "{line} · incluida para empezar",
+    "app.samples": "Muestras",
+    "app.samples.fetching": "Descargando… son unos {size} MB.",
+    "app.samples.failed": "No se pudieron descargar ({error}).",
+    "app.samples.offer":
+        "Una caricatura de Popeye y la Sinfonía n.º 40 de Mozart, para "
+        "empezar. Son unos {size} MB.",
+    "app.try_again": "Intentar otra vez",
+    "app.samples.get": "Descargar",
+    "app.folders.own": "Usar tu propia carpeta",
+    "app.folders.capped": "Solo se leen los primeros 20,000 archivos.",
+    "app.folders.choose": "Elige una carpeta en la ventana que se abre.",
+    "app.media.failed": "No se pudieron leer tus carpetas.",
+    "app.media.no_play": "{place} · no se puede reproducir aquí",
+    "app.media.found": "Encontrados: {count}.",
+    "app.media.choose": "Elige uno para reproducirlo.",
+    "app.media.no_match": "Nada coincide.",
+    "app.media.empty":
+        "Todavía no hay nada. Agrega una carpeta en Configuración → "
+        "Carpetas de archivos.",
+
+    # what is playing
+    "app.playing.music": "Música",
+    "app.playing.podcast": "Podcast",
+    "app.playing.radio": "Radio",
+    "app.playing.tuning": "Sintonizando",
+    "app.playing.paused": "En pausa",
+    "app.playing.not_started": "No arrancó: {reason}",
+    "app.presets": "Favoritas",
+    "app.station_unnamed": "(sin nombre)",
+    "app.film.muted": "sin sonido, para que siga la radio",
+
+    # the microphone
+    "app.entry.type_only": "Escribe algo",
+    "app.mic.opening": "Abriendo el micrófono…",
+    "app.mic.denied":
+        "Esta página no tiene permiso para usar el micrófono. Safari › "
+        "Configuración de este sitio web › Micrófono.",
+    "app.mic.none": "No hay ningún micrófono para escucharte.",
+    "app.mic.ready":
+        "El micrófono está listo. Mantén presionada la barra "
+        "espaciadora mientras hablas.",
+    "app.mic.no_record": "Este navegador no puede grabar aquí.",
+    "app.mic.listening":
+        "Te escucho… suelta la barra espaciadora cuando termines",
+    "app.mic.writing": "Escribiendo lo que dijiste…",
+    "app.mic.no_recognizer":
+        "No logré conectarme con el reconocimiento de voz.",
+    "app.mic.nothing":
+        "No alcancé a oír nada. Mantén presionada la barra espaciadora "
+        "y habla.",
+    "app.mic.recognition_denied":
+        "Listening no tiene permiso para usar el reconocimiento de voz."
+        " Configuración del Sistema › Privacidad y seguridad › "
+        "Reconocimiento de voz.",
+    "app.mic.not_written": "No se pudo escribir lo que dijiste.",
+
+    # opening the memories
+    "app.unlock.open": "Recuerdos abiertos.",
+    "app.unlock.type_phrase":
+        "Los recuerdos están bajo llave. Escribe la frase de "
+        "recuperación para abrirlos.",
+    "app.unlock.too_many":
+        "Demasiados intentos. Espera un minuto y vuelve a intentar.",
+    "app.unlock.wrong": "Esa frase no los abrió.",
+    "app.unlock.still":
+        "Siguen bajo llave. Intenta otra vez o escribe la frase de "
+        "recuperación.",
 }
 
 ANSWERS = {

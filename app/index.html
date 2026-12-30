@@ -470,7 +470,7 @@
      off mid-sentence. */
   .subs.held { pointer-events: auto; cursor: pointer; }
   .subs.held .sub::after {
-    content: "tap to dismiss";
+    content: "{{app.tap}}";
     display: block; margin-top: .55rem;
     font: 500 .6rem/1.4 var(--mono); letter-spacing: .09em;
     text-transform: uppercase; color: var(--label-3);
@@ -570,6 +570,9 @@
   .switchrow { display:flex; align-items:center; justify-content:space-between;
                gap:14px; padding:14px 18px; min-height:var(--tap);
                border-top:0.5px solid var(--separator); }
+  /* A field gives way before the sheet scrolls sideways: labels are longer in
+     some languages than in others. */
+  .switchrow > input.pick, .switchrow > select.pick { min-width:0; }
   .switch { position: relative; width: 51px; height: 31px; flex: none; }
   .switch input { position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; }
   /* ⚠️ THE PAINTED PARTS MUST NOT EAT THE CLICK. `.switch input` is the real
@@ -700,12 +703,12 @@
              model's NAME opens the terminal, the ARROW changes the model.
              Shown when the terminal is switched on, as the button was. -->
         <div class="modelsplit" id="toTerm" role="group"
-             aria-label="Model and terminal" hidden>
+             aria-label="{{app.model_group}}" hidden>
           <button class="ms-name" id="modelName" type="button"
-                  title="Open the terminal">model</button>
+                  title="{{app.open_terminal}}">{{app.model_unnamed}}</button>
           <button class="ms-arrow" id="modelArrow" type="button"
                   aria-haspopup="menu" aria-expanded="false"
-                  aria-label="Change the model" title="Change the model"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                  aria-label="{{app.change_model}}" title="{{app.change_model}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
           <div class="ms-menu" id="modelMenu" role="menu" hidden></div>
         </div>
         <!-- ⚠️ COMMANDS ARE NOT SETTINGS. A setting is what Mati is like
@@ -717,11 +720,11 @@
              Mati has read is an ordinary task, not an inspection of the
              mechanism. -->
         <button class="icon-btn" id="openLibrary" type="button"
-                aria-label="Library" title="Library"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 4v16M9.5 4v16M14 5l4.5 15"/></svg></button>
+                aria-label="{{app.library}}" title="{{app.library}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 4v16M9.5 4v16M14 5l4.5 15"/></svg></button>
         <button class="icon-btn" id="openCommands" type="button"
-                aria-label="Commands" title="Commands"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg></button>
+                aria-label="{{app.commands}}" title="{{app.commands}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg></button>
         <button class="icon-btn" id="openSettings" type="button"
-                aria-label="Settings" title="Settings"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M4.3 4.3l1.9 1.9M17.8 17.8l1.9 1.9M2.6 12h2.6M18.8 12h2.6M4.3 19.7l1.9-1.9M17.8 6.2l1.9-1.9"/></svg></button>
+                aria-label="{{app.settings}}" title="{{app.settings}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.6M12 18.8v2.6M4.3 4.3l1.9 1.9M17.8 17.8l1.9 1.9M2.6 12h2.6M18.8 12h2.6M4.3 19.7l1.9-1.9M17.8 6.2l1.9-1.9"/></svg></button>
       </div>
 
       <div class="main">
@@ -739,14 +742,14 @@
                    requests the page itself in some browsers, and the still is
                    dead weight in the common case. `applyAvatar` sets it. -->
               <img id="avatarStill" alt="" aria-hidden="true">
-              <span id="avatarFallback">axolotl</span>
+              <span id="avatarFallback">{{app.axolotl}}</span>
             </div>
           <!-- ⚠️ ONLY AFTER A LONG WAIT. A turn takes ~110s and the avatar
                alone cannot say whether that is work or a hang. Shown at 15s
                of thinking and cleared the moment the state changes — see
                `setState`, which is the only place state is set. -->
           <p class="patience" id="patience" role="status" aria-live="polite"
-             hidden>Still thinking… please wait.</p>
+             hidden>{{app.patience}}</p>
 
 
           <!-- ⚠️ WHAT IS PLAYING, AND HOW TO STOP IT. The player lives inside
@@ -761,9 +764,9 @@
                so Play can bring it back; Stop is off, and the presets go with
                it. The X on the presets list reaches the same place. -->
           <div class="np-controls" id="npControls" hidden>
-            <button class="np-btn" id="npPlay" type="button" aria-label="Play"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
-            <button class="np-btn" id="npPause" type="button" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg></button>
-            <button class="np-btn" id="npStop" type="button" aria-label="Stop"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
+            <button class="np-btn" id="npPlay" type="button" aria-label="{{app.play}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+            <button class="np-btn" id="npPause" type="button" aria-label="{{app.pause}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg></button>
+            <button class="np-btn" id="npStop" type="button" aria-label="{{app.stop}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></button>
           </div>
 
         </div>
@@ -777,7 +780,7 @@
              Structured replies land here instead and stay until dismissed. -->
         <div class="doc" id="doc" hidden>
           <button class="close" id="docClose" type="button"
-                  aria-label="Dismiss">✕</button>
+                  aria-label="{{app.dismiss}}">✕</button>
           <pre id="docBody"></pre>
         </div>
       </div>
@@ -788,11 +791,11 @@
            from what the spoken commands mean. Typing still works and is
            the fallback, exactly as before. -->
       <section class="stations" id="stations" hidden
-               aria-label="Stations found">
+               aria-label="{{app.stations_found}}">
         <div class="st-head">
-          <span id="stHeadLabel">Stations</span>
+          <span id="stHeadLabel">{{app.stations}}</span>
           <button class="st-close" id="stClose" type="button"
-                  aria-label="Close stations">&times;</button>
+                  aria-label="{{app.stations_close}}">&times;</button>
         </div>
         <ol id="stList"></ol>
       </section>
@@ -800,49 +803,49 @@
       <!-- ⚠️ SHOWN ONLY WHILE THE MEMORIES ARE LOCKED. Locked, Mati reads
            nothing it holds and keeps nothing it is told; without this the
            only sign is an assistant that forgets, with no reason given. -->
-      <form class="unlock" id="unlock" hidden aria-label="Unlock memories">
-        <span class="un-text" id="unlockText">Memories are locked.</span>
+      <form class="unlock" id="unlock" hidden aria-label="{{app.unlock.form}}">
+        <span class="un-text" id="unlockText">{{app.unlock.locked}}</span>
         <input id="unlockPhrase" type="password"
-               placeholder="Recovery passphrase"
-               aria-label="Recovery passphrase" autocomplete="off">
-        <button class="un-btn" id="unlockGo" type="submit">Unlock</button>
+               placeholder="{{app.unlock.phrase}}"
+               aria-label="{{app.unlock.phrase}}" autocomplete="off">
+        <button class="un-btn" id="unlockGo" type="submit">{{app.unlock.go}}</button>
         <button class="un-btn" id="unlockRetry" type="button"
-                hidden>Use Touch ID</button>
+                hidden>{{app.unlock.touch_id}}</button>
       </form>
 
       <form class="composer" id="composer">
-        <input id="entry" placeholder="type or hold SPACEBAR to speak" aria-label="Message"
+        <input id="entry" placeholder="{{app.entry.hint}}" aria-label="{{app.entry.label}}"
                autocomplete="off">
-        <button class="send" type="submit" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+        <button class="send" type="submit" aria-label="{{app.send}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </form>
     </section>
 
     <!-- ── Terminal ──────────────────────────────────────────────────────── -->
-    <section class="face back" aria-label="Terminal">
+    <section class="face back" aria-label="{{app.terminal}}">
       <!-- ⚠️ THE WAY BACK IS AT THE TOP LEFT, where a way back is looked
            for. It was "Done" at the right, which read as finishing
            something rather than leaving the terminal. -->
       <div class="nav back-left">
         <button class="icon-btn" id="toMati" type="button"
-                aria-label="Back to Mati">Back</button>
-        <h1>Terminal</h1>
+                aria-label="{{app.back_label}}">{{app.back}}</button>
+        <h1>{{app.terminal}}</h1>
       </div>
       <div class="term">
         <!-- ⚠️ FIELD AND MODEL COMMANDS. Sleep, wake, rest and restart live
              on the Mati side — they are things a person does to their
              assistant. These touch the MECHANISM, which is why they are here
              behind the terminal switch rather than in the app. -->
-        <h2>Field</h2>
+        <h2>{{app.field}}</h2>
         <div class="librow" id="fieldCmds">
-          <button class="pick" data-cmd="/dream" data-cost="Dreaming — a few minutes of idle work.">Dream now</button>
-          <button class="pick" data-cmd="/study_now" data-cost="Studying — about 30 seconds a passage.">Study now</button>
-          <button class="pick" data-cmd="/reindex" data-cost="Reindexing re-addresses the working set. Minutes, and it holds the field throughout.">Reindex</button>
-          <button class="pick" data-cmd="/pack" data-cost="Packing writes everything to disk. Safe any time.">Pack</button>
+          <button class="pick" data-cmd="/dream" data-cost="{{app.field.dream_cost}}">{{app.field.dream}}</button>
+          <button class="pick" data-cmd="/study_now" data-cost="{{app.field.study_cost}}">{{app.field.study}}</button>
+          <button class="pick" data-cmd="/reindex" data-cost="{{app.field.reindex_cost}}">{{app.field.reindex}}</button>
+          <button class="pick" data-cmd="/pack" data-cost="{{app.field.pack_cost}}">{{app.field.pack}}</button>
         </div>
         <!-- The model is chosen with the arrow beside its name, on the front;
              a change takes effect from the next reply. -->
         <p class="hint" id="cmdOut"></p>
-        <h2>The record — what was said, and what it was composed with</h2>
+        <h2>{{app.record}}</h2>
         <div id="origins"></div>
       </div>
     </section>
@@ -857,105 +860,98 @@
      terminal a drawer of unrelated panels.
      ⚠️ A CATALOGUE, NOT A READER. It never prints a studied passage; Mati
      quotes in an answer, you do not browse the text. -->
-<aside class="drawer" id="library" aria-label="Library" hidden>
+<aside class="drawer" id="library" aria-label="{{app.library}}" hidden>
   <div class="nav">
-    <h1>Library</h1>
+    <h1>{{app.library}}</h1>
     <button class="icon-btn" id="closeLibrary" type="button"
-            aria-label="Close library">Done</button>
+            aria-label="{{app.library.close}}">{{app.done}}</button>
   </div>
   <div class="term">
-    <h2>What Mati has read</h2>
+    <h2>{{app.library.read}}</h2>
     <div id="libWorks" class="liblist">…</div>
-    <h2>Give Mati something to read</h2>
+    <h2>{{app.library.give}}</h2>
     <div class="librow">
       <input type="file" id="libFile" accept=".txt,.md,text/plain">
-      <button class="pick" id="libAdd" type="button">Add</button>
+      <button class="pick" id="libAdd" type="button">{{app.library.add}}</button>
     </div>
-    <textarea id="libPaste" rows="3" placeholder="…or paste text here"></textarea>
-    <p class="hint" id="libSaid">Plain text. It says how long studying will
-      take before anything starts.</p>
+    <textarea id="libPaste" rows="3" placeholder="{{app.library.paste}}"></textarea>
+    <p class="hint" id="libSaid">{{app.library.hint}}</p>
   </div>
 </aside>
 
-<div class="film" id="film" role="region" aria-label="Film">
+<div class="film" id="film" role="region" aria-label="{{app.film}}">
   <div class="film-bar">
     <div class="credit" id="filmCredit"></div>
-    <button class="close" id="filmClose" type="button" aria-label="Close">✕</button>
+    <button class="close" id="filmClose" type="button" aria-label="{{app.close}}">✕</button>
   </div>
   <video id="filmVideo" controls playsinline></video>
 </div>
 <dialog class="sheet" id="commands">
   <header>
-    <h2>Commands</h2>
-    <p class="hint">Things to do now, not preferences. Each says what it
-      costs before you choose it.</p>
+    <h2>{{app.commands}}</h2>
+    <p class="hint">{{app.commands.hint}}</p>
   </header>
 
   <!-- ⚠️ SLEEP KEEPS THE FIELD. It is the night — consolidate, dream, still
        answer if spoken to — and never the handoff to the pro terminal. -->
   <div class="switchrow">
-    <span><label>Sleep</label>
-      <p class="hint">Keeps the field, consolidates the day, and dreams. Still
-        answers if you speak to it.</p></span>
-    <button class="pick" id="cmdSleep" type="button">Sleep</button>
+    <span><label>{{app.sleep}}</label>
+      <p class="hint">{{app.sleep.hint}}</p></span>
+    <button class="pick" id="cmdSleep" type="button">{{app.sleep}}</button>
   </div>
 
   <div class="switchrow">
-    <span><label>Wake</label>
-      <p class="hint">Ends a sleep. If the field was handed to the terminal,
-        picks it back up — about two minutes.</p></span>
-    <button class="pick" id="cmdWake" type="button">Wake</button>
+    <span><label>{{app.wake}}</label>
+      <p class="hint">{{app.wake.hint}}</p></span>
+    <button class="pick" id="cmdWake" type="button">{{app.wake}}</button>
   </div>
 
   <div class="switchrow">
     <!-- ⚠️ THE COST IS STATED BECAUSE IT IS NOT INSTANT. A button that
          looks immediate and takes two minutes reads as broken. -->
-    <span><label>Restart Mati</label>
-      <p class="hint">Saves first, then starts fresh. About two minutes
-        before it answers again.</p></span>
-    <button class="pick" id="cmdRestart" type="button">Restart</button>
+    <span><label>{{app.restart.label}}</label>
+      <p class="hint">{{app.restart.hint}}</p></span>
+    <button class="pick" id="cmdRestart" type="button">{{app.restart}}</button>
   </div>
 
   <div class="switchrow">
-    <span><label>Your media</label>
-      <p class="hint">A film, song or recording from your media
-        folders.</p></span>
-    <button class="pick" id="cmdMedia" type="button">Open…</button>
+    <span><label>{{app.media}}</label>
+      <p class="hint">{{app.media.hint}}</p></span>
+    <button class="pick" id="cmdMedia" type="button">{{app.media.open}}</button>
   </div>
 
   <div class="switchrow">
     <!-- ⚠️ A STATUS ROW, NOT A SWITCH. There is nothing here to turn on:
          this needs a program and a file the person installs themselves, so
          the honest control is one that reports what is missing. -->
-    <span><label>Encyclopedia</label>
-      <p class="hint" id="encSays">Checking…</p></span>
-    <button class="pick" id="cmdEnc" type="button">Check</button>
+    <span><label>{{app.encyclopedia}}</label>
+      <p class="hint" id="encSays">{{app.checking}}</p></span>
+    <button class="pick" id="cmdEnc" type="button">{{app.check}}</button>
   </div>
 
   <p class="hint" id="cmdSaid" style="padding:12px 18px"></p>
-  <footer><button class="done cancel" id="cancelCommands" type="button">Cancel</button><button class="done" id="closeCommands" type="button">Done</button></footer>
+  <footer><button class="done cancel" id="cancelCommands" type="button">{{app.cancel}}</button><button class="done" id="closeCommands" type="button">{{app.done}}</button></footer>
 </dialog>
 
 <dialog class="sheet" id="mediaSheet">
   <header>
-    <h2>Your media</h2>
-    <p class="hint" id="mediaSays">Reading your folders…</p>
+    <h2>{{app.media}}</h2>
+    <p class="hint" id="mediaSays">{{app.media.reading}}</p>
   </header>
   <input id="mediaFind" class="pick mf-search" type="search"
-         placeholder="Find" autocomplete="off" spellcheck="false"
-         aria-label="Find in your media">
+         placeholder="{{app.media.find}}" autocomplete="off" spellcheck="false"
+         aria-label="{{app.media.find_label}}">
   <ul class="mf-files" id="mediaFiles"></ul>
-  <footer><button class="done" id="closeMedia" type="button">Done</button></footer>
+  <footer><button class="done" id="closeMedia" type="button">{{app.done}}</button></footer>
 </dialog>
 
 <dialog class="sheet" id="settings">
   <header>
-    <h2>Settings</h2>
-    <p class="hint">The terminal keeps the transcript and shows where each
-      answer came from. It is off until you ask for it.</p>
+    <h2>{{app.settings}}</h2>
+    <p class="hint">{{app.settings.hint}}</p>
   </header>
   <div class="switchrow">
-    <label for="termOn">Show terminal<span id="macOnly" class="onlymac"></span></label>
+    <label for="termOn">{{app.settings.terminal}}<span id="macOnly" class="onlymac"></span></label>
     <span class="switch">
       <input type="checkbox" id="termOn">
       <span class="track"></span><span class="knob"></span>
@@ -963,39 +959,36 @@
   </div>
   <!-- ⚠️ OFF UNTIL ASKED FOR, like everything else here that can interrupt. -->
   <div class="switchrow">
-    <label for="notifyOn">Notify me when Mati answers</label>
+    <label for="notifyOn">{{app.settings.notify}}</label>
     <span class="switch">
       <input type="checkbox" id="notifyOn">
       <span class="track"></span><span class="knob"></span>
     </span>
   </div>
-  <p class="hint" id="notifyWhy">Only when you are looking elsewhere. An answer
-    takes a couple of minutes, so the last line is held on screen until you
-    come back whether or not this is on.</p>
+  <p class="hint" id="notifyWhy">{{app.settings.notify_hint}}</p>
 
   <!-- ⚠️ MATI'S OWN SETTINGS, in the one place a person already looks. These
        change what Mati DOES, as distinct from what the page shows. -->
   <h2 class="sect">Mati</h2>
 
   <div class="switchrow">
-    <label for="replyLen">How much Mati says</label>
+    <label for="replyLen">{{app.settings.length}}</label>
     <select id="replyLen" class="pick">
       <!-- ⚠️ BRIEF IS SELECTED BY DEFAULT. Reply length IS latency on a 3B,
            so the untouched default should be the fast one. The seconds are in
            the labels because the trade is the whole point and hiding it would
            be dishonest. -->
-      <option value="brief" selected>Brief — fastest, about 22s</option>
-      <option value="normal">Normal — about 32s</option>
-      <option value="thorough">Thorough — slowest</option>
+      <option value="brief" selected>{{app.settings.length_brief}}</option>
+      <option value="normal">{{app.settings.length_normal}}</option>
+      <option value="thorough">{{app.settings.length_thorough}}</option>
     </select>
   </div>
   <!-- ⚠️ THE SECONDS ARE SHOWN BECAUSE THE TRADE IS THE WHOLE POINT: reply
        length IS latency on a 3B, and hiding that would be dishonest. -->
-  <p class="hint">Shorter answers arrive sooner — roughly 20 seconds against a
-    minute. Reply length is most of the wait.</p>
+  <p class="hint">{{app.settings.length_hint}}</p>
 
   <div class="switchrow">
-    <label for="voiceOn">Speak answers aloud</label>
+    <label for="voiceOn">{{app.settings.speak}}</label>
     <span class="switch">
       <input type="checkbox" id="voiceOn">
       <span class="track"></span><span class="knob"></span>
@@ -1006,43 +999,41 @@
     <!-- ⚠️ THE PACE OF THE VOICE IS ALSO THE PACE OF THE TEXT. When Mati
          speaks, each sentence appears as the voice reaches it, so this sets
          how fast the whole answer arrives — not just how fast it sounds. -->
-    <label for="voiceRate">Speaking pace</label>
+    <label for="voiceRate">{{app.settings.pace}}</label>
     <select id="voiceRate" class="pick">
-      <option value="150">Unhurried</option>
-      <option value="175" selected>Normal</option>
-      <option value="210">Brisk</option>
-      <option value="250">Quick</option>
+      <option value="150">{{app.settings.pace_unhurried}}</option>
+      <option value="175" selected>{{app.settings.pace_normal}}</option>
+      <option value="210">{{app.settings.pace_brisk}}</option>
+      <option value="250">{{app.settings.pace_quick}}</option>
     </select>
   </div>
 
   <div class="switchrow">
     <!-- The voice Mati reads replies in. Agreeing to be spoken to stores
          `voice_name`; this is where it is chosen. -->
-    <span><label for="voiceName">Voice</label>
-      <p class="hint" id="voiceSaid">Made on this Mac; nothing you hear
-        leaves it.</p></span>
+    <span><label for="voiceName">{{app.voice}}</label>
+      <p class="hint" id="voiceSaid">{{app.voice.hint}}</p></span>
     <select id="voiceName" class="pick"></select>
     <input type="file" id="voiceFile" accept=".safetensors" hidden>
   </div>
 
   <div class="switchrow" id="voiceAddRow" hidden>
-    <span><label for="voiceAdd">Add a voice</label>
-      <p class="hint">A .safetensors voice file on this Mac.</p></span>
-    <button class="pick" id="voiceAdd" type="button">Choose…</button>
+    <span><label for="voiceAdd">{{app.voice.add}}</label>
+      <p class="hint">{{app.voice.add_hint}}</p></span>
+    <button class="pick" id="voiceAdd" type="button">{{app.choose}}</button>
   </div>
 
   <div class="switchrow" id="voiceMineRow" hidden>
-    <span><label>Remove <span id="voiceMineName">this voice</span></label>
-      <p class="hint">Only the copy kept here; your file stays where it
-        is.</p></span>
-    <button class="pick" id="voiceRemove" type="button">Remove</button>
+    <span><label id="voiceMineLabel"></label>
+      <p class="hint">{{app.voice.remove_hint}}</p></span>
+    <button class="pick" id="voiceRemove" type="button">{{app.remove}}</button>
   </div>
 
   <div class="switchrow">
     <!-- ⚠️ THE ASSISTANT'S NAME, NOT THE APP'S. The placeholder carries that
          distinction because it is the one thing people will get wrong: the
          app, the commands and the docs stay "Mati" whatever is typed here. -->
-    <label for="assistantName">Name</label>
+    <label for="assistantName">{{app.settings.name}}</label>
     <input id="assistantName" class="pick" type="text" maxlength="32"
            placeholder="Mati" autocomplete="off" spellcheck="false">
   </div>
@@ -1050,35 +1041,33 @@
   <div class="switchrow">
     <!-- Where the person lives, apart from the language they read. The server
          sends the country in force, so this always shows a real one. -->
-    <span><label for="country">Country</label>
-      <p class="hint">Sets the units, and which services are on.</p></span>
+    <span><label for="country">{{app.settings.country}}</label>
+      <p class="hint">{{app.settings.country_hint}}</p></span>
     <select id="country" class="pick">
-      <option value="MX" selected>Mexico</option>
-      <option value="US">United States</option>
+      <option value="MX" selected>{{app.country.MX}}</option>
+      <option value="US">{{app.country.US}}</option>
     </select>
   </div>
 
   <div class="switchrow">
-    <label for="avatarMode">Avatar</label>
+    <label for="avatarMode">{{app.settings.avatar}}</label>
     <select id="avatarMode" class="pick">
-      <option value="on" selected>Animated</option>
-      <option value="still">Still frame</option>
-      <option value="off">Off</option>
+      <option value="on" selected>{{app.settings.avatar_on}}</option>
+      <option value="still">{{app.settings.avatar_still}}</option>
+      <option value="off">{{app.settings.avatar_off}}</option>
     </select>
   </div>
 
-  <h2 class="sect">Media folders</h2>
-  <p class="hint">Folders of your own films, music and recordings.
-    <span class="aname">Mati</span> reads them when you ask and copies
-    nothing.</p>
+  <h2 class="sect">{{app.folders}}</h2>
+  <p class="hint">{{app.folders.hint}}</p>
   <ul class="mf-list" id="mfList"></ul>
   <div class="switchrow">
-    <span><label for="mfChoose" id="mfChooseLabel">Add a folder</label>
+    <span><label for="mfChoose" id="mfChooseLabel">{{app.folders.add}}</label>
       <p class="hint" id="mfSaid"></p></span>
-    <button class="pick" id="mfChoose" type="button">Choose…</button>
+    <button class="pick" id="mfChoose" type="button">{{app.choose}}</button>
   </div>
 
-  <footer><button class="done cancel" id="cancelSettings" type="button">Cancel</button><button class="done" id="closeSettings" type="button">Done</button></footer>
+  <footer><button class="done cancel" id="cancelSettings" type="button">{{app.cancel}}</button><button class="done" id="closeSettings" type="button">{{app.done}}</button></footer>
 </dialog>
 
 <!-- ── Adding a model service ────────────────────────────────────────────
@@ -1087,54 +1076,68 @@
      so the page is not the only thing standing between a key and a service. -->
 <dialog class="sheet" id="connectSheet">
   <header>
-    <h2>Connect another model</h2>
-    <p class="hint"><span class="aname">Mati</span> can connect to most popular
-      models. A key, if it needs one, is kept encrypted on this Mac.</p>
+    <h2>{{app.connect.title}}</h2>
+    <p class="hint">{{app.connect.hint}}</p>
   </header>
   <div class="switchrow">
-    <label for="connKind">Kind</label>
+    <label for="connKind">{{app.connect.kind}}</label>
     <select id="connKind" class="pick">
-      <option value="openai">OpenAI-compatible</option>
+      <option value="openai">{{app.connect.openai}}</option>
       <option value="anthropic">Claude (Anthropic)</option>
     </select>
   </div>
   <div class="switchrow" id="connUrlRow">
-    <label for="connUrl">Address</label>
+    <label for="connUrl">{{app.connect.address}}</label>
     <input id="connUrl" class="pick" type="url" autocomplete="off"
-           spellcheck="false" placeholder="the address the model gives you">
+           spellcheck="false" placeholder="{{app.connect.address_hint}}">
   </div>
   <div class="switchrow">
-    <label for="connModel">Model</label>
+    <label for="connModel">{{app.connect.model}}</label>
     <input id="connModel" class="pick" type="text" autocomplete="off"
-           spellcheck="false" placeholder="the service's model name">
+           spellcheck="false" placeholder="{{app.connect.model_hint}}">
   </div>
   <div class="switchrow">
-    <label for="connLabel">Name it</label>
+    <label for="connLabel">{{app.connect.label}}</label>
     <input id="connLabel" class="pick" type="text" maxlength="40"
-           autocomplete="off" placeholder="optional">
+           autocomplete="off" placeholder="{{app.connect.label_hint}}">
   </div>
   <div class="switchrow">
-    <label for="connKey">API key</label>
+    <label for="connKey">{{app.connect.key}}</label>
     <input id="connKey" class="pick" type="password" autocomplete="off"
-           placeholder="not needed for a server on this Mac">
+           placeholder="{{app.connect.key_hint}}">
   </div>
   <div class="connwarn" id="connWarn" hidden>
-    <p><strong>Before you connect to a model on the internet</strong></p>
-    <p>Every time you talk, it receives everything <span class="aname">Mati</span>
-      is given: your memories, your profile, and today's conversation.
-      <span class="aname">Mati</span> also uses it on its own while you are
-      away — studying, its own questions, the night's reflection — and the
-      service may bill each of those. What it receives is covered by that
-      service's terms, not <span class="aname">Mati</span>'s.</p>
+    <p><strong>{{app.connect.warn_title}}</strong></p>
+    <p>{{app.connect.warn}}</p>
   </div>
   <p class="hint" id="connSaid" style="padding:12px 18px"></p>
   <!-- ⚠️ THE ACKNOWLEDGEMENT SITS WITH THE BUTTONS, in the pinned footer, so
        what Connect needs is always in view beside it. -->
-  <footer><label class="connack" id="connAck" hidden><input type="checkbox" id="connUnderstood"> I understand</label><button class="done cancel" id="cancelConnect" type="button">Cancel</button><button class="done" id="doConnect" type="button">Connect</button></footer>
+  <footer><label class="connack" id="connAck" hidden><input type="checkbox" id="connUnderstood"> {{app.connect.understood}}</label><button class="done cancel" id="cancelConnect" type="button">{{app.cancel}}</button><button class="done" id="doConnect" type="button">{{app.connect.go}}</button></footer>
 </dialog>
 
+<!-- The words the script shows, put here by the server in the person's
+     language. See `Mati/text/`. -->
+<script type="application/json" id="text">{{json}}</script>
 <script>
   const $ = (id) => document.getElementById(id);
+
+  // ⚠️ EMPTY WHEN THE PAGE IS OPENED AS A FILE: no server has filled it in.
+  // `wrongOrigin` is all that is shown then, and it carries its own words.
+  let TEXT = {};
+  try { TEXT = JSON.parse($("text").textContent); } catch (e) { /* a file */ }
+
+  // The line called `key`, with `values` put in where it has {braces}.
+  function T(key, values) {
+    return (TEXT[key] || key).replace(/\{(\w+)\}/g,
+      (all, word) => (values && word in values ? String(values[word]) : all));
+  }
+
+  // One of them, or several: `key_one` and `key_many`.
+  const Tn = (key, count) => T(key + (count === 1 ? "_one" : "_many"), { count });
+
+  // What the assistant is called, from the settings the server sent.
+  const assistantName = () => $("assistantName").value.trim() || "Mati";
 
   // Filled only by real turns. What appears in the place reserved for
   // provenance must never be made up.
@@ -1172,15 +1175,13 @@
       // rather than leaving the avatar thinking forever.
       // ⚠️ NAMES THE LIKELY CAUSE ONLY WHEN IT KNOWS IT. From a file:// page
       // the server is usually fine and the origin is the problem.
-      say(SERVED ? "I can't reach Mati. Is the server running?"
-                 : "Open me from " + MATI_URL + " — a file:// page cannot "
-                   + "reach Mati.", true);
+      if (SERVED) say(T("app.unreachable"), true); else wrongOrigin();
       setState(null);
       return;
     }
     if (!res.ok || !res.body) {
       inflight = null;
-      say("Mati answered with an error (" + res.status + ").", true);
+      say(T("app.error_status", { status: res.status }), true);
       setState(null);
       return;
     }
@@ -1240,7 +1241,7 @@
         renderTerminal();
       } else if (evt === "error") {
         // ⚠️ A refusal is not a crash, and it has its own words.
-        enqueue(data.explanation || data.detail || ("Something went wrong: " + data.error));
+        enqueue(data.explanation || data.detail || T("app.error", { error: data.error }));
       }
     };
 
@@ -1262,7 +1263,7 @@
         }
       }
     } catch (e) {
-      if (e.name !== "AbortError") enqueue("The answer stopped early.");
+      if (e.name !== "AbortError") enqueue(T("app.stopped_early"));
     }
     inflight = null;
     setState(null);
@@ -1383,29 +1384,18 @@
 
   // What `info` actually reports: which parts of the assembly spoke on this
   // turn. ⚠️ NOT the same as provenance — see the note below.
-  const WHAT_FIRED = {
-    weather_shown:   "read the weather",
-    money_shown:     "read the budgets",
-    directions_shown:"answered about getting somewhere",
-    films_offered:   "offered openly-licensed films",
-    events_off:      "could not look up events",
-    library_shown:   "read the shelf",
-    report_shown:    "gave the morning report",
-    world_shown:     "read the feeds",
-    about_self:      "described itself",
-    correcting:      "took a correction",
-    challenging:     "pushed back on something",
-    interrupted:     "was interrupted",
-    delivered:       "raised something it had set aside",
-    will_research:   "will look into it",
-    reminder_at:     "set a reminder"
-  };
+  const WHAT_FIRED = [
+    "weather_shown", "money_shown", "directions_shown",
+    "films_offered", "events_off", "library_shown", "report_shown",
+    "world_shown", "about_self", "correcting", "challenging",
+    "interrupted", "delivered", "will_research", "reminder_at"
+  ];
 
   function renderTerminal() {
     const o = $("origins"); o.textContent = "";
     if (!TURNS.length) {
       const p = document.createElement("div"); p.className = "txt";
-      p.textContent = "Nothing yet this session.";
+      p.textContent = T("app.record.empty");
       o.appendChild(p); return;
     }
     TURNS.forEach(x => {
@@ -1417,14 +1407,14 @@
 
       const list = document.createElement("div"); list.className = "origins";
       const fired = Object.keys(x.info || {})
-        .filter(k => WHAT_FIRED[k] && x.info[k]);
+        .filter(k => WHAT_FIRED.includes(k) && x.info[k]);
       fired.forEach(k => {
         const row = document.createElement("div"); row.className = "origin";
         // ⚠️ FILLED dot: these are DERIVED from what the server reports, not
         // generated, so they cannot be wrong about whether they happened.
         const d = document.createElement("span"); d.className = "dot read";
         const col = document.createElement("div");
-        const l = document.createElement("div"); l.textContent = WHAT_FIRED[k];
+        const l = document.createElement("div"); l.textContent = T("app.fired." + k);
         col.appendChild(l);
         row.appendChild(d); row.appendChild(col); list.appendChild(row);
       });
@@ -1448,12 +1438,12 @@
       if (Array.isArray(i.memories) && i.memories.length) {
         const mem = document.createElement("div"); mem.className = "mems";
         const h = document.createElement("div"); h.className = "mems-h";
-        h.textContent = "what shaped this";
+        h.textContent = T("app.record.shaped");
         mem.appendChild(h);
         i.memories.forEach(m => {
           const row = document.createElement("div"); row.className = "mem";
           const tag = document.createElement("span"); tag.className = "mem-kind";
-          tag.textContent = m.kind || "held";
+          tag.textContent = m.kind || T("app.record.held");
           const body = document.createElement("div");
           const meta = document.createElement("div"); meta.className = "mem-meta";
           meta.textContent = [m.when, m.source].filter(Boolean).join("  ·  ");
@@ -1467,9 +1457,9 @@
       }
       const facts = [];
       if (typeof i.n_memories === "number")
-        facts.push(i.n_memories + " memor" + (i.n_memories === 1 ? "y" : "ies") + " surfaced");
-      if (i.n_named) facts.push(i.n_named + " recalled by name");
-      if (typeof i.coherence === "number") facts.push("settled at " + i.coherence.toFixed(2));
+        facts.push(Tn("app.record.surfaced", i.n_memories));
+      if (i.n_named) facts.push(T("app.record.by_name", { count: i.n_named }));
+      if (typeof i.coherence === "number") facts.push(T("app.record.settled", { value: i.coherence.toFixed(2) }));
       if (typeof i.seconds === "number") facts.push(Math.round(i.seconds) + "s");
       if (facts.length) {
         const row = document.createElement("div"); row.className = "origin";
@@ -1479,8 +1469,7 @@
         const t = document.createElement("div"); t.className = "txt";
         // ⚠️ SAYS WHAT IT DOES NOT KNOW. An empty panel would read as
         // "nothing informed this answer", which is a claim.
-        t.textContent = "counted by the server; naming the individual "
-                      + "memories needs an endpoint that does not exist yet";
+        t.textContent = T("app.record.counted");
         col.appendChild(l); col.appendChild(t);
         row.appendChild(d); row.appendChild(col); list.appendChild(row);
       }
@@ -1535,8 +1524,7 @@
     }
     if (!("Notification" in window)) {
       notifyOn.checked = false;
-      sayWhy("This browser has no notifications. The answer is still held on "
-             + "screen until you come back.");
+      sayWhy(T("app.notify.none"));
       return;
     }
     // ⚠️ REQUESTED FROM THE CHANGE EVENT, which is a user gesture. Asking on
@@ -1547,13 +1535,11 @@
       notifyOn.checked = false;
       // ⚠️ SAYS WHERE THE SWITCH ACTUALLY IS. A toggle that silently refuses
       // to stay on reads as broken rather than as blocked.
-      sayWhy("Your browser is blocking notifications for this page. Allow "
-             + "them in its site settings, then turn this on again. The "
-             + "answer is held on screen either way.");
+      sayWhy(T("app.notify.blocked"));
       return;
     }
     try { localStorage.setItem(NOTIFY_KEY, "1"); } catch (e) {}
-    sayWhy("Only when you are looking elsewhere.");
+    sayWhy(T("app.notify.when"));
   });
 
   function tellThem(reply) {
@@ -1561,7 +1547,7 @@
     if (!("Notification" in window) || Notification.permission !== "granted") return;
     // The first sentence, so the notification says something rather than
     // just that something happened.
-    const line = String(reply || "").trim().split(/(?<=[.!?])\s/)[0] || "Mati answered.";
+    const line = String(reply || "").trim().split(/(?<=[.!?])\s/)[0] || T("app.notify.answered");
     try {
       const n = new Notification("Mati", {
         body: line.slice(0, 180),
@@ -1669,7 +1655,8 @@
     const o = $("voiceName").selectedOptions[0];
     const mine = Boolean(o && o.dataset.kind === "yours");
     $("voiceMineRow").hidden = !mine;
-    if (mine) $("voiceMineName").textContent = o.textContent;
+    if (mine) $("voiceMineLabel").textContent =
+      T("app.voice.remove_named", { voice: o.textContent });
   }
   // ⚠️ A VOICE IS CHOSEN BY HEARING IT (the user): picking one plays its own
   // sample sentence, whether or not replies are spoken aloud.
@@ -1704,10 +1691,10 @@
     e.target.value = "";
     if (!f) return;
     if (f.size > 8 * 1024 * 1024) {
-      voiceSays("That file is far larger than a voice file.");
+      voiceSays(T("app.voice.too_large"));
       return;
     }
-    voiceSays(`Trying ${f.name}…`);
+    voiceSays(T("app.voice.trying", { file: f.name }));
     try {
       const bytes = new window.Uint8Array(await f.arrayBuffer());
       let bin = "";
@@ -1718,14 +1705,14 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: f.name.replace(/\.[^.]*$/, ""),
                                data: window.btoa(bin) }) })).json();
-      voiceSays(d.said || "That file could not be added.");
+      voiceSays(d.said || T("app.voice.not_added"));
       if (d.ok && d.id) {
         await loadVoices(true);
         showVoice(d.id);
         saveSetting("voiceName");
         sampleVoice(d.id);
       }
-    } catch (err) { voiceSays("That file could not be read."); }
+    } catch (err) { voiceSays(T("app.voice.not_read")); }
   });
 
   $("voiceRemove").addEventListener("click", async () => {
@@ -1788,14 +1775,14 @@
         sel.appendChild(g);
         return g;
       };
-      const natural = group("Natural", d.natural || []);
+      const natural = group(T("app.voice.natural"), d.natural || []);
       if (natural) {
         const add = document.createElement("option");
         add.value = ADD_VOICE;
-        add.textContent = "Add a voice…";
+        add.textContent = T("app.voice.add_item");
         natural.appendChild(add);
       }
-      group("This Mac", (d.voices || []).map((v) => ({ id: v, name: v })));
+      group(T("app.voice.mac"), (d.voices || []).map((v) => ({ id: v, name: v })));
       showVoice(keep);
       $("voiceAddRow").hidden = true;
       voiceSays(d.natural_said || "");
@@ -1810,7 +1797,7 @@
     const out = $("cmdSaid");
     const was = btn.textContent;
     btn.disabled = true; btn.textContent = "…";
-    out.textContent = label + "…";
+    out.textContent = label;
     try {
       const r = await fetch(path, { method: "POST",
                                     headers: { "Content-Type": "application/json" },
@@ -1818,18 +1805,19 @@
       const d = await r.json().catch(() => ({}));
       // ⚠️ A RESTART KILLS THE SERVER THAT WOULD ANSWER, so a failed fetch
       // here is the EXPECTED case and must not be reported as an error.
-      out.textContent = d.detail || d.error || (r.ok ? "Done." : "That did not work.");
+      out.textContent = d.detail || d.error || T(r.ok ? "app.command.done"
+                                                         : "app.command.failed");
     } catch (e) {
       out.textContent = path === "/restart"
-        ? "Restarting — it will answer again in about two minutes."
-        : "No answer from Mati.";
+        ? T("app.restart.gone")
+        : T("app.command.no_answer");
     }
     btn.disabled = false; btn.textContent = was;
   }
 
-  for (const [id, path, label] of [["cmdSleep", "/sleep", "Going to sleep"],
-                                   ["cmdWake", "/wake", "Waking"],
-                                   ["cmdRestart", "/restart", "Restarting"]]) {
+  for (const [id, path, label] of [["cmdSleep", "/sleep", T("app.sleep.doing")],
+                                   ["cmdWake", "/wake", T("app.wake.doing")],
+                                   ["cmdRestart", "/restart", T("app.restart.doing")]]) {
     const b = $(id);
     if (b) b.addEventListener("click", () => runCommand(path, label, b));
   }
@@ -1842,7 +1830,7 @@
       const d = await (await fetch("/library", { cache: "no-store" })).json();
       const works = d.works || [];
       box.textContent = "";
-      if (!works.length) { box.textContent = "Nothing read yet."; return; }
+      if (!works.length) { box.textContent = T("app.library.empty"); return; }
       for (const w of works) {
         const row = document.createElement("div"); row.className = "work";
         const name = document.createElement("span");
@@ -1856,18 +1844,19 @@
         titleEl.textContent = w.title;
         name.appendChild(titleEl);
         name.appendChild(document.createTextNode(" — " + (reference
-          ? "encyclopedia, " + w.size_mb + " MB"
-          : w.passages + " passages" + (shelved ? " · archived" : ""))));
+          ? T("app.library.reference", { size: w.size_mb })
+          : T(shelved ? "app.library.work_archived" : "app.library.work",
+              { count: w.passages }))));
         const acts = document.createElement("span"); acts.className = "acts";
         // ⚠️ An encyclopedia is consulted, not studied: there are no passages
         // to archive or remove, so it gets no shelf actions.
         if (reference) { row.appendChild(name); box.appendChild(row); continue; }
         // ⚠️ Archive and reshelf are opposites; only the relevant one shows.
         for (const [label, path, confirmNeeded] of
-             shelved ? [["Reshelf", "/library/reshelf", false],
-                        ["Deshelve", "/library/deshelve", true]]
-                     : [["Archive", "/library/archive", false],
-                        ["Deshelve", "/library/deshelve", true]]) {
+             shelved ? [[T("app.library.reshelf"), "/library/reshelf", false],
+                        [T("app.library.deshelve"), "/library/deshelve", true]]
+                     : [[T("app.library.archive"), "/library/archive", false],
+                        [T("app.library.deshelve"), "/library/deshelve", true]]) {
           const b = document.createElement("button");
           b.textContent = label;
           b.addEventListener("click", () => libAct(path, w.title, confirmNeeded));
@@ -1875,7 +1864,7 @@
         }
         row.appendChild(name); row.appendChild(acts); box.appendChild(row);
       }
-    } catch (e) { box.textContent = "The library did not answer."; }
+    } catch (e) { box.textContent = T("app.library.silent"); }
   }
 
   async function libAct(path, title, confirmNeeded) {
@@ -1888,36 +1877,37 @@
       // ⚠️ DESHELVE DELETES, so the server answers with a COUNT first and
       // does nothing. The person sees what would go before it goes.
       if (d.confirm_required) {
-        if (!window.confirm(d.detail)) { said.textContent = "Left alone."; return; }
+        if (!window.confirm(d.detail)) { said.textContent = T("app.library.left"); return; }
         d = await (await fetch(path, { method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ title, confirm: true }) })).json();
       }
       said.textContent = d.error ? d.error
-        : (d.deleted != null ? d.deleted + " passages deleted."
-        : d.restored != null ? d.restored + " passages back on the shelf."
-        : d.archived != null ? d.archived + " passages archived." : "Done.");
+        : (d.deleted != null ? T("app.library.deleted", { count: d.deleted })
+        : d.restored != null ? T("app.library.restored", { count: d.restored })
+        : d.archived != null ? T("app.library.archived", { count: d.archived })
+        : T("app.command.done"));
       libRefresh();
-    } catch (e) { said.textContent = "That did not reach Mati."; }
+    } catch (e) { said.textContent = T("app.not_reached"); }
   }
 
   $("libAdd").addEventListener("click", async () => {
     const said = $("libSaid"), f = $("libFile").files[0];
     const pasted = $("libPaste").value.trim();
-    let text = pasted, title = "pasted text";
+    let text = pasted, title = T("app.library.pasted");
     if (f) { text = await f.text(); title = f.name; }
-    if (!text) { said.textContent = "Nothing to read yet."; return; }
-    said.textContent = "Queueing…";
+    if (!text) { said.textContent = T("app.library.nothing"); return; }
+    said.textContent = T("app.library.queueing");
     try {
       const d = await (await fetch("/library/read", { method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text, title }) })).json();
       // ⚠️ THE COST BEFORE THE WORK. ~30s a chunk; a book is hours.
       said.textContent = d.error ? d.error
-        : `${d.chunks} passages queued — about ${d.minutes} minutes of reading.`;
+        : T("app.library.queued", { count: d.chunks, minutes: d.minutes });
       $("libPaste").value = ""; $("libFile").value = "";
       libRefresh();
-    } catch (e) { said.textContent = "That did not reach Mati."; }
+    } catch (e) { said.textContent = T("app.not_reached"); }
   });
 
   // ── Field and model commands ────────────────────────────────────────────
@@ -1927,14 +1917,14 @@
   for (const b of document.querySelectorAll("#fieldCmds button")) {
     b.addEventListener("click", async () => {
       const out = $("cmdOut"), was = b.textContent;
-      if (!window.confirm(b.dataset.cost + "\n\nRun it?")) return;
+      if (!window.confirm(T("app.command.run", { cost: b.dataset.cost }))) return;
       b.disabled = true; b.textContent = "…"; out.textContent = was + "…";
       try {
         const r = await fetch(b.dataset.cmd, { method: "POST",
           headers: { "Content-Type": "application/json" }, body: "{}" });
         const d = await r.json().catch(() => ({}));
         out.textContent = d.error ? d.error : (JSON.stringify(d).slice(0, 180));
-      } catch (e) { out.textContent = "That did not reach Mati."; }
+      } catch (e) { out.textContent = T("app.not_reached"); }
       b.disabled = false; b.textContent = was;
     });
   }
@@ -1944,14 +1934,8 @@
   // effect from the next reply — the server switches without a restart.
   // ⚠️ A WARNING BEFORE ANY MODEL ON THE INTERNET (the user). It receives every
   // turn's prompt, and Mati uses it while the person is away too.
-  // A function, because NAME is learned from the server after load.
-  const remoteWarning = () =>
-    "A model on the internet receives everything " + NAME + " is given each " +
-    "time you talk: your memories, your profile, and today's conversation. " +
-    NAME + " also uses it on its own while you are away — studying, its own " +
-    "questions, the night's reflection — and the service may bill each of " +
-    "those. What it receives is covered by that service's terms, not " +
-    NAME + "'s.";
+  // A function, because the name is learned from the server after load.
+  const remoteWarning = () => T("app.model.remote_warning", { name: assistantName() });
   const modelName = $("modelName"), modelArrow = $("modelArrow"),
         modelMenu = $("modelMenu");
   let models = null;
@@ -1959,11 +1943,10 @@
   async function refreshModels() {
     try {
       models = await (await fetch("/models", { cache: "no-store" })).json();
-      modelName.textContent = models.label || "model";
-      modelName.title = "Open the terminal — " + (models.remote
-        ? "a model on the internet is answering"
-        : "the model is on this Mac") +
-        (models.fallback ? ". Standing in, because: " + models.fallback : "");
+      modelName.textContent = models.label || T("app.model_unnamed");
+      const line = T(models.remote ? "app.model.remote" : "app.model.local");
+      modelName.title = models.fallback
+        ? T("app.model.standing_in", { line, reason: models.fallback }) : line;
     } catch (e) { /* server down: keep the last name rather than guess */ }
   }
 
@@ -1997,46 +1980,46 @@
   async function openModelMenu() {
     await refreshModels();
     modelMenu.textContent = "";
-    if (!models) { menuLine("ms-say", "The server is not answering."); }
+    if (!models) { menuLine("ms-say", T("app.model.silent")); }
     else {
-      menuLine("ms-head", "On this Mac");
+      menuLine("ms-head", T("app.model.on_mac"));
       // ⚠️ THE SIZE IS SHOWN BECAUSE THE FIELD SHARES THE MEMORY. Too big
       // swaps rather than fails, which reads as going slow, not a bad pick.
       for (const m of models.local || []) {
         const row = document.createElement("div"); row.className = "ms-row";
         row.appendChild(menuItem(m.name,
-          m.gb ? m.gb + " GB" + (m.tight ? " — tight here" : "") : "",
+          !m.gb ? "" : m.tight ? T("app.model.tight", { size: m.gb }) : m.gb + " GB",
           m.id === models.current, () => chooseModel(m.id, false, m.licence)));
         if (m.id !== models.current) {
           const t = document.createElement("button");
           t.type = "button"; t.className = "ms-x ms-del";
-          t.textContent = "delete";
-          t.title = "Moves it to the Trash";
-          t.setAttribute("aria-label", "Delete " + m.name);
+          t.textContent = T("app.model.delete");
+          t.title = T("app.model.delete_title");
+          t.setAttribute("aria-label", T("app.model.delete_label", { model: m.name }));
           t.addEventListener("click", (e) => { e.stopPropagation(); trashModel(m); });
           row.appendChild(t);
         }
         modelMenu.appendChild(row);
       }
       if (!(models.local || []).length)
-        menuLine("ms-say", "No models in Ollama yet.");
+        menuLine("ms-say", T("app.model.none"));
       if ((models.connections || []).length) {
-        menuLine("ms-head", "Other models");
+        menuLine("ms-head", T("app.model.others"));
         for (const c of models.connections) {
           const row = document.createElement("div"); row.className = "ms-row";
           row.appendChild(menuItem(c.name,
-            (c.remote ? "internet" : "this network") +
-            (c.remote && !c.has_key ? " — no key" : ""),
+            T(!c.remote ? "app.model.network"
+              : c.has_key ? "app.model.internet" : "app.model.no_key"),
             c.id === models.current, () => chooseModel(c.id, c.remote, c.licence)));
           const x = document.createElement("button");
           x.type = "button"; x.className = "ms-x"; x.textContent = "✕";
-          x.setAttribute("aria-label", "Remove " + c.name);
+          x.setAttribute("aria-label", T("app.model.remove_label", { model: c.name }));
           x.addEventListener("click", () => forgetModel(c));
           row.appendChild(x);
           modelMenu.appendChild(row);
         }
       }
-      modelMenu.appendChild(menuItem("Connect another model…", "", false,
+      modelMenu.appendChild(menuItem(T("app.model.connect_another"), "", false,
                                      openConnect, "menuitem"));
     }
     modelMenu.hidden = false;
@@ -2049,45 +2032,43 @@
   // 3B is non-commercial only. Asked on every choice, and once per run of
   // Mati before the model in use speaks; the server refuses without it.
   const licenceAlert = (lic) =>
-    lic.model + " — " + lic.name + "\n\n" + lic.text +
-    "\n\nThe full licence: " + lic.read + "\n\nDo you agree to its terms?";
+    T("app.model.licence", { model: lic.model, licence: lic.name,
+                             text: lic.text, link: lic.read });
 
   async function chooseModel(id, remote, licence) {
     if (models && id === models.current && !licence) { closeModelMenu(); return; }
-    if (remote && !window.confirm(remoteWarning() + "\n\nConnect?")) return;
+    if (remote && !window.confirm(remoteWarning())) return;
     if (licence && !window.confirm(licenceAlert(licence))) return;
-    const say = menuLine("ms-say", "Switching…");
+    const say = menuLine("ms-say", T("app.model.switching"));
     try {
       const r = await fetch("/model", { method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(licence ? { choice: id, agree: true }
                                      : { choice: id }) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) { say.textContent = d.error || "That model could not be used."; return; }
+      if (!r.ok) { say.textContent = d.error || T("app.model.unusable"); return; }
       await refreshModels();
       closeModelMenu();
-    } catch (e) { say.textContent = "The server did not answer."; }
+    } catch (e) { say.textContent = T("app.server_silent"); }
   }
 
   async function trashModel(m) {
-    if (!window.confirm("Delete " + m.name + "?\n\n" +
-        "It goes to the Trash" + (m.gb ? " (" + m.gb + " GB, freed when you " +
-        "empty the Trash)" : "") + ". " + NAME + " cannot use it again " +
-        "unless you take it back out of the Trash or download it again.")) return;
+    if (!window.confirm(T(m.gb ? "app.model.delete_ask_size" : "app.model.delete_ask",
+        { model: m.name, size: m.gb, name: assistantName() }))) return;
     let said = "";
     try {
       const r = await fetch("/model/trash", { method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: m.name }) });
       const d = await r.json().catch(() => ({}));
-      said = d.said || (r.ok ? "" : "That model could not be moved.");
-    } catch (e) { said = "The server did not answer."; }
+      said = d.said || (r.ok ? "" : T("app.model.not_moved"));
+    } catch (e) { said = T("app.server_silent"); }
     await openModelMenu();
     if (said) menuLine("ms-say", said);
   }
 
   async function forgetModel(c) {
-    if (!window.confirm("Remove " + c.name + " and its key?")) return;
+    if (!window.confirm(T("app.model.forget_ask", { model: c.name }))) return;
     try {
       await fetch("/model/forget", { method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2153,9 +2134,10 @@
   function applyConnectKind() {
     const claude = $("connKind").value === "anthropic";
     $("connUrlRow").hidden = claude;
-    $("connModel").placeholder = claude ? "e.g. claude-haiku-5-5" : "the service's model name";
-    $("connKey").placeholder = claude ? "your Anthropic API key"
-                                      : "not needed for a server on this Mac";
+    $("connModel").placeholder = T(claude ? "app.connect.model_claude"
+                                        : "app.connect.model_hint");
+    $("connKey").placeholder = T(claude ? "app.connect.key_claude"
+                                      : "app.connect.key_hint");
     $("connWarn").hidden = $("connAck").hidden = !connectIsRemote();
   }
 
@@ -2180,10 +2162,10 @@
   $("doConnect").addEventListener("click", async () => {
     const remote = connectIsRemote();
     if (remote && !$("connUnderstood").checked) {
-      $("connSaid").textContent = "Read the warning above and tick “I understand” first.";
+      $("connSaid").textContent = T("app.connect.tick");
       return;
     }
-    $("connSaid").textContent = "Checking the connection…";
+    $("connSaid").textContent = T("app.connect.checking");
     try {
       const r = await fetch("/model/connect", { method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -2192,13 +2174,13 @@
           label: $("connLabel").value, key: $("connKey").value,
           understood: remote ? true : undefined }) });
       const d = await r.json().catch(() => ({}));
-      if (!r.ok) { $("connSaid").textContent = d.error || "That did not connect."; return; }
+      if (!r.ok) { $("connSaid").textContent = d.error || T("app.connect.failed"); return; }
       $("connSaid").textContent = d.switched
-        ? "Connected — it answers from the next reply."
-        : "Added, but it could not be used yet: " + (d.fallback || d.error || "");
+        ? T("app.connect.connected")
+        : T("app.connect.added", { reason: d.fallback || d.error || "" });
       await refreshModels();
       if (d.switched) setTimeout(closeConnect, 900);
-    } catch (e) { $("connSaid").textContent = "The server did not answer."; }
+    } catch (e) { $("connSaid").textContent = T("app.server_silent"); }
   });
 
   const libraryEl = $("library");
@@ -2221,24 +2203,23 @@
   async function loadEncyclopedia() {
     const el = $("encSays");
     if (!el) return;
-    el.textContent = "Checking…";
+    el.textContent = T("app.checking");
     try {
       const r = await fetch("/encyclopedia");
       const d = await r.json();
       if (d.connected) {
         const names = (d.zims || []).map(z =>
           z.name.replace(/^wikipedia_en[_-]/, "") + " " + z.mb + " MB");
-        el.textContent = (d.serving ? "Ready — " : "Found, not open yet — ")
-          + names.join(", ");
+        el.textContent = T(d.serving ? "app.encyclopedia.ready"
+          : "app.encyclopedia.found", { files: names.join(", ") });
       } else if (!d.binary) {
-        el.textContent = "Needs kiwix-serve installed. Optional; "
-          + "nothing goes online once set up.";
+        el.textContent = T("app.encyclopedia.no_program");
       } else {
-        el.textContent = "No .zim files in " + (d.zim_dir || "the folder")
-          + ". Subject builds are small — mathematics is 56 MB.";
+        el.textContent = T("app.encyclopedia.no_files",
+          { folder: d.zim_dir || T("app.encyclopedia.folder") });
       }
     } catch (e) {
-      el.textContent = "Could not check.";
+      el.textContent = T("app.encyclopedia.failed");
     }
   }
   $("cmdEnc").addEventListener("click", loadEncyclopedia);
@@ -2385,10 +2366,10 @@
   function folderLine(f) {
     if (f.state !== "ok") return f.why;
     const bits = [];
-    if (f.sound) bits.push(f.sound + (f.sound === 1 ? " sound file" : " sound files"));
-    if (f.video) bits.push(f.video + (f.video === 1 ? " video" : " videos"));
-    if (f.other) bits.push(f.other + " that cannot play here");
-    return bits.join(" · ") || "Nothing here that plays";
+    if (f.sound) bits.push(Tn("app.folders.sound", f.sound));
+    if (f.video) bits.push(Tn("app.folders.video", f.video));
+    if (f.other) bits.push(T("app.folders.other", { count: f.other }));
+    return bits.join(" · ") || T("app.folders.nothing");
   }
 
   function showFolders(d) {
@@ -2411,12 +2392,12 @@
       btns.className = "mf-btns";
       if (f.samples) {
         mfSamples = f.path;
-        how.textContent = folderLine(f) + " — provided to start with";
+        how.textContent = T("app.folders.provided", { line: folderLine(f) });
       }
       const rm = document.createElement("button");
       rm.type = "button";
       rm.className = "pick";
-      rm.textContent = "Remove";
+      rm.textContent = T("app.remove");
       rm.addEventListener("click", () => changeFolders({ remove: f.path }));
       btns.appendChild(rm);
       li.appendChild(info);
@@ -2429,20 +2410,20 @@
       const info = document.createElement("span");
       const nm = document.createElement("span");
       nm.className = "mf-name";
-      nm.textContent = "Samples";
+      nm.textContent = T("app.samples");
       const how = document.createElement("p");
       how.className = "hint";
       how.textContent = offer.fetching
-        ? `Fetching… about ${offer.mb} MB.`
+        ? T("app.samples.fetching", { size: offer.mb })
         : offer.error
-          ? `They could not be fetched (${offer.error}).`
-          : `A Popeye cartoon and Mozart's Symphony No. 40, to start with — about ${offer.mb} MB.`;
+          ? T("app.samples.failed", { error: offer.error })
+          : T("app.samples.offer", { size: offer.mb });
       info.appendChild(nm);
       info.appendChild(how);
       const get = document.createElement("button");
       get.type = "button";
       get.className = "pick";
-      get.textContent = offer.error ? "Try again" : "Get";
+      get.textContent = T(offer.error ? "app.try_again" : "app.samples.get");
       get.disabled = Boolean(offer.fetching);
       get.addEventListener("click", () => changeFolders({ samples: true }));
       li.appendChild(info);
@@ -2455,9 +2436,10 @@
         }, 3000);
       }
     }
-    $("mfChooseLabel").textContent = mfSamples ? "Use your own folder" : "Add a folder";
+    $("mfChooseLabel").textContent = T(mfSamples ? "app.folders.own"
+                                                  : "app.folders.add");
     if (d && d.capped) {
-      $("mfSaid").textContent = "Only the first 20,000 files are read.";
+      $("mfSaid").textContent = T("app.folders.capped");
     }
   }
 
@@ -2481,7 +2463,7 @@
       showFolders(d);
       $("mfSaid").textContent = (d && (d.said || d.error)) || "";
     } catch (e) {
-      $("mfSaid").textContent = "That did not reach the server.";
+      $("mfSaid").textContent = T("app.server_not_reached");
     }
   }
 
@@ -2498,7 +2480,7 @@
   }
 
   $("mfChoose").addEventListener("click", async () => {
-    $("mfSaid").textContent = "Choose a folder in the window that opens.";
+    $("mfSaid").textContent = T("app.folders.choose");
     $("mfChoose").disabled = true;
     await changeFolders({ choose: true });
     $("mfChoose").disabled = false;
@@ -2513,7 +2495,7 @@
       const d = await (await fetch(u, { cache: "no-store" })).json();
       mediaFound = (d && d.files) || [];
     } catch (e) {
-      says.textContent = "Your media folders could not be read.";
+      says.textContent = T("app.media.failed");
       return;
     }
     list.textContent = "";
@@ -2528,8 +2510,9 @@
       t.textContent = f.title;
       const w = document.createElement("span");
       w.className = "mf-where";
-      w.textContent = (f.where ? f.folder + " / " + f.where : f.folder)
-        + (f.kind === "other" ? " · cannot play here" : "");
+      const place = f.where ? f.folder + " / " + f.where : f.folder;
+      w.textContent = f.kind === "other"
+        ? T("app.media.no_play", { place }) : place;
       b.appendChild(k);
       b.appendChild(t);
       b.appendChild(w);
@@ -2538,9 +2521,9 @@
       list.appendChild(li);
     }
     says.textContent = mediaFound.length
-      ? (q ? mediaFound.length + " found." : "Choose one to play.")
-      : (q ? "Nothing matches."
-           : "Nothing here yet. Add a folder in Settings → Media folders.");
+      ? (q ? T("app.media.found", { count: mediaFound.length }) : T("app.media.choose"))
+      : (q ? T("app.media.no_match")
+           : T("app.media.empty"));
   }
 
   async function openFile(id) {
@@ -2558,7 +2541,7 @@
       }
       refreshNowPlaying();
     } catch (e) {
-      $("mediaSays").textContent = "That did not reach the server.";
+      $("mediaSays").textContent = T("app.server_not_reached");
     }
   }
 
@@ -2566,7 +2549,7 @@
     closeSheet($("commands"), false);
     $("mediaFind").value = "";
     $("mediaFiles").textContent = "";
-    $("mediaSays").textContent = "Reading your folders…";
+    $("mediaSays").textContent = T("app.media.reading");
     $("mediaSheet").showModal();
     loadFiles("");
   });
@@ -2611,7 +2594,8 @@
   }
 
   function npLabel(x, state) {
-    const kind = { music: "Music", podcast: "Podcast" }[x.kind] || "Radio";
+    const kind = T(x.kind === "music" ? "app.playing.music"
+      : x.kind === "podcast" ? "app.playing.podcast" : "app.playing.radio");
     return [kind, state, x.preset, x.name].filter(Boolean).join(" · ");
   }
   let npLast = null;
@@ -2629,7 +2613,8 @@
     const note = held && npNote && Date.now() < npNote.until ? npNote.text : "";
     if (x) {
       npLast = x;
-      $("npWhat").textContent = note || npLabel(x, tuning ? "Tuning" : held ? "Paused" : "");
+      $("npWhat").textContent = note || npLabel(x, tuning ? T("app.playing.tuning")
+        : held ? T("app.playing.paused") : "");
       $("npWhat").title = $("npWhat").textContent;
     }
     $("nowplaying").hidden = !x;
@@ -2646,7 +2631,7 @@
     // to start; locking every button for that long left no way out.
     for (const id of ["npPlay", "npPause"]) $(id).disabled = true;
     if (path === "/resume" && npLast && (npLast.kind || "radio") === "radio") {
-      $("npWhat").textContent = npLabel(npLast, "Tuning");
+      $("npWhat").textContent = npLabel(npLast, T("app.playing.tuning"));
     }
     try {
       const r = await fetch(path, { method: "POST",
@@ -2654,7 +2639,11 @@
                                     body: "{}" });
       const d = await r.json();
       if (path === "/resume" && !d.playing && d.said) {
-        npNote = { text: d.said.replace(/^Could not resume: /, "Didn't start: "),
+        // The server's own line opens with "Could not resume: "; what follows
+        // is the reason, which is the part that fits here.
+        const why = d.said.match(/^Could not resume: ([\s\S]*)$/);
+        npNote = { text: why ? T("app.playing.not_started", { reason: why[1] })
+                             : d.said,
                    until: Date.now() + 8000 };
       }
       if (path !== "/silence") showNowPlaying(d.playing, d.paused);
@@ -2709,7 +2698,7 @@
     nm.className = "st-name";
     // ⚠️ textContent, never innerHTML: a station name comes from a public
     // directory and is untrusted text.
-    nm.textContent = name || "(unnamed)";
+    nm.textContent = name || T("app.station_unnamed");
     b.appendChild(n);
     b.appendChild(nm);
     if (extra) {
@@ -2792,7 +2781,8 @@
         stClosed = false;
       }
 
-      $("stHeadLabel").textContent = usePresets ? "Presets" : "Stations";
+      $("stHeadLabel").textContent = T(usePresets ? "app.presets"
+                                                 : "app.stations");
       const list = $("stList");
       list.textContent = "";
       rows.forEach((x) => {
@@ -2881,7 +2871,7 @@
   // Where this browser cannot record, the hint does not offer it.
   const CAN_RECORD = !!(navigator.mediaDevices && window.MediaRecorder);
   if (!CAN_RECORD)
-    entryEl.placeholder = "Type something";
+    entryEl.placeholder = T("app.entry.type_only");
   const ENTRY_HINT = entryEl.placeholder;
   let holdTimer = null, holdUndo = null, dict = null, hintTimer = null;
   let spaceTaken = false;
@@ -2972,21 +2962,20 @@
                        release: false, keep: false };
     interrupt();                       // talking over a reply, like typing over it
     quiet();
-    dictHint("Opening the microphone…", "listening");
+    dictHint(T("app.mic.opening"), "listening");
     try {
       d.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch (err) {
       if (dict === d) dict = null;
       dictHint();
-      say(err && err.name === "NotAllowedError"
-        ? "The microphone is not allowed for this page. Safari › Settings for This Website › Microphone."
-        : "There is no microphone to listen with.", true);
+      say(T(err && err.name === "NotAllowedError" ? "app.mic.denied"
+                                                  : "app.mic.none"), true);
       return;
     }
     if (d.release) {
       d.stream.getTracks().forEach((t) => t.stop());
       if (Date.now() - d.t0 > 1500)
-        dictNote("The microphone is ready. Hold the space bar while you talk.");
+        dictNote(T("app.mic.ready"));
       return;
     }
     try {
@@ -2994,13 +2983,13 @@
     } catch (err) {
       d.stream.getTracks().forEach((t) => t.stop());
       dict = null; dictHint();
-      say("This browser cannot record here.", true);
+      say(T("app.mic.no_record"), true);
       return;
     }
     d.rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) d.parts.push(ev.data); };
     d.rec.onstop = () => finishDictation(d);
     d.rec.start();
-    dictHint("Listening… let go of the space bar when you are done", "listening");
+    dictHint(T("app.mic.listening"), "listening");
   }
 
   function stopDictation(keep) {
@@ -3018,7 +3007,7 @@
     if (!d.keep) { dictHint(); return; }
     const blob = new Blob(d.parts, { type: (d.rec && d.rec.mimeType) || "audio/mp4" });
     if (!blob.size || Date.now() - d.t0 < 600) { dictHint(); return; }
-    dictHint("Writing down what you said…", "writing");
+    dictHint(T("app.mic.writing"), "writing");
     let got;
     try {
       const b64 = await new Promise((ok, no) => {
@@ -3033,17 +3022,17 @@
       });
       got = await res.json();
     } catch (e) {
-      got = { error: "I could not reach the recognizer." };
+      got = { error: T("app.mic.no_recognizer") };
     }
     dictHint();
     if (got && typeof got.text === "string") {
       if (got.text) putInEntry(got.text);
-      else dictNote("I did not catch anything. Hold the space bar and talk.");
+      else dictNote(T("app.mic.nothing"));
       return;
     }
     say(got && got.code === "denied"
-      ? "Speech Recognition is not allowed for Listening. System Settings › Privacy & Security › Speech Recognition."
-      : (got && got.error) || "That was not written down.", true);
+      ? T("app.mic.recognition_denied")
+      : (got && got.error) || T("app.mic.not_written"), true);
   }
 
   function putInEntry(text) {
@@ -3059,7 +3048,7 @@
   }
 
   renderTerminal();
-  if (!isMac) $("macOnly").textContent = "On a Mac only.";
+  if (!isMac) $("macOnly").textContent = T("app.mac_only");
 
 
   // ── ⚠️ ONE INSTANCE. Safari's own File > New Window can open a second
@@ -3088,8 +3077,12 @@
   const SERVED = location.protocol.startsWith("http");
   const MATI_URL = "http://127.0.0.1:8756/";
 
+  // ⚠️ THE ONE PLACE WITH ITS OWN WORDS. As a file, the page has neither the
+  // text files nor the setting, so it goes by the browser's language.
   function wrongOrigin() {
-    say("Open me from Mati, not from the file.", true);
+    const es = (navigator.language || "").toLowerCase().startsWith("es");
+    say(es ? "Ábreme desde Mati, no desde el archivo."
+           : "Open me from Mati, not from the file.", true);
     setTimeout(() => {
       const p = document.createElement("p");
       p.className = "sub state";
@@ -3098,7 +3091,8 @@
     }, 2200);
     // ⚠️ The composer is disabled rather than left to fail on every message.
     $("entry").disabled = true;
-    $("entry").placeholder = "not connected — open " + MATI_URL;
+    $("entry").placeholder =
+      (es ? "sin conexión: abre " : "not connected — open ") + MATI_URL;
   }
 
   let havePrimacy = true;
@@ -3118,7 +3112,7 @@
 
   function standDown() {
     document.body.classList.add("taken");
-    say("Mati is already open in another window.", true);
+    say(T("app.taken"), true);
     // ⚠️ THE FALLBACK'S TEXT, NOT THE DISC'S. `avatar.textContent = ""` would
     // empty the whole disc — the iframe, the still <img> and the fallback span
     // as DOM nodes, not just the word "axolotl" — and the avatar would stay
@@ -3131,7 +3125,7 @@
       navigator.locks.request("mati-app", { mode: "exclusive" }, () =>
         new Promise(() => {
           document.body.classList.remove("taken");
-          if ($("avatarFallback")) $("avatarFallback").textContent = "axolotl";
+          if ($("avatarFallback")) $("avatarFallback").textContent = T("app.axolotl");
           havePrimacy = true;
           applyAvatar();          // rebuild the frame this window tore down
           wake();
@@ -3158,7 +3152,7 @@
   }
   function unlocked() {
     $("unlock").hidden = true;
-    say("Memories open.", true);
+    say(T("app.unlock.open"), true);
   }
   async function checkLock(h) {
     if (!h || !h.memories_locked) { $("unlock").hidden = true; return; }
@@ -3171,10 +3165,9 @@
       if ((await askUnlock()).unlocked) { unlocked(); return; }
     }
     $("unlockText").textContent = typed
-      ? "Memories are locked. Type the recovery passphrase to open them."
-      : "Memories are locked.";
+      ? T("app.unlock.type_phrase") : T("app.unlock.locked");
     $("unlockRetry").textContent =
-      h.unlock_method === "touch_id" ? "Use Touch ID" : "Try again";
+      T(h.unlock_method === "touch_id" ? "app.unlock.touch_id" : "app.try_again");
     $("unlockRetry").hidden = typed;
     $("unlock").hidden = false;
   }
@@ -3189,8 +3182,7 @@
     field.value = "";
     if (d.unlocked) { unlocked(); return; }
     $("unlockText").textContent = d.retry_after
-      ? "Too many tries. Wait a minute, then try again."
-      : "That passphrase did not open them.";
+      ? T("app.unlock.too_many") : T("app.unlock.wrong");
   });
   $("unlockRetry").addEventListener("click", async () => {
     $("unlockRetry").disabled = true;
@@ -3198,7 +3190,7 @@
     $("unlockRetry").disabled = false;
     if (d.unlocked) { unlocked(); return; }
     $("unlockText").textContent =
-      "Still locked. Try again, or type the recovery passphrase.";
+      T("app.unlock.still");
   });
 
   // ── ⚠️ OPENING THE APP WAKES MATI. Waking costs ~90s of field load and
@@ -3213,15 +3205,15 @@
     try {
       const h = await (await fetch("/health", { cache: "no-store" })).json();
       if (h.asleep) {
-        say("Waking up.", true);
+        say(T("app.waking"), true);
         await fetch("/wake", { method: "POST",
                                headers: { "Content-Type": "application/json" },
                                body: "{}" });
       }
-      say(h.asleep ? "Here." : "Here.", true);
+      say(T("app.here"), true);
       await checkLock(h);
     } catch (e) {
-      say("Here.", true);          // offline or opened from a file
+      say(T("app.here"), true);          // offline or opened from a file
     }
   }
   // ── ⭐ THE AVATAR READS THE FIELD ────────────────────────────────────────
@@ -3532,7 +3524,7 @@
     if (!it) return;
     filmVideo.src = it.url;
     filmCredit.textContent =
-      [it.title, it.licence, "muted — the radio keeps playing"]
+      [it.title, it.licence, T("app.film.muted")]
         .filter(Boolean).join("  ·  ");
     filmCredit.title = filmCredit.textContent;
     const go = filmVideo.play();

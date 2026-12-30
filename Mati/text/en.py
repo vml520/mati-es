@@ -256,6 +256,392 @@ TEXT = {
     "setup.help.vault_only": "encrypt the memories; skip the questions",
     "setup.help.model": "choose which local model Mati speaks through",
     "setup.help.force": "run even if Mati holds the field (unsafe)",
+
+    # ══ app/index.html, the window ══════════════════════════════════════════════
+
+    # ⚠️ THE PAGE FILLS THESE IN ITSELF, so a brace holds a bare {word} and no
+
+    # # format. `{name}` is what the assistant is called.
+
+    # the front
+    "app.model_group": "Model and terminal",
+    "app.open_terminal": "Open the terminal",
+    "app.model_unnamed": "model",
+    "app.change_model": "Change the model",
+    "app.library": "Library",
+    "app.commands": "Commands",
+    "app.settings": "Settings",
+    "app.patience": "Still thinking… please wait.",
+    "app.axolotl": "axolotl",
+    "app.play": "Play",
+    "app.pause": "Pause",
+    "app.stop": "Stop",
+    "app.dismiss": "Dismiss",
+    "app.stations_found": "Stations found",
+    "app.stations": "Stations",
+    "app.stations_close": "Close stations",
+    "app.unlock.form": "Unlock memories",
+    "app.unlock.locked": "Memories are locked.",
+    "app.unlock.phrase": "Recovery passphrase",
+    "app.unlock.go": "Unlock",
+    "app.unlock.touch_id": "Use Touch ID",
+    "app.entry.hint": "type or hold SPACEBAR to speak",
+    "app.entry.label": "Message",
+    "app.send": "Send",
+
+    # the terminal
+    "app.terminal": "Terminal",
+    "app.back": "Back",
+    "app.back_label": "Back to Mati",
+    "app.field": "Field",
+    "app.field.dream": "Dream now",
+    "app.field.dream_cost": "Dreaming — a few minutes of idle work.",
+    "app.field.study": "Study now",
+    "app.field.study_cost": "Studying — about 30 seconds a passage.",
+    "app.field.reindex": "Reindex",
+    "app.field.reindex_cost":
+        "Reindexing re-addresses the working set. Minutes, and it holds"
+        " the field throughout.",
+    "app.field.pack": "Pack",
+    "app.field.pack_cost": "Packing writes everything to disk. Safe any time.",
+    "app.record": "The record — what was said, and what it was composed with",
+
+    # the library
+    "app.library.close": "Close library",
+    "app.done": "Done",
+    "app.library.read": "What Mati has read",
+    "app.library.give": "Give Mati something to read",
+    "app.library.add": "Add",
+    "app.library.paste": "…or paste text here",
+    "app.library.hint":
+        "Plain text. It says how long studying will take before "
+        "anything starts.",
+
+    # the film
+    "app.film": "Film",
+    "app.close": "Close",
+
+    # the commands sheet
+    "app.commands.hint":
+        "Things to do now, not preferences. Each says what it costs "
+        "before you choose it.",
+    "app.sleep": "Sleep",
+    "app.sleep.hint":
+        "Keeps the field, consolidates the day, and dreams. Still "
+        "answers if you speak to it.",
+    "app.wake": "Wake",
+    "app.wake.hint":
+        "Ends a sleep. If the field was handed to the terminal, picks "
+        "it back up — about two minutes.",
+    "app.restart.label": "Restart Mati",
+    "app.restart.hint":
+        "Saves first, then starts fresh. About two minutes before it "
+        "answers again.",
+    "app.restart": "Restart",
+    "app.media": "Your media",
+    "app.media.hint": "A film, song or recording from your media folders.",
+    "app.media.open": "Open…",
+    "app.encyclopedia": "Encyclopedia",
+    "app.checking": "Checking…",
+    "app.check": "Check",
+    "app.cancel": "Cancel",
+    "app.media.reading": "Reading your folders…",
+    "app.media.find_label": "Find in your media",
+    "app.media.find": "Find",
+
+    # the settings sheet
+    "app.settings.hint":
+        "The terminal keeps the transcript and shows where each answer "
+        "came from. It is off until you ask for it.",
+    "app.settings.terminal": "Show terminal",
+    "app.settings.notify": "Notify me when Mati answers",
+    "app.settings.notify_hint":
+        "Only when you are looking elsewhere. An answer takes a couple "
+        "of minutes, so the last line is held on screen until you come "
+        "back whether or not this is on.",
+    "app.settings.length": "How much Mati says",
+    "app.settings.length_brief": "Brief — fastest, about 22s",
+    "app.settings.length_normal": "Normal — about 32s",
+    "app.settings.length_thorough": "Thorough — slowest",
+    "app.settings.length_hint":
+        "Shorter answers arrive sooner — roughly 20 seconds against a "
+        "minute. Reply length is most of the wait.",
+    "app.settings.speak": "Speak answers aloud",
+    "app.settings.pace": "Speaking pace",
+    "app.settings.pace_unhurried": "Unhurried",
+    "app.settings.pace_normal": "Normal",
+    "app.settings.pace_brisk": "Brisk",
+    "app.settings.pace_quick": "Quick",
+    "app.voice": "Voice",
+    "app.voice.hint": "Made on this Mac; nothing you hear leaves it.",
+    "app.voice.add": "Add a voice",
+    "app.voice.add_hint": "A .safetensors voice file on this Mac.",
+    "app.choose": "Choose…",
+    "app.voice.remove_hint":
+        "Only the copy kept here; your file stays where it is.",
+    "app.remove": "Remove",
+    "app.settings.name": "Name",
+    "app.settings.country": "Country",
+    "app.settings.country_hint": "Sets the units, and which services are on.",
+    "app.country.MX": "Mexico",
+    "app.country.US": "United States",
+    "app.settings.avatar": "Avatar",
+    "app.settings.avatar_on": "Animated",
+    "app.settings.avatar_still": "Still frame",
+    "app.settings.avatar_off": "Off",
+    "app.folders": "Media folders",
+    "app.folders.hint":
+        "Folders of your own films, music and recordings. {name} reads "
+        "them when you ask and copies nothing.",
+    "app.folders.add": "Add a folder",
+
+    # connecting another model
+    "app.connect.title": "Connect another model",
+    "app.connect.hint":
+        "{name} can connect to most popular models. A key, if it needs "
+        "one, is kept encrypted on this Mac.",
+    "app.connect.kind": "Kind",
+    "app.connect.openai": "OpenAI-compatible",
+    "app.connect.address": "Address",
+    "app.connect.address_hint": "the address the model gives you",
+    "app.connect.model": "Model",
+    "app.connect.model_hint": "the service's model name",
+    "app.connect.label": "Name it",
+    "app.connect.label_hint": "optional",
+    "app.connect.key": "API key",
+    "app.connect.key_hint": "not needed for a server on this Mac",
+    "app.connect.warn_title": "Before you connect to a model on the internet",
+    "app.connect.warn":
+        "Every time you talk, it receives everything {name} is given: "
+        "your memories, your profile, and today's conversation. {name} "
+        "also uses it on its own while you are away — studying, its own"
+        " questions, the night's reflection — and the service may bill "
+        "each of those. What it receives is covered by that service's "
+        "terms, not {name}'s.",
+    "app.connect.understood": "I understand",
+    "app.connect.go": "Connect",
+
+    # talking
+    "app.tap": "tap to dismiss",
+    "app.unreachable": "I can't reach Mati. Is the server running?",
+    "app.error_status": "Mati answered with an error ({status}).",
+    "app.error": "Something went wrong: {error}",
+    "app.stopped_early": "The answer stopped early.",
+    "app.taken": "Mati is already open in another window.",
+    "app.waking": "Waking up.",
+    "app.here": "Here.",
+    "app.mac_only": "On a Mac only.",
+
+    # what happened in a turn, in the terminal
+    "app.fired.weather_shown": "read the weather",
+    "app.fired.money_shown": "read the budgets",
+    "app.fired.directions_shown": "answered about getting somewhere",
+    "app.fired.films_offered": "offered openly-licensed films",
+    "app.fired.events_off": "could not look up events",
+    "app.fired.library_shown": "read the shelf",
+    "app.fired.report_shown": "gave the morning report",
+    "app.fired.world_shown": "read the feeds",
+    "app.fired.about_self": "described itself",
+    "app.fired.correcting": "took a correction",
+    "app.fired.challenging": "pushed back on something",
+    "app.fired.interrupted": "was interrupted",
+    "app.fired.delivered": "raised something it had set aside",
+    "app.fired.will_research": "will look into it",
+    "app.fired.reminder_at": "set a reminder",
+    "app.record.empty": "Nothing yet this session.",
+    "app.record.shaped": "what shaped this",
+    "app.record.held": "held",
+    "app.record.surfaced_one": "{count} memory surfaced",
+    "app.record.surfaced_many": "{count} memories surfaced",
+    "app.record.by_name": "{count} recalled by name",
+    "app.record.settled": "settled at {value}",
+    "app.record.counted":
+        "counted by the server; naming the individual memories needs an"
+        " endpoint that does not exist yet",
+
+    # notifications
+    "app.notify.none":
+        "This browser has no notifications. The answer is still held on"
+        " screen until you come back.",
+    "app.notify.blocked":
+        "Your browser is blocking notifications for this page. Allow "
+        "them in its site settings, then turn this on again. The answer"
+        " is held on screen either way.",
+    "app.notify.when": "Only when you are looking elsewhere.",
+    "app.notify.answered": "Mati answered.",
+
+    # the voices
+    "app.voice.too_large": "That file is far larger than a voice file.",
+    "app.voice.trying": "Trying {file}…",
+    "app.voice.not_added": "That file could not be added.",
+    "app.voice.not_read": "That file could not be read.",
+    "app.voice.remove_named": "Remove {voice}",
+    "app.voice.natural": "Natural",
+    "app.voice.add_item": "Add a voice…",
+    "app.voice.mac": "This Mac",
+
+    # commands, while they run
+    "app.sleep.doing": "Going to sleep…",
+    "app.wake.doing": "Waking…",
+    "app.restart.doing": "Restarting…",
+    "app.restart.gone":
+        "Restarting — it will answer again in about two minutes.",
+    "app.command.done": "Done.",
+    "app.command.failed": "That did not work.",
+    "app.command.no_answer": "No answer from Mati.",
+    "app.command.run": "{cost}\n\nRun it?",
+    "app.not_reached": "That did not reach Mati.",
+    "app.server_not_reached": "That did not reach the server.",
+    "app.server_silent": "The server did not answer.",
+
+    # the library, as it changes
+    "app.library.empty": "Nothing read yet.",
+    "app.library.reference": "encyclopedia, {size} MB",
+    "app.library.work": "{count} passages",
+    "app.library.work_archived": "{count} passages · archived",
+    "app.library.reshelf": "Reshelf",
+    "app.library.deshelve": "Deshelve",
+    "app.library.archive": "Archive",
+    "app.library.silent": "The library did not answer.",
+    "app.library.left": "Left alone.",
+    "app.library.deleted": "{count} passages deleted.",
+    "app.library.restored": "{count} passages back on the shelf.",
+    "app.library.archived": "{count} passages archived.",
+    "app.library.pasted": "pasted text",
+    "app.library.nothing": "Nothing to read yet.",
+    "app.library.queueing": "Queueing…",
+    "app.library.queued":
+        "{count} passages queued — about {minutes} minutes of reading.",
+
+    # the model menu
+    "app.model.remote":
+        "Open the terminal — a model on the internet is answering",
+    "app.model.local": "Open the terminal — the model is on this Mac",
+    "app.model.standing_in": "{line}. Standing in, because: {reason}",
+    "app.model.silent": "The server is not answering.",
+    "app.model.on_mac": "On this Mac",
+    "app.model.tight": "{size} GB — tight here",
+    "app.model.delete": "delete",
+    "app.model.delete_title": "Moves it to the Trash",
+    "app.model.delete_label": "Delete {model}",
+    "app.model.none": "No models in Ollama yet.",
+    "app.model.others": "Other models",
+    "app.model.internet": "internet",
+    "app.model.network": "this network",
+    "app.model.no_key": "internet — no key",
+    "app.model.remove_label": "Remove {model}",
+    "app.model.connect_another": "Connect another model…",
+    "app.model.licence":
+        "{model} — {licence}\n\n"
+        "{text}\n\n"
+        "The full licence: {link}\n\n"
+        "Do you agree to its terms?",
+    "app.model.remote_warning":
+        "A model on the internet receives everything {name} is given "
+        "each time you talk: your memories, your profile, and today's "
+        "conversation. {name} also uses it on its own while you are "
+        "away — studying, its own questions, the night's reflection — "
+        "and the service may bill each of those. What it receives is "
+        "covered by that service's terms, not {name}'s.\n\n"
+        "Connect?",
+    "app.model.switching": "Switching…",
+    "app.model.unusable": "That model could not be used.",
+    "app.model.delete_ask":
+        "Delete {model}?\n\n"
+        "It goes to the Trash. {name} cannot use it again unless you "
+        "take it back out of the Trash or download it again.",
+    "app.model.delete_ask_size":
+        "Delete {model}?\n\n"
+        "It goes to the Trash ({size} GB, freed when you empty the "
+        "Trash). {name} cannot use it again unless you take it back out"
+        " of the Trash or download it again.",
+    "app.model.not_moved": "That model could not be moved.",
+    "app.model.forget_ask": "Remove {model} and its key?",
+    "app.connect.model_claude": "e.g. claude-haiku-5-5",
+    "app.connect.key_claude": "your Anthropic API key",
+    "app.connect.tick": "Read the warning above and tick “I understand” first.",
+    "app.connect.checking": "Checking the connection…",
+    "app.connect.failed": "That did not connect.",
+    "app.connect.connected": "Connected — it answers from the next reply.",
+    "app.connect.added": "Added, but it could not be used yet: {reason}",
+
+    # the encyclopedia
+    "app.encyclopedia.ready": "Ready — {files}",
+    "app.encyclopedia.found": "Found, not open yet — {files}",
+    "app.encyclopedia.no_program":
+        "Needs kiwix-serve installed. Optional; nothing goes online "
+        "once set up.",
+    "app.encyclopedia.no_files":
+        "No .zim files in {folder}. Subject builds are small — "
+        "mathematics is 56 MB.",
+    "app.encyclopedia.folder": "the folder",
+    "app.encyclopedia.failed": "Could not check.",
+
+    # the person's own files
+    "app.folders.sound_one": "{count} sound file",
+    "app.folders.sound_many": "{count} sound files",
+    "app.folders.video_one": "{count} video",
+    "app.folders.video_many": "{count} videos",
+    "app.folders.other": "{count} that cannot play here",
+    "app.folders.nothing": "Nothing here that plays",
+    "app.folders.provided": "{line} — provided to start with",
+    "app.samples": "Samples",
+    "app.samples.fetching": "Fetching… about {size} MB.",
+    "app.samples.failed": "They could not be fetched ({error}).",
+    "app.samples.offer":
+        "A Popeye cartoon and Mozart's Symphony No. 40, to start with —"
+        " about {size} MB.",
+    "app.try_again": "Try again",
+    "app.samples.get": "Get",
+    "app.folders.own": "Use your own folder",
+    "app.folders.capped": "Only the first 20,000 files are read.",
+    "app.folders.choose": "Choose a folder in the window that opens.",
+    "app.media.failed": "Your media folders could not be read.",
+    "app.media.no_play": "{place} · cannot play here",
+    "app.media.found": "{count} found.",
+    "app.media.choose": "Choose one to play.",
+    "app.media.no_match": "Nothing matches.",
+    "app.media.empty":
+        "Nothing here yet. Add a folder in Settings → Media folders.",
+
+    # what is playing
+    "app.playing.music": "Music",
+    "app.playing.podcast": "Podcast",
+    "app.playing.radio": "Radio",
+    "app.playing.tuning": "Tuning",
+    "app.playing.paused": "Paused",
+    "app.playing.not_started": "Didn't start: {reason}",
+    "app.presets": "Presets",
+    "app.station_unnamed": "(unnamed)",
+    "app.film.muted": "muted — the radio keeps playing",
+
+    # the microphone
+    "app.entry.type_only": "Type something",
+    "app.mic.opening": "Opening the microphone…",
+    "app.mic.denied":
+        "The microphone is not allowed for this page. Safari › Settings"
+        " for This Website › Microphone.",
+    "app.mic.none": "There is no microphone to listen with.",
+    "app.mic.ready":
+        "The microphone is ready. Hold the space bar while you talk.",
+    "app.mic.no_record": "This browser cannot record here.",
+    "app.mic.listening": "Listening… let go of the space bar when you are done",
+    "app.mic.writing": "Writing down what you said…",
+    "app.mic.no_recognizer": "I could not reach the recognizer.",
+    "app.mic.nothing": "I did not catch anything. Hold the space bar and talk.",
+    "app.mic.recognition_denied":
+        "Speech Recognition is not allowed for Listening. System "
+        "Settings › Privacy & Security › Speech Recognition.",
+    "app.mic.not_written": "That was not written down.",
+
+    # opening the memories
+    "app.unlock.open": "Memories open.",
+    "app.unlock.type_phrase":
+        "Memories are locked. Type the recovery passphrase to open them.",
+    "app.unlock.too_many": "Too many tries. Wait a minute, then try again.",
+    "app.unlock.wrong": "That passphrase did not open them.",
+    "app.unlock.still":
+        "Still locked. Try again, or type the recovery passphrase.",
 }
 
 ANSWERS = {
