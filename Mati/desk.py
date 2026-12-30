@@ -5,6 +5,8 @@ import re
 import sqlite3
 from .text import t as _t, tn as _tn
 
+from .text.told import told
+
 TABLE = "desk_items"
 DESK_DAYS = 7
 MATERIAL_WORDS = 300
@@ -291,10 +293,10 @@ def compose(it, text, summaries=None):
         summaries = None
     if summaries:
         first = [" ".join(s.split()) for s in summaries]
-        head = "Each section in one line:"
+        head = told("desk.one_line_each")
     else:
         first = [_cut((sentences(s) or [s])[0], 25) for s in secs]
-        head = "How each section opens:"
+        head = told("desk.openings")
     want = rarer(text)
     asked = _asked_part(text, len(secs))
     scored = []
@@ -311,13 +313,13 @@ def compose(it, text, summaries=None):
         pick = [0]
     lines = [f"  {i + 1}. {f}" for i, f in enumerate(first[:OUTLINE_LINES])]
     if len(first) > OUTLINE_LINES:
-        lines.append(f"  … {len(first) - OUTLINE_LINES} more sections")
-    shown = "\n".join(f"[section {i + 1}]\n{_cut(secs[i], SHOW_WORDS)}"
+        lines.append(told("desk.more", n=len(first) - OUTLINE_LINES))
+    shown = "\n".join(told("desk.section", n=i + 1)
+                      + f"\n{_cut(secs[i], SHOW_WORDS)}"
                       for i in sorted(pick))
-    return (f"<on_my_desk>\nA text they gave me to discuss, held on my desk "
-            f"— not read into memory. Only these parts of it are in front of "
-            f"me now.\nTitle: {it['title']} — {it['words']:,} words, "
-            f"{len(secs)} sections.\n{head}\n"
+    title = told("desk.head", title=it["title"], words=it["words"],
+                 sections=len(secs))
+    return (f"<on_my_desk>\n{title}\n{head}\n"
             + "\n".join(lines) + f"\n\n{shown}\n</on_my_desk>")
 
 

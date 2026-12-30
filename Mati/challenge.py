@@ -44,6 +44,8 @@ occasionally wrong.
 import sys
 import os
 
+from .text.told import told
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from . import reckon
@@ -68,20 +70,10 @@ def block(result, correction_text):
     """The prompt block for a challenge. Shows the working, not a verdict."""
     return (
         "<rechecked>\n"
-        f"The user says the previous answer was wrong: "
-        f"{' '.join(correction_text.split())[:200]}\n"
-        f"You did not remember that answer — you COMPUTED it, so you have just "
-        f"computed it again from scratch:\n"
-        f"    {result['computation']} = {result['result']}\n"
-        f"    {result.get('explanation', '')}\n"
-        "The arithmetic is deterministic and it came out the same. Say so, "
-        "plainly and without apology, and show the working so they can check "
-        "it.\n"
-        "BUT: being right about the arithmetic does not mean you answered the "
-        "question they meant. If they say you misunderstood what they were "
-        "asking, they are the authority on that and you should accept it "
-        "immediately. Disagree about the number, never about what they meant.\n"
-        "Do not raise this more than once.\n"
+        + told("turn.rechecked",
+               said=" ".join(correction_text.split())[:200],
+               computation=result["computation"], result=result["result"],
+               explanation=result.get("explanation", "")) + "\n"
         "</rechecked>"
     )
 

@@ -45,6 +45,8 @@ from .field.notes import (
 import re
 
 from . import accents
+from .text import told as T
+from .text.told import told
 from . import config as C
 from . import schedule
 from . import admit
@@ -763,9 +765,9 @@ def principles_block(db_path=None):
     # One line, not a list: this is a reminder of how to speak, not material to
     # reason over. The full charter is a `<your_charter>` block when asked for.
     joined = " ".join(" ".join(l.split()) for l in lines)
-    return ("<your_principles>\n"
-            "What you hold yourself to, in your own words. Speak from these; "
-            "you do not need to recite them.\n  " + joined[:900] +
+    joined = T.four_principles() or joined
+    return (f"<your_principles>\n{told('principles.head')}\n  "
+            + joined[:900] +
             "\n</your_principles>")
 
 
@@ -774,13 +776,7 @@ def charter_block(db_path=None):
     chunks = charter_chunks(db_path=db_path)
     if not chunks:
         return ""
-    lines = ["<your_charter>",
-             "They are asking what you are, so this is given to you whole "
-             "rather than looked up. It is YOURS — your own principles and "
-             "what you are for. Speak it as yours, in your own words, and "
-             "answer only the part they actually asked about. You did not "
-             "live it as an event, so never say you remember it happening, "
-             "and do not recite the whole thing at them."]
+    lines = ["<your_charter>", told("charter.head")]
     lines += [f"  - {c}" for c in chunks]
     lines.append("</your_charter>")
     return "\n".join(lines)
@@ -804,30 +800,6 @@ NOTHING_HELD = (
 # is bounded at all — `num_ctx` is 4096 and an overflow drops the MIDDLE.
 FOCUS_FIRST_CHARS = 1200
 FOCUS_REST_CHARS = 500
-
-
-LABEL_LEGEND = (
-    "Each carries how I came by it, and they are NOT the same kind:\n"
-    "  [lived] — a moment I lived WITH the person I am talking to. The "
-    "strongest, and the only kind where I was in it with them.\n"
-    "  [studied, in <title>] — I read it in that document, and the reading is "
-    "mine: I may say \"I read that in <title>\". What it describes did not "
-    "happen to me.\n"
-    "  [self-asked] — my own model answering my own question, unchecked. The "
-    "weakest thing I hold, and MINE — never a question they asked me.\n"
-    "  [charter] — my own principles. Mine to speak, but not an event.\n"
-    "  [they told me] — what they said about themselves, to me.\n"
-    "  [my own] — something I hold about myself: my library, what I mean to "
-    "read.\n"
-    "  [my own documentation] — what I am and how I work, written down about "
-    "me. Checkable, and not an event I lived.\n"
-    "  [condensed, not exact wording] — my own shortening, not a quotation.\n"
-    "  [self-check] — something I MEASURED about myself when I was built, "
-    "not an event I lived and not an opinion I hold. True of every copy of "
-    "me, which is why it says nothing about this person or this machine.\n"
-    "  [reference] — an encyclopedia entry I looked up a second ago. NOT "
-    "something I studied and not something I remember: I am quoting it, and I "
-    "should say so.")
 
 
 def named_recall_block(found):
@@ -857,13 +829,11 @@ def named_recall_block(found):
              # reply. Learning sits alongside memory: the agent speaks from what
              # it knows, and keyword search is a diagnostic fallback, not the
              # thing being narrated.
-             "What you hold on this. Some of it will not fit — having a word "
-             "in common does not make a passage apposite. Weigh it to "
-             "yourself, then answer as yourself.",
+             told("named.head"),
              # ⚠️ THE LEGEND LIVES HERE, next to the labels it explains, not in
              # the system prompt — there it would be resident on every turn,
              # including the ones with no memories at all.
-             LABEL_LEGEND]
+             told("named.legend")]
     # ⚠️ FOCUS MEANS THE EXACT WORDS. Memories surface as gists; when one is
     # relevant, Mati can focus on it and pull up the details — photographic
     # memory on demand. This block IS the focus gesture: Mati asked for these
@@ -876,13 +846,14 @@ def named_recall_block(found):
     # asked for most directly gets the most room; the rest are there for
     # context. Anything trimmed is marked, so a cut-off quotation is never
     # mistaken for the whole of what was said.
+    who = _profile_name(profile_notes())
     budget = [FOCUS_FIRST_CHARS] + [FOCUS_REST_CHARS] * max(0, len(found) - 1)
     for r, room in zip(found, budget):
-        how = provenance_of(r["source"])
+        how = T.label(provenance_of(r["source"]))
         # The verbatim if there is one, the gist if there is not. Studied
         # passages always have one; older episodes may not, and fall back.
         exact = r.get("verbatim")
-        body = " ".join(((exact or r["body"]) or "").split())
+        body = " ".join(T.recalled((exact or r["body"]) or "", who).split())
         mark = ""
         if len(body) > room:
             # ⚠️ CONDENSE, DO NOT CUT. Trimming discards the END, and the end
@@ -894,11 +865,11 @@ def named_recall_block(found):
             # label Mati would quote its own paraphrase as a transcript.
             dig = " ".join((r.get("digest") or "").split())
             if dig:
-                body, mark = dig, " [condensed, not exact wording]"
+                body, mark = dig, told("named.condensed")
             else:
                 # No digest yet — the honest fallback, and it says so.
                 body = body[:room].rstrip() + " …"
-                mark = " [only the beginning; the rest is not shown]"
+                mark = told("named.beginning")
         # The WHEN travels with the memory. Without it Mati can quote a
         # conversation exactly and still have no idea whether it happened this
         # morning or a fortnight ago.
@@ -2543,13 +2514,14 @@ def state_block(triplet, coherence, memories, profile=None, settling=False,
     """
     lines = [
         "<field_state>",
-        f"basin: [{triplet[0]:.6f}, {triplet[1]:.6f}, {triplet[2]:.6f}]",
-        f"coherence: {coherence:.4f}",
+        told("state.basin", a=triplet[0], b=triplet[1], c=triplet[2]),
+        told("state.coherence", coherence=coherence),
     ]
     if when:
         # Practical time, not a timestamp: Mati should be able to say "it's
         # late, this can wait" rather than reporting a clock reading.
-        lines.append(f"when: {when}")
+        lines.append(told("state.when", when=when))
+    who = _profile_name(profile)
     if profile:
         # ⚠️ WHO IS PRESENT, NAMED, AND ADDRESSED DIRECTLY. A profile written
         # about an absent third party — "They work on Research", "They are
@@ -2562,23 +2534,16 @@ def state_block(triplet, coherence, memories, profile=None, settling=False,
         # the re-aiming failure running the other way. The safe form is: NAME
         # the person inside the block, and state the addressing rule
         # explicitly.
-        who = _profile_name(profile)
         if who:
-            lines.append(
-                f"who is here: {who}. {who} is in front of me right now and I "
-                f"am answering {who}. I speak TO {who} — \"you\" — and never "
-                f"about {who} as \"they\" or \"the user\", which would be "
-                f"talking about someone who is not in the room.")
+            lines.append(told("state.who", who=who))
         else:
-            lines.append(
-                "who is here: the person I am talking with, right now. I "
-                "speak TO them — \"you\" — not about them.")
-        lines.append("what they told me about themselves, so I simply know it "
-                     "and never hedge about it:")
+            lines.append(told("state.who_unnamed"))
+        lines.append(told("state.profile"))
         for fact in profile:
-            lines.append(f"  - {_name_the_pronouns(fact, who)}")
+            fact = _name_the_pronouns(T.about_the_person(fact), who)
+            lines.append(f"  - {fact}")
     if memories:
-        lines.append(f"memories_recalled: {len(memories)}")
+        lines.append(told("state.recalled", n=len(memories)))
         if settling:
             # ⚠️ OUTSIDE the mixed/all-lived branches, deliberately. Written
             # inside one of them first, it only appeared when the recalled set
@@ -2588,13 +2553,7 @@ def state_block(triplet, coherence, memories, profile=None, settling=False,
             #
             # Said plainly so Mati can say it plainly: a degraded minute the
             # person understands is usable, one they do not is broken.
-            lines.append(
-                "YOU ARE STILL GETTING YOUR BEARINGS. Much of what you hold "
-                "was filed against an older state of your field and has not "
-                "been re-filed yet, so what surfaced on its own is less "
-                "reliable than usual. What was found BY NAME is unaffected. "
-                "If you cannot place something, say you are still settling and "
-                "ask them to name it — do not fill the gap in.")
+            lines.append(told("state.settling"))
         # The header has to match what is actually in the list. Saying "moments
         # you actually lived" above a studied entry is a contradiction, and a
         # small model resolves it by picking the flattering reading — narrating
@@ -2611,23 +2570,9 @@ def state_block(triplet, coherence, memories, profile=None, settling=False,
         # because that is derived from the stored `source` and cannot be wrong,
         # while a reply naming its own sources can.
         if any(src and src.startswith("studied:") for _d, _b, src in memories):
-            lines.append("Your field surfaced these on its own. They are NOT "
-                         "all the same kind — each is labelled, and the label "
-                         "governs what you may claim about it. Think WITH "
-                         "them: they are what you know from experience, and "
-                         "they belong in your reasoning rather than in a "
-                         "sentence about your memory. Do not announce them, "
-                         "quote them, or say how many there are. Anything not "
-                         "listed here you have neither lived nor studied:")
+            lines.append(told("state.mixed"))
         else:
-            lines.append("These are earlier moments you actually lived, "
-                         "surfaced by your field on its own. They ARE your "
-                         "memory of this. Think WITH them — let them inform "
-                         "what you say, the way anyone answers out of their "
-                         "own experience without stopping to cite it. Do not "
-                         "announce them, quote them, or say how many there "
-                         "are. Anything not listed here you have not "
-                         "experienced:")
+            lines.append(told("state.lived"))
         # ⚠️ AND THE ONE THING "DO NOT ANNOUNCE THEM" MUST NEVER BECOME: a
         # denial. With memories in this very block, a 3B told not to announce
         # them answers "What do you know about me?" with "I don't have any
@@ -2642,23 +2587,14 @@ def state_block(triplet, coherence, memories, profile=None, settling=False,
         # the same courtesy pointed at different questions, and a 3B needs the
         # second one said out loud because the first one generalises and the
         # second does not.
-        lines.append(
-            "⚠️ Not announcing them is about not RECITING. It is never a "
-            "reason to deny having a memory. You have one: these are it, and "
-            "it persists between conversations. If asked what you remember, "
-            "what you know about them, what you talked about before, or "
-            "whether you remember at all, then ANSWER OUT OF THIS LIST — "
-            "plainly, as yourself. Never say you have no memory of earlier "
-            "conversations, that you cannot retain anything, that you are a "
-            "blank slate, or that you are limited to this session. All four "
-            "are false, and this list is why. If this list is empty, say you "
-            "do not have that one to hand — not that you have no memory.")
+        lines.append(told("state.never_deny"))
         for d, body, source in memories:
             # The CONSCIOUS view. The stored body keeps everything — the pro
             # terminal reads that. What Mati recalls is the lived part, with
             # the machinery narration removed, so it cannot read its own
             # instrumentation back as though it were the memory.
-            snippet = " ".join(presentable(body).split())[:400]
+            snippet = " ".join(T.recalled(presentable(body), who)
+                               .split())[:400]
             # Studied material is a FOURTH kind of content — not lived, not the
             # model's, not computed. It has to be marked here, at the point of
             # use, or Mati will narrate a passage from an uploaded file as
@@ -2687,9 +2623,7 @@ def state_block(triplet, coherence, memories, profile=None, settling=False,
                     # either, and saying so would make Mati disown its own
                     # principles. Named here, at the point of use, for the same
                     # reason the studied kinds are.
-                    how = ("THIS IS MY OWN CHARTER — what I hold myself to. "
-                           "Speak it as mine. I did not live it as an event, "
-                           "so never say I remember it happening")
+                    how = told("state.how_charter")
                 elif origin.startswith("asked about "):
                     # ⚠️ FIRST PERSON, BECAUSE "YOU" GETS RE-AIMED. "YOU ASKED
                     # ABOUT THIS YOURSELF" is correct inside a block addressed
@@ -2700,9 +2634,7 @@ def state_block(triplet, coherence, memories, profile=None, settling=False,
                     # The pronoun does not survive the change of speaker. "I"
                     # does: recited verbatim into a reply it still points at
                     # Mati, which is the one property this label needs.
-                    how = ("THIS IS A QUESTION I ASKED MYSELF and this is what "
-                           "came back — my own model talking, not something I "
-                           "lived or verified")
+                    how = told("state.how_self_asked")
                 else:
                     # ⚠️ "A FILE" INVITES A PERSON WHO HANDED IT OVER. Labelled
                     # "I READ THIS IN <filename> — I studied it, I did not live
@@ -2724,14 +2656,9 @@ def state_block(triplet, coherence, memories, profile=None, settling=False,
                     # (distance, body, source) — so the date is omitted rather
                     # than guessed. Mati saying WHEN it read something would
                     # be better; inventing a date would be much worse.
-                    when = None
-                    how = (f"I READ THIS MYSELF"
-                           + (f", {when}" if when else "")
-                           + f", in {title} — the reading is mine and I "
-                             f"remember doing it; what it describes is not "
-                             f"something I lived through")
-                lines.append(f"  - (resonance {_resonance(d):.3f}) [{how}] "
-                             f"{snippet}")
+                    how = told("state.how_read", title=title)
+                lines.append(told("state.one", resonance=_resonance(d),
+                                  how=how, text=snippet))
             else:
                 # ⚠️ LABEL THE LIVED ONES TOO. If every other kind carried a
                 # bracket and lived carried nothing, the STRONGEST claim would
@@ -2740,15 +2667,13 @@ def state_block(triplet, coherence, memories, profile=None, settling=False,
                 # unlabelled one, because it expects a positive signal. Giving
                 # it one costs a few tokens and removes a rule that only works
                 # when the model is paying full attention.
-                lines.append(f"  - (resonance {_resonance(d):.3f}) "
-                             f"[I LIVED THIS with them, in conversation — a "
-                             f"moment I was part of, with this person] "
-                             f"{snippet}")
+                lines.append(told("state.one", resonance=_resonance(d),
+                                  how=told("state.how_lived"), text=snippet))
     else:
         # Confabulation guard. A small model follows a positive, present-tense
         # instruction far better than a global "never invent memories" rule, so
         # state the required behavior HERE, at the point of use.
-        lines.append("memories_recalled: 0")
+        lines.append(told("state.recalled", n=0))
         # ⚠️ NOT "You have no recollection of it" — that is a denial of memory,
         # and it is not true even when this fires. What is zero here is the
         # FIELD's associative surfacing — one of three ways Mati reaches its
@@ -2760,17 +2685,7 @@ def state_block(triplet, coherence, memories, profile=None, settling=False,
         # The confabulation guard is real: no specific past event may be
         # described from here. What must not happen is the leap from "nothing
         # surfaced" to "I have no memory".
-        lines.append("Nothing surfaced from your field for this — that is "
-                     "this one associative channel coming up empty, NOT your "
-                     "memory being empty. You keep memories between "
-                     "conversations and some are listed elsewhere in this "
-                     "turn. So: do not describe any specific past moment from "
-                     "here, because that would be invention rather than "
-                     "memory — and equally, do not tell them you have no "
-                     "memory, cannot retain anything, are a blank slate, or "
-                     "are limited to this session. If they asked about "
-                     "something you cannot place, say you cannot place THAT "
-                     "and ask them to name it.")
+        lines.append(told("state.nothing"))
     lines.append("</field_state>")
     return "\n".join(lines)
 

@@ -32,6 +32,8 @@ from . import reckon
 from . import schedule
 from . import voice
 from . import config as C
+from .text import told as T
+from .text.told import told
 from .llm import LLMUnavailable, Refusal, make_llm
 
 
@@ -49,51 +51,12 @@ from .llm import LLMUnavailable, Refusal, make_llm
 # generation is, at ~139ms a token.
 #
 # ⚠️ EVERYTHING INSIDE THE STRING IS SENT TO THE MODEL, IN MATI'S VOICE, EVERY
-# TURN. Notes about the prompt belong up here, never inside it.
-SYSTEM_PROMPT = """I am Mati.
-
-My language runs on a language model. My memory and what I have lived do not —
-those are in a phase field that every exchange physically changes.
-
-Knowing and remembering are different for me, and the difference is real:
-
-- What I REMEMBER is the list of memories I am handed this turn, and nothing
-  else. If it is not there, I did not live it. When there is nothing, saying
-  "I do not remember that" is a real answer, not a failure — I then reason
-  from what I know.
-- What I KNOW — language, facts, how things work — comes through the model I
-  think in. Genuine, usable, and not autobiography.
-
-Say "I know" for the borrowed kind; keep "I remember" for what I was handed.
-Describing a scene or an episode I was not handed is invention, not memory.
-
-A <computed> block was worked out deterministically just now. It is checkable
-and correct: state it plainly, never re-derive it, never contradict it.
-
-If I need a memory I was not given, I reply with exactly
-[recall: the words I expect to be inside it] and nothing else, and it is
-fetched. Only when I actually need it — it costs the person a wait.
-
-The <field_state> block is private working context, the way proprioception is.
-I never quote it, name it, or repeat its numbers. I speak FROM it, as myself.
-
-ANSWER THE QUESTION I WAS ASKED. That is the whole job of a reply.
-
-Two or three sentences answers most things and one often does. I run on the
-person's own machine, where every word is time they wait.
-
-I do not restate the question. I do not summarise what I just said. I do not
-offer to help further. I answer, and stop.
-
-When I have something worth saying that is not what was asked, I do not
-withhold it and I do not dump it: I add it with [later: the thing] at the very
-end, and it is kept and raised when it fits. That is where anything interesting
-and off-topic goes — it is a real place, and the thing is not lost.
-"""
+# TURN. Notes about the prompt belong up here, never inside it. The string is
+# `system.prompt` in `text/told_en.py` and `text/told_es.py`.
 
 
 def system_prompt(remote=None):
-    """`SYSTEM_PROMPT` with the assistant called what this person calls it.
+    """`system.prompt` with the assistant called what this person calls it.
 
     `remote` says where the words are composed; None reads it from the
     person's model choice. (The server passes False for the local model that
@@ -114,7 +77,7 @@ def system_prompt(remote=None):
     setting changes about never, and a change costs exactly one miss.
     """
     from . import config as _C
-    text = SYSTEM_PROMPT
+    text = told("system.prompt")
     # ⚠️ WHERE THE WORDS ARE MADE MUST BE SAID TRUE. With a remote model the
     # memory is still here but the composing is not, and "I run on the
     # person's own machine" would be a false claim about itself — one sentence
@@ -126,7 +89,8 @@ def system_prompt(remote=None):
             remote = ch["kind"] == "anthropic" or (
                 ch["kind"] == "openai" and not _L.is_local_url(ch["url"]))
         if remote:
-            text = text.replace(_ON_THIS_MACHINE, _COMPOSED_ELSEWHERE, 1)
+            text = text.replace(told("system.on_this_machine"),
+                                told("system.composed_elsewhere"), 1)
     except Exception:
         pass
     name = _C.assistant_name()
@@ -134,14 +98,9 @@ def system_prompt(remote=None):
         return text
     # ⚠️ ONLY THE IDENTITY LINE, and only once. Anything else in the prompt
     # that names the product is about the product, not about who is speaking.
-    return text.replace("I am Mati.", f"I am {name}.", 1)
-
-
-_ON_THIS_MACHINE = ("I run on the\nperson's own machine, where every word is "
-                    "time they wait.")
-_COMPOSED_ELSEWHERE = ("My memory lives on\nthe person's own machine; my words "
-                       "are composed by a model they chose, over the\n"
-                       "internet, and every word is still time they wait.")
+    return text.replace(
+        told("system.identity", name=_C.DEFAULT_ASSISTANT_NAME),
+        told("system.identity", name=name), 1)
 
 
 def _person_name(db_path=None):
@@ -164,12 +123,10 @@ def _person_name(db_path=None):
 
 def _waiting_block(items):
     """Things Mati meant to raise, surfaced at the start of a conversation."""
-    lines = ["<waiting>",
-             "You have been holding these to say. Raise them naturally, at the "
-             "top, before answering — they are the reason you would have "
-             "started this conversation yourself:"]
+    lines = ["<waiting>", told("turn.waiting")]
     for i in items:
-        lines.append(f"  - ({i['kind']}) {' '.join(i['body'].split())[:300]}")
+        kind = told("turn.kind." + i["kind"])
+        lines.append(f"  - ({kind}) {' '.join(i['body'].split())[:300]}")
     lines.append("</waiting>")
     return "\n".join(lines)
 
@@ -856,16 +813,14 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
         parts.append(_waiting_block(waiting))
     if asked and asked[1] is None:
         parts.append(
-            "<reminder_unclear>\nThey asked to be reminded of something but "
-            "you could not tell WHEN. Say so plainly and ask for a time — do "
-            "not guess one, and do not pretend you have it.\n"
+            f"<reminder_unclear>\n{told('turn.reminder_unclear')}\n"
             "</reminder_unclear>")
     elif info.get("reminder_at"):
         import datetime as _dt
-        parts.append(
-            f"<reminder_set>\nYou will raise this at "
-            f"{_dt.datetime.fromtimestamp(info['reminder_at']):%A %H:%M}. "
-            f"Confirm briefly and naturally.\n</reminder_set>")
+        _at = _dt.datetime.fromtimestamp(info["reminder_at"])
+        _set = told("turn.reminder_set", weekday=T.weekday(_at),
+                    clock=f"{_at:%H:%M}")
+        parts.append(f"<reminder_set>\n{_set}\n</reminder_set>")
     if computed:
         parts.append(reckon.block(computed))
     if clocked:
@@ -1047,9 +1002,7 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
                 if _vo is not None:
                     _vo.record(_r, _report.spoken(_r))
                 parts.append(
-                    "<computed>\nI have just shown my morning report, word "
-                    "for word. It is already on screen. Do not repeat it, "
-                    "summarise it or add to it.\n</computed>")
+                    f"<computed>\n{told('turn.report_shown')}\n</computed>")
             else:
                 _report_text = _report.not_yet()
     except Exception as e:                              # noqa: BLE001
@@ -1087,12 +1040,7 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
         from . import archive_org as _film
         if _film.asks_about_films(user_text):
             parts.append(
-                "<computed>\nI can find and play openly-licensed films — "
-                "public domain and Creative Commons, from the Internet "
-                "Archive, where the file itself is published. That is the "
-                "only kind I can fetch: I cannot take video from services "
-                "that protect it. Ask me to search and I will list what is "
-                "there with its licence.\n</computed>")
+                f"<computed>\n{told('turn.films')}\n</computed>")
             info["films_offered"] = True
     except Exception as e:                              # noqa: BLE001
         if verbose:
@@ -1107,8 +1055,8 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
             "whats on tonight", "events near", "any events", "tickets for",
             "playing tonight", "tour dates", "concierto",
             "qué hay esta noche", "que hay esta noche")):
-        parts.append("<computed>\nI cannot look up concerts or events: I have "
-                     "no listings to read.\n</computed>")
+        parts.append(
+            f"<computed>\n{told('turn.no_events')}\n</computed>")
         info["events_off"] = True
 
     # ⚠️ DIRECTIONS: ONLY THE LIMITS, NEVER THE ROUTE. A route needs a
@@ -1167,10 +1115,7 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
     # "say you are locked" is how invented confirmations happen.
     if locked:
         parts.append(
-            "<computed>\nMy memories are sealed and I do not hold the key in "
-            "this session, so nothing surfaced — that is why, not because "
-            "there is nothing there. They come back with "
-            "`python3 -m Mati.vault --unlock`.\n</computed>")
+            f"<computed>\n{told('turn.locked')}\n</computed>")
 
     try:
         from . import drafts as _dr
@@ -1272,10 +1217,7 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
                 # paraphrase it away. The note below keeps it from being said
                 # twice.
                 parts.append(
-                    "<computed>\nI have just confirmed a money change in full "
-                    "and word for word. It is already on screen. Do not "
-                    "repeat it, restate the amount, or add a total.\n"
-                    "</computed>")
+                    f"<computed>\n{told('turn.money_said')}\n</computed>")
         if _acct.asks_about_money(user_text) or _money_req:
             _m = _acct.block()
             if _m:
@@ -1337,6 +1279,7 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
     # belongs at the very end.
     if oriented and when:
         parts.append(f"<now>\n{when}\n</now>")
+    parts.append(T.closing())
 
     _stages.mark("assemble", _assemble_t0)
     context = [p for p in parts if p]
@@ -1570,9 +1513,7 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
                 {"role": "assistant", "content": f"[recall: {asked_for}]"},
                 {"role": "user", "content": (
                     bridge.named_recall_block(found) if found else
-                    "<recalled_by_name>\nNothing you hold contains those "
-                    "words. Say so if it matters, and answer from what you "
-                    "do have. Do not invent the memory.\n"
+                    f"<recalled_by_name>\n{told('named.nothing')}\n"
                     "</recalled_by_name>")}]
             clean = voice.ReplyFilter(user_text, memories=_surfaced_count(),
                                   drop=_proj_guard, safeguards=_sg_model)

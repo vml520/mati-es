@@ -39,7 +39,7 @@ cannot be out-phrased.
 sourced from `studied:asked about …` — Mati's own 3B answering its own
 questions — is a 3B writing a question about a 3B's hallucination. The source
 pool is lived episodes only (`bridge._ASK_PRIORITY`), and the prompt asks for
-what the other person knew (`inquiry.ASK_USER_SYSTEM`).
+what the other person knew (`study.question_for_them`).
 
 ⚠️ AND IT LEAKS, KNOWINGLY. A probe asking whether Mati was PRESENT at a
 moment in a word's doctrinal history passes when that word genuinely is a topic

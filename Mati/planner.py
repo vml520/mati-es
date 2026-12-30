@@ -4,28 +4,10 @@ import re
 import sys
 from .text import t
 
-QUESTIONS_PROMPT = """Before you plan a task for someone, list what you need to know about their
-situation: facts only they can tell you, such as where they are, when, who is
-involved, what they already have, and what they can spend. Start your reply
-with "QUESTIONS:" and use exactly this form, nothing else:
-QUESTIONS:
-- <a question>
-(2 to 5 questions)"""
+from .text.told import told
 
-PLAN_PROMPT = """You help a person plan a task. Start your reply with "TARGET:" and use
-exactly this form, nothing else:
-TARGET: <the end state, in one sentence>
-STEPS:
-1. <an action>
-2. <an action>
-(2 to 7 steps, in order)
-UNKNOWNS:
-- <something that has to be found out or decided first>
-(write "- none" if nothing has to be found out)
-Use only what the person has told you. Do not assume anything about their
-situation that they have not said; if a step depends on it, put the question
-under UNKNOWNS instead. Do not state prices, addresses, dates, phone numbers
-or rules as facts unless they told you."""
+# ⚠️ `QUESTIONS:`, `TARGET:`, `STEPS:` and `UNKNOWNS:` are the same in every
+# language, because the two parsers below read them.
 
 # Asked when the model's own questions cannot be used.
 FIXED_QUESTIONS = ("planner.where", "planner.when", "planner.who",
@@ -94,7 +76,7 @@ def strip_specifics(items, given):
 
 def questions(request, client=None):
     try:
-        qs = parse_questions(_ask(QUESTIONS_PROMPT, request, client))
+        qs = parse_questions(_ask(told("plan.questions"), request, client))
     except Exception:
         qs = []
     return qs if len(qs) >= 2 else [t(q) for q in FIXED_QUESTIONS]
@@ -102,10 +84,10 @@ def questions(request, client=None):
 
 def plan(request, situation, client=None):
     facts = [f.strip() for f in situation if f and f.strip()]
-    user = request + "\n\nWhat they have told you:\n" + "\n".join(
+    user = f"{request}\n\n{told('plan.told')}\n" + "\n".join(
         f"- {f}" for f in facts)
     try:
-        got = parse_plan(_ask(PLAN_PROMPT, user, client))
+        got = parse_plan(_ask(told("plan.plan"), user, client))
     except Exception:
         return None
     if not got:

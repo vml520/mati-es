@@ -35,6 +35,8 @@ import time
 
 from . import schedule, vault, accents
 from .field.notes import _now
+from .text import told as T
+from .text.told import told
 
 
 # ⚠️ RESOLVED AT CALL TIME, NOT IMPORTED. Anything that points Mati at a
@@ -1006,18 +1008,20 @@ def when_said(stored, now=None):
     ref = datetime.now().astimezone() if now is None else now
     delta = ref - at
     if delta < timedelta(0):
-        return f"{at:%-d %B}"       # clock skew; state the date, claim nothing
+        # clock skew; state the date, claim nothing
+        return told("said.skewed", date=T.date(at))
     if delta < timedelta(minutes=90):
-        return "a little earlier"
+        return told("said.little_earlier")
+    hour = f"{at:%-I}{'am' if at.hour < 12 else 'pm'}"
     if at.date() == ref.date():
-        return f"earlier today, around {at:%-I%p}".replace("AM", "am").replace("PM", "pm")
+        return told("said.earlier_today", hour=hour)
     if at.date() == (ref - timedelta(days=1)).date():
-        return f"yesterday, around {at:%-I%p}".replace("AM", "am").replace("PM", "pm")
+        return told("said.yesterday", hour=hour)
     if delta < timedelta(days=7):
-        return f"on {at:%A}"
+        return told("said.weekday", weekday=T.weekday(at))
     if at.year == ref.year:
-        return f"on {at:%-d %B}"
-    return f"in {at:%B %Y}"
+        return told("said.date", date=T.date(at))
+    return told("said.month", month=T.month(at), year=at.year)
 
 
 def search_sources(query, k=3, db_path=None):

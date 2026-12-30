@@ -40,6 +40,7 @@ import sys
 
 from . import bridge
 from . import config as C
+from .text.told import told
 
 # The personal shelf. Same category as `about-you` and the self-asked
 # questions: all three are Mati's own sphere.
@@ -59,18 +60,11 @@ MIN_EPISODES = 2
 # than this is left unreflected rather than misdated.
 DAY_HOURS = 24
 
-_OPENING = (
-    "You are thinking to yourself at the end of the day. Nobody is listening "
-    "and nobody will read this. Say ONE short thing you noticed about today — "
-    "something that struck you, changed, or did not fit what you expected. "
-    "Two sentences at most. Do not greet anyone, do not offer help, and do "
-    "not describe your own workings.")
-
 # ⚠️ THREE PROMPTS, NOT ONE, BECAUSE CONFLATING THEM MANUFACTURES MEMORIES.
-# `_FOLLOW` says "some earlier memories have come to mind, above" — true only
-# in the respondent call, and only when the field actually surfaced something.
-# Used as the PROMPTER prompt for later rounds, sent bare with nothing above
-# it, it tells the model memories exist, hands it none, and the model invents
+# `night.follow` says "some earlier memories have come to mind, above" — true
+# only in the respondent call, and only when the field actually surfaced
+# something. Used as the PROMPTER prompt for later rounds, sent bare with
+# nothing above it, it tells the model memories exist, hands it none, and the model invents
 # them — which are then STORED as notes:
 #
 #   "I remember an earlier conversation where I was asked about the concept
@@ -80,28 +74,14 @@ _OPENING = (
 # whether or not it is, and self-talk writes what it gets straight into the
 # store — so this is the confabulation the provenance labels exist to prevent,
 # arriving through the one door that has no reader to be sceptical.
-_FOLLOW = (
-    "Still thinking to yourself. Some earlier memories have come to mind, "
-    "above. Say what today has to do with them — a pattern, a difference, or "
-    "something you now expect. Two sentences at most, and only what those "
-    "memories actually say. Do not mention anything that is not in them. If "
-    "they have nothing to do with today, say that plainly; it is a real "
-    "answer.")
-
-# When the field surfaced NOTHING. Says so, and asks for the honest answer.
-_FOLLOW_NONE = (
-    "Still thinking to yourself. Nothing came back to you just now — no "
-    "earlier memory surfaced. Say that, and say what you make of today on its "
-    "own. Two sentences at most. Do not describe a memory: you have not been "
-    "given one, so any you name would be invented.")
-
-# Carrying on to the next round. ⚠️ Claims nothing about memories, because at
-# this point in the round none have been fetched yet.
-_NEXT = (
-    "Still thinking to yourself, a little later. Say ONE further thing about "
-    "today — something you have not said yet. Two sentences at most. Speak "
-    "only about today and about what you just said; do not report remembering "
-    "anything else.")
+#
+# (They are in the `told` files, `text/told_en.py` and `text/told_es.py`.)
+#
+# `night.follow_none` is for when the field surfaced NOTHING: it says so, and
+# asks for the honest answer.
+#
+# `night.next` carries on to the next round. ⚠️ It claims nothing about
+# memories, because at that point in the round none have been fetched yet.
 
 
 SOURCE_CHARTER = "mine:charter"
@@ -109,35 +89,10 @@ CHARTER_ROUNDS = 2
 
 # ⚠️ SEPARATE PROMPTS, FOR THE REASON THE THREE ABOVE ARE SEPARATE. Every one
 # of these must claim exactly what is actually in front of the model. Reusing
-# `_OPENING` would say "something you noticed about today" while handing over a
-# principle, and reusing `_FOLLOW` would ask what TODAY has to do with the
-# memories — both false, and a false premise in a prompt is how this module
+# `night.opening` would say "something you noticed about today" while handing
+# over a principle, and reusing `night.follow` would ask what TODAY has to do
+# with the memories — both false, and a false premise in a prompt is how this module
 # invented memories on its first real night.
-_CHARTER_OPENING = (
-    "You are thinking to yourself, alone. Below is one passage from your own "
-    "charter — the principles you hold yourself to. Nobody is listening. Say "
-    "ONE short thing you actually think about it: whether you agree, where it "
-    "is hard to keep, or what it costs. Two sentences at most. Do not "
-    "summarise it back, do not greet anyone, and do not offer help.")
-
-_CHARTER_NEXT = (
-    "Still thinking to yourself about that same passage. Say ONE further "
-    "thing you have not said yet. Two sentences at most. Speak only about the "
-    "passage and about what you just said; do not report remembering anything "
-    "else.")
-
-_CHARTER_FOLLOW = (
-    "Still thinking to yourself. Some earlier memories have come to mind, "
-    "above. Say what this principle has to do with them — a time it held, a "
-    "time it was hard, or a difference. Two sentences at most, and only what "
-    "those memories actually say. If they have nothing to do with it, say so "
-    "plainly; that is a real answer.")
-
-_CHARTER_FOLLOW_NONE = (
-    "Still thinking to yourself. Nothing came back to you just now — no "
-    "earlier memory surfaced. Say that, and say what you make of the passage "
-    "on its own. Two sentences at most. Do not describe a memory: you have "
-    "not been given one, so any you name would be invented.")
 
 
 def ensure_column(db_path=None):
@@ -373,9 +328,8 @@ def reflect(lm, tok, llm, now=None, rounds=ROUNDS, db_path=None, verbose=False):
     if ref:
         from . import encyclopedia, study, untrusted
         text = untrusted.clean_block(ref["text"])[:REFERENCE_CHARS]
-        checked = ("\n\nAn encyclopedia entry, from this machine, on "
-                   "something you were asked today. Where anything said today "
-                   f"disagrees with it, notice that:\n[{ref['title']}]\n{text}")
+        checked = (f"\n\n{told('night.reference')}\n"
+                   f"[{ref['title']}]\n{text}")
         try:
             study.enqueue(f"{ref['title']}\n\n{text}",
                           encyclopedia.title_of(ref.get("book") or "")
@@ -388,14 +342,15 @@ def reflect(lm, tok, llm, now=None, rounds=ROUNDS, db_path=None, verbose=False):
     for i in range(max(1, int(rounds))):
         # ── Mati as the PROMPTER ────────────────────────────────────────────
         if said is None:
-            ask = (_OPENING + "\n\nToday:\n"
+            ask = (f"{told('night.opening')}\n\n{told('night.today')}\n"
                    + "\n".join(f"- {t[:300]}" for t in today[:8]) + checked)
         else:
-            # ⚠️ NOT `_FOLLOW`. No memories have been fetched at this point in
-            # the round, so a prompt that says they have is a licence to
+            # ⚠️ NOT `night.follow`. No memories have been fetched at this
+            # point in the round, so a prompt that says they have is a licence to
             # invent. See the note above the prompts.
-            ask = (_NEXT + "\n\nWhat you said a moment ago:\n" + said)
-        got = _round(lm, tok, llm, ask, _FOLLOW, _FOLLOW_NONE, SOURCE,
+            ask = (f"{told('night.next')}\n\n{told('night.said')}\n{said}")
+        got = _round(lm, tok, llm, ask, told("night.follow"),
+                     told("night.follow_none"), SOURCE,
                      db_path=db_path, verbose=verbose)
         if not got:
             break
@@ -546,16 +501,18 @@ def reflect_on_charter(lm, tok, llm, rounds=CHARTER_ROUNDS, db_path=None,
                   file=sys.stderr)
         return []
 
+    about = f"{told('night.charter_passage')}\n{passage[:900]}"
     written, said = [], None
     for i in range(max(1, int(rounds))):
         if said is None:
-            ask = _CHARTER_OPENING + "\n\nThe passage:\n" + passage[:900]
+            ask = f"{told('night.charter')}\n\n{about}"
         else:
             # ⚠️ The passage travels with EVERY round, so the model can always
             # see the principle it is asked about.
-            ask = (_CHARTER_NEXT + "\n\nThe passage:\n" + passage[:900]
-                   + "\n\nWhat you said a moment ago:\n" + said)
-        got = _round(lm, tok, llm, ask, _CHARTER_FOLLOW, _CHARTER_FOLLOW_NONE,
+            ask = (f"{told('night.charter_next')}\n\n{about}"
+                   f"\n\n{told('night.said')}\n{said}")
+        got = _round(lm, tok, llm, ask, told("night.charter_follow"),
+                     told("night.charter_follow_none"),
                      SOURCE_CHARTER, db_path=db_path, verbose=verbose)
         if not got:
             break

@@ -44,30 +44,27 @@ import sqlite3
 
 from . import bridge
 from . import accents
+from .text.told import told
 
 # Deliberately plain. The instruction is not to summarise — a summary is still
 # about the text. It is to say what is now KNOWN, which is a different act and
 # produces a different sentence.
-_PROMPT = (
-    "You have just read the passage below. Say what you now know from it, in "
-    "one or two plain sentences of your own — as a person would if asked "
-    "later, not as a summary of a document. Keep every name, number and claim "
-    "exactly. Do not mention the passage, the text, or reading. No preamble.")
+# It is `read.learned` in the `told` files.
 
 _LLM = None
 _LLM_FOR = None
 
 
 def _client():
-    """⚠️ REBUILT WHEN THE PERSON CHANGES THE MODEL. Kept for good, it went on
-    using the first model after a switch — the one cached client among the
-    callers of `make_llm`."""
+    """⚠️ REBUILT WHEN THE PERSON CHANGES THE MODEL, or the language. Kept
+    for good, it went on using the first model after a switch — the one
+    cached client among the callers of `make_llm`."""
     global _LLM, _LLM_FOR
     from . import config as C
-    now = C.model_choice()["choice"]
+    now = (C.model_choice()["choice"], C.language())
     if _LLM is None or _LLM_FOR != now:
         from . import llm as L
-        _LLM, _LLM_FOR = L.make_llm(_PROMPT), now
+        _LLM, _LLM_FOR = L.make_llm(told("read.learned")), now
     return _LLM
 
 

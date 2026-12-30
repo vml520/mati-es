@@ -70,7 +70,7 @@ from . import reading
 from . import speaker
 from . import gatelog
 from . import learning
-from .ollin import SYSTEM_PROMPT, system_prompt, turn
+from .ollin import system_prompt, turn
 from .text import t as _t, tn as _tn
 
 

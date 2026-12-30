@@ -58,6 +58,8 @@ import time
 from datetime import datetime, timedelta
 from . import vault, accents
 from .text import t
+from .text import told as T
+from .text.told import told
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -664,21 +666,22 @@ def _last_spoke(db_path=None):
 
 def _gap(seconds):
     if seconds < 3600:
-        return "a little while ago"
+        return told("gap.little")
     if seconds < 6 * 3600:
-        return "earlier today"
+        return told("gap.earlier_today")
     if seconds < 86400:
-        return "yesterday" if seconds > 12 * 3600 else "earlier today"
+        return told("gap.yesterday" if seconds > 12 * 3600
+                    else "gap.earlier_today")
     days = int(seconds // 86400)
     if days == 1:
-        return "yesterday"
+        return told("gap.yesterday")
     if days < 7:
-        return f"{days} days ago"
+        return told("gap.days", n=days)
     if days < 14:
-        return "about a week ago"
+        return told("gap.week")
     if days < 60:
-        return f"about {days // 7} weeks ago"
-    return "a long time ago"
+        return told("gap.weeks", n=days // 7)
+    return told("gap.long")
 
 
 def part_of_day(hour):
@@ -700,7 +703,7 @@ def sense(now=None, db_path=None):
     """
     t = datetime.fromtimestamp(now or time.time())
     part = part_of_day(t.hour)
-    out = {"part_of_day": part, "weekday": t.strftime("%A"),
+    out = {"part_of_day": part, "weekday": T.weekday(t),
            "clock": t.strftime("%H:%M"), "quiet": in_quiet_hours(now, db_path)}
     last = _last_spoke(db_path)
     if last:
@@ -711,9 +714,10 @@ def sense(now=None, db_path=None):
 def sense_line(now=None, db_path=None):
     """One line for the state block."""
     s = sense(now, db_path)
-    line = f"It is {s['part_of_day']} on {s['weekday']}"
+    line = told("now.sense", part=T.part(s["part_of_day"]),
+                weekday=s["weekday"])
     if s.get("since_last"):
-        line += f"; you last spoke {s['since_last']}"
+        line += told("now.sense_spoke", ago=s["since_last"])
     return line + "."
 
 
@@ -731,12 +735,13 @@ def _hm(t):
 
 def _in_part(t):
     """"in the morning" — for when Mati woke, on `part_of_day`'s scale."""
-    return "in the " + part_of_day(t.hour).removeprefix("the ")
+    return told("in_part." + part_of_day(t.hour).replace(" ", "_"))
 
 
 def _day(t, year=True):
     """"Monday, 5 January 2026"; without the year, "Monday, 5 January"."""
-    return f"{t:%A}, {t.day} {t:%B}" + (f" {t.year}" if year else "")
+    return told("date.weekday", weekday=T.weekday(t),
+                date=T.date(t, year=t.year if year else None))
 
 
 def _days(then, now):
@@ -745,10 +750,10 @@ def _days(then, now):
 
 def _ago(days, before=False):
     if days <= 0:
-        return "the same day" if before else "today"
+        return told("before.same_day" if before else "ago.today")
     if days == 1:
-        return "the day before" if before else "yesterday"
-    return f"{days} days {'before' if before else 'ago'}"
+        return told("before.one_day" if before else "ago.yesterday")
+    return told("before.days" if before else "ago.days", n=days)
 
 
 def _last_conversation(now, db_path=None, before=False):
@@ -768,10 +773,11 @@ def _last_conversation(now, db_path=None, before=False):
         talks = clock._talks(db_path)
         t = clock.last_before(now, talks, db_path)
         if t is None:
-            return ("No conversation before this one."
+            return (told("now.none_before")
                     if any(x <= now for x in talks) else None)
-    return (f"Last conversation: {_day(t, year=t.year != now.year)}, "
-            f"{_ago(_days(t, now), before)}.")
+    return told("wake.last" if before else "now.last",
+                day=_day(t, year=t.year != now.year),
+                ago=_ago(_days(t, now), before))
 
 
 def _first_conversation(now, db_path=None):
@@ -785,7 +791,7 @@ def _first_conversation(now, db_path=None):
     if not b:
         return None
     t = b.astimezone().replace(tzinfo=None)
-    return f"First conversation: {_day(t)}, {_ago(_days(t, now))}."
+    return told("now.first", day=_day(t), ago=_ago(_days(t, now)))
 
 
 def now_line(now=None, db_path=None):
@@ -794,10 +800,11 @@ def now_line(now=None, db_path=None):
     t = datetime.fromtimestamp(now or time.time())
     part = sense(now, db_path)["part_of_day"]
     # ⚠️ BOTH CLOCKS, so that neither can be misread.
-    out = [f"Now: {part}, {t:%H:%M} ({_hm(t)} "
-           f"{'am' if t.hour < 12 else 'pm'}), {_day(t)}."]
+    out = [told("now.line", part=T.part(part), clock=f"{t:%H:%M}",
+                twelve=_hm(t), half="am" if t.hour < 12 else "pm",
+                day=_day(t))]
     last = _last_conversation(t, db_path)
-    out.append(last or "No conversation yet.")
+    out.append(last or told("now.none_yet"))
     first = _first_conversation(t, db_path)
     if first:
         out.append(first)
@@ -818,10 +825,9 @@ def wake_opening(now=None, db_path=None):
     person's words, and "you" is read as the person. "I" points at Mati, as
     the charter does."""
     t = datetime.fromtimestamp(now or time.time())
-    out = [f"I woke {_in_part(t)} on {_day(t)}."]
+    out = [told("wake.opening", in_part=_in_part(t), day=_day(t))]
     last = _last_conversation(t, db_path, before=True)
-    out.append(("My " + last[0].lower() + last[1:]) if last
-               else "No conversation yet.")
+    out.append(last or told("now.none_yet"))
     return " ".join(out)
 
 

@@ -386,7 +386,7 @@ RECALL_K         = 4      # notes surfaced per turn by triplet resonance
 #     cap  64 -> 100%, and holds 3-4 median sentences
 #
 # 64 rather than 48 because the unit that matters is a whole short answer, not
-# a whole sentence — `inquiry.ASK_SYSTEM` asks the model for "three or four
+# a whole sentence — `study.ask` asks the model for "three or four
 # short factual sentences", and that should land as ONE note.
 #
 # THE COST IS REAL AND ACCEPTED: imprinting is ~1s/token, so an episode write

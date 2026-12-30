@@ -26,6 +26,8 @@ import re
 import sys
 import os
 
+from .text.told import told
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Field-based Shor factorisation spawns a 2N-node field. Stored densely its
@@ -219,8 +221,6 @@ def block(res):
         "<computed>\n"
         f"{res['computation']} = {res['result']}\n"
         f"{res.get('explanation', '')}\n"
-        "This was COMPUTED deterministically, not recalled and not generated. "
-        "It is correct — state the result plainly and do not hedge it, "
-        "re-derive it, or contradict it.\n"
+        f"{told('turn.computed')}\n"
         "</computed>"
     )
