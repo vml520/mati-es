@@ -50,6 +50,8 @@ import urllib.request
 
 from . import config as C
 from .text import t
+from . import spanish as _es
+from .spanish import outside
 
 FORECAST_API = "https://api.open-meteo.com/v1/forecast"
 GEOCODE_API = "https://geocoding-api.open-meteo.com/v1/search"
@@ -351,13 +353,18 @@ _ASKS = (
     "raining", "going to rain", "rain today", "snowing", "going to snow",
     "sunny", "cloudy", "outside today", "take a coat", "take an umbrella",
     "need a jacket", "need an umbrella", "sunrise", "sunset", "humid",
+)
+# Heard with the language set to English too.
+_ASKS_ES = (
     "el clima", "el tiempo", "va a llover", "hace frío", "hace calor",
 )
 
 
 def asks_about_weather(text_in):
+    if _es.on():
+        return outside.weather(text_in) or _es.heard(_ASKS, text_in)
     t = (text_in or "").lower()
-    return any(p in t for p in _ASKS)
+    return any(p in t for p in _ASKS + _ASKS_ES)
 
 
 def status():

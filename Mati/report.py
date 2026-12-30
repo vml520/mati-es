@@ -39,6 +39,8 @@ import re
 
 from . import bridge
 from .text import LANGUAGES, t, tn
+from . import spanish as _es
+from .spanish import outside
 
 # Nothing older than this is "last night's thinking".
 REFLECT_HOURS = 20
@@ -606,6 +608,8 @@ _ASKS = (
 
 
 def asks_for_report(text_in):
+    if _es.on():
+        return outside.asks_for_report(text_in) or _es.heard(_ASKS, text_in)
     t = " ".join((text_in or "").lower().split())
     return any(p in t for p in _ASKS)
 
@@ -637,6 +641,8 @@ def without_request(text_in):
     is handed, so "what is the tonalpohualli?" must survive intact. Returns ""
     when nothing substantive remains.
     """
+    if _es.on() and outside.asks_for_report(text_in):
+        return outside.without_request(text_in)
     t = text_in or ""
     low = t.lower()
     for p in sorted(_ASKS, key=len, reverse=True):

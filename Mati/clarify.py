@@ -35,6 +35,8 @@ import sqlite3
 
 from . import config as C
 from .text import t as _t
+from . import spanish as _es
+from .spanish import itself
 
 # Only a question gets clarified. A statement does not need a fact before it
 # can be answered: "I'm tired" met with "before I answer, you corrected me
@@ -144,6 +146,8 @@ def _said(correction):
     # person's words.
     text = re.sub(r"^(?:no|nope|wrong|incorrect|that is not correct|"
                   r"that'?s not correct)[.!,;:]+\s*", "", text, flags=re.I)
+    if _es.on():
+        text = itself.after_refusal(text)
     return " ".join(text.split()).strip()
 
 
@@ -155,7 +159,8 @@ def needed(user_text, surfaced_ids, db_path=None):
     """
     if not C.CLARIFY_ON_CORRECTED:
         return None
-    if not _ASKING.search(user_text or ""):
+    if not (_ASKING.search(user_text or "")
+            or _es.on() and itself.asks(user_text)):
         return None
     # The track-record gate. Below the threshold Mati has not been wrong
     # often enough to have learned to check, and clarifying would be a

@@ -6,6 +6,8 @@ import sqlite3
 from .text import t as _t, tn as _tn
 
 from .text.told import told
+from . import spanish as _es
+from .spanish import shelf
 
 TABLE = "desk_items"
 DESK_DAYS = 7
@@ -69,6 +71,11 @@ def _words(t):
     return len((t or "").split())
 
 
+def _addressed(p):
+    return bool(_es.on() and shelf.ADDRESSED.search(_es.plain(p))
+                or _ADDRESSED.search(p))
+
+
 def split(text):
     ps = _paragraphs(text)
     n = _words(text)
@@ -76,10 +83,10 @@ def split(text):
         return text, None
     lead, tail = [], []
     if len(ps) > 1 and _words(ps[0]) <= FRAMING_WORDS \
-            and _ADDRESSED.search(ps[0]):
+            and _addressed(ps[0]):
         lead = [ps.pop(0)]
     if len(ps) > 1 and _words(ps[-1]) <= FRAMING_WORDS \
-            and _ADDRESSED.search(ps[-1]):
+            and _addressed(ps[-1]):
         tail = [ps.pop()]
     material = "\n\n".join(ps)
     if _words(material) < MATERIAL_WORDS // 2:
@@ -205,7 +212,8 @@ def done(db_path=None):
 
 
 def done_request(text):
-    return bool(_DONE.search(text or ""))
+    return bool(_es.on() and shelf.DONE.search(_es.plain(_es.tidy(text)))
+                or _DONE.search(text or ""))
 
 
 def current(text, session="default", db_path=None):
@@ -215,10 +223,12 @@ def current(text, session="default", db_path=None):
         return None
     today = dt.date.today().isoformat()
     want = stems(text)
+    refers = bool(_es.on() and shelf.REFERS.search(_es.plain(_es.tidy(text)))
+                  or _REFERS.search(text or ""))
     for it in got:
         if it["at"][:10] == today and it["session"] == session:
             return it
-        if _REFERS.search(text or "") or len(want & stems(it["title"])) >= 2:
+        if refers or len(want & stems(it["title"])) >= 2:
             return it
         if want and any(len(want & stems(s)) >= 2
                         for s in sections(it["body"])):
@@ -254,6 +264,10 @@ _ORD = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5,
 
 
 def _asked_part(text, n):
+    if _es.on():
+        got = shelf.part(text, n)
+        if got is not None:
+            return got
     t = (text or "").lower()
     m = re.search(r"\b(?:section|part|paragraph)\s+(\d{1,2})\b", t)
     if m and 1 <= int(m.group(1)) <= n:
@@ -275,8 +289,9 @@ def _cut(t, words):
 def rarer(text):
     from . import accents
     from .projects import _STOP, _stem
+    skip = accents.SPANISH_STOP if _es.on() else ()
     return {_stem(w) for w in re.findall(r"[a-z0-9]+", accents.fold(text))
-            if len(w) >= 4 and w not in _STOP}
+            if len(w) >= 4 and w not in _STOP and w not in skip}
 
 
 def block(text, session="default", db_path=None):

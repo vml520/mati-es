@@ -62,6 +62,8 @@ from datetime import datetime
 
 from . import accents
 from .text import t as _t
+from . import spanish as _es
+from .spanish import itself
 
 # ⚠️ THE TURN MUST BE THE WHOLE PATTERN. "hello" is a greeting; "hello, what did
 # you read yesterday?" is a question with a greeting attached, and answering it
@@ -198,6 +200,11 @@ def _kind(t):
     has a stable answer is a safety rule; deciding that this person says
     "hello" is an observation, and observations belong to the record.
     """
+    if _es.on():
+        from . import config as C
+        kind = itself.settled(t, C.assistant_name())
+        if kind:
+            return kind
     if _greeting().match(t):
         return "greeting"
     if _WHO_ARE_YOU.match(t):
@@ -326,6 +333,8 @@ def match(user_text, db_path=None, now=None):
     if kind == "introduction":
         m = _ITS_ME.match(t)
         said = m.group(1) if m else None
+        if not said and _es.on():
+            said = itself.introduced(t)
     return _answer(kind, db_path=db_path, now=now, said=said)
 
 

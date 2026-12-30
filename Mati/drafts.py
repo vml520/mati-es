@@ -44,6 +44,8 @@ import sys
 from .text import t as _t
 
 from .text.told import told
+from . import spanish as _es
+from .spanish import shelf
 
 TABLE = "drafts"
 OPEN, DONE = "open", "done"
@@ -199,6 +201,8 @@ def find_title(text_in, db_path=None):
     that already exist — a quotation is not a request to start something.
     """
     quoted = [q.strip().lower() for q in _ANY_QUOTE.findall(text_in or "")]
+    if _es.on():
+        quoted += [q.strip().lower() for q in shelf.quoted(text_in)]
     if not quoted:
         return None
     for t in (d["title"] for d in all_drafts(db_path, limit=50)):
@@ -423,6 +427,8 @@ def asks_about_draft(text_in, title=None):
     t = text_in or ""
     if title and title.lower() in t.lower():
         return True
+    if _es.on() and shelf.writing(t, title):
+        return True
     return bool(re.search(
         r"\b(" + _WRITING + r"|paragraph|wrote|writing|write|"
         r"edit|rewrite|reword|phrasing|sentence|wording|prose|plot|scene|"
@@ -492,14 +498,18 @@ def note_from(text_in, db_path=None):
     cur = current(db_path)
     if not cur or cur.get("locked"):
         return None
-    m = _NOTE_RE.search(" ".join((text_in or "").split()))
-    if not m:
-        return None
-    note = (m.group("note") or m.group("note2") or m.group("note3") or "").strip()
-    note = note.strip(" .\"'“”")
+    note = shelf.note(text_in) if _es.on() else None
+    if not note:
+        m = _NOTE_RE.search(" ".join((text_in or "").split()))
+        if not m:
+            return None
+        note = m.group("note") or m.group("note2") or m.group("note3") or ""
+    note = note.strip().strip(" .\"'“”")
     if len(note) < 4:
         return None
     q = _QUOTED.search(text_in or "")
+    if not q and _es.on():
+        q = shelf.QUOTED.search(text_in or "")
     if q:
         anchor = q.group(1)
         where = f"“{anchor[:48]}”"
@@ -507,7 +517,7 @@ def note_from(text_in, db_path=None):
         # reads back as the passage followed by the remark, and the remark —
         # the only part worth keeping — gets truncated out of the 120 chars.
         note = note.replace(anchor, "")
-        note = note.strip(" .,;:—-\"'“”") or "—"
+        note = note.strip(" .,;:—-\"'“”«»") or "—"
     else:
         # ⚠️ The last sentence of the draft, not the last 260 words — an
         # anchor has to be short enough to survive the rest being reworded.
@@ -551,9 +561,11 @@ def act(text_in, db_path=None):
     # 1. NAMED: "It is called 'The Salt Road'" in a message about writing.
     # ⚠️ THE WRITING NOUN IS REQUIRED IN THE SAME MESSAGE. "It is called
     # 'the dial'" about a radio button is not a piece of writing.
-    m = _NAMED_RE.search(t)
-    if m and asks_about_draft(t):
-        title = m.group("title").strip(" .,;:")
+    title = shelf.named(t) if _es.on() else None
+    if not title:
+        m = _NAMED_RE.search(t)
+        title = m.group("title").strip(" .,;:") if m else None
+    if title and asks_about_draft(t):
         if cur and cur["title"].lower() == title.lower():
             if not cur.get("about"):
                 open_draft(title, db_path=db_path, about=t)   # fill it in
@@ -567,14 +579,16 @@ def act(text_in, db_path=None):
         open_draft(known, db_path=db_path)
         return _t("drafts.back", title=known)
 
-    if _CLOSE_RE.search(t) and cur:
+    if cur and (_CLOSE_RE.search(t) or _es.on() and shelf.closes(t)):
         title = close(db_path)
         return (_t("drafts.closed", title=title)) if title else None
 
-    m = _OPEN_RE.search(t)
-    if not m:
-        return None
-    title = (m.group("title") or "").strip(" \"'“”")
+    asked, title = shelf.opens(t) if _es.on() else (False, None)
+    if not asked:
+        m = _OPEN_RE.search(t)
+        if not m:
+            return None
+        title = (m.group("title") or "").strip(" \"'“”")
     if not title:
         # ⚠️ "let's work on my story" with one already open means CONTINUE,
         # not start a nameless second one.

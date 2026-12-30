@@ -115,10 +115,8 @@ Háblale a Mati como le hablarías a una persona. No hay comandos que aprender.
 - “Recuérdame llamar al dentista mañana a las 10.”
 - “Gasté 350 en comida.”
 - “Haz de mi mudanza a Mérida un proyecto.” Después, “Enséñame mis proyectos.”
+- “Dame el informe de la mañana.”
 - “¿De qué hablamos ayer?”
-
-**Algunas cosas todavía se piden en inglés.** El reporte de la mañana, por
-ejemplo, es *“Give me the morning report”*.
 
 En la primera conversación todavía no hay recuerdos, y Mati te lo va a decir.
 Apenas te está conociendo.

@@ -6,6 +6,10 @@ What a person says to Mati in Spanish, read by code. One file per feature.
     projects.py  keeping a project: its aim, steps, choices and parts
     media.py     music, radio, podcasts and films
     money.py     purchases, budgets, and a budget told in pieces
+    outside.py   the morning report, weather, news, directions, what is on
+    shelf.py     books read, the encyclopedia, pasted texts, pieces of writing
+    itself.py    its memory, what it is, "repite eso", corrections, names, hello
+    sums.py      sums and logic
 
 Written for Mexican Spanish, not translated from the English patterns, which
 stay where they are. ⚠️ WITH THE LANGUAGE SET TO SPANISH, THESE ARE TRIED FIRST
@@ -93,6 +97,16 @@ def rx(pattern):
         out.append(c if not both else both if inside else f"[{both}]")
         i += 1
     return re.compile("".join(out), re.I)
+
+
+def heard(phrases, text):
+    """Is one of these English phrases in it, as whole words?
+
+    ⚠️ WHOLE WORDS, because inside Spanish the letters of an English one turn
+    up by chance: "gigante" has "gig" in it.
+    """
+    low = tidy(text).lower()
+    return any(re.search(rf"(?<!\w){re.escape(p)}(?!\w)", low) for p in phrases if p in low)
 
 
 def search(spanish_rx, english_rx, text):

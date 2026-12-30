@@ -37,6 +37,8 @@ from . import schedule, vault, accents
 from .field.notes import _now
 from .text import told as T
 from .text.told import told
+from . import spanish as _es
+from .spanish import itself
 
 
 # ⚠️ RESOLVED AT CALL TIME, NOT IMPORTED. Anything that points Mati at a
@@ -546,7 +548,8 @@ def asking_part(text):
     if not asked:
         asked = [p for p in parts if re.match(
             r"(?i)^(what|who|where|when|which|why|how|do|does|did|can|could|"
-            r"is|are|was|were|tell me|explain)\b", p)]
+            r"is|are|was|were|tell me|explain)\b", p)
+            or _es.on() and itself.leads_with_asking(p)]
     if not asked:
         return text
     # ⚠️⚠️ A QUOTED NAME IS THE SUBJECT, WHEREVER IT SITS. In
@@ -560,6 +563,8 @@ def asking_part(text):
     joined = " ".join(asked)
     quoted = [q.strip() for q in re.findall(r"[“\"]([^”\"]{2,80})[”\"]",
                                             text or "")]
+    if _es.on():
+        quoted += [q.strip() for q in re.findall(r"«([^»]{2,80})»", text or "")]
     extra = [q for q in quoted if q and q not in joined]
     return " ".join(asked + extra)
 
@@ -1132,7 +1137,8 @@ def asks_repeat(text_in):
     the log at those would withhold an answer the person actually wanted,
     which is a worse failure than the one this fixes.
     """
-    return bool(_REPEAT.match(text_in or ""))
+    return bool(_es.on() and itself.repeat(text_in)
+                or _REPEAT.match(text_in or ""))
 
 
 # The reply Mati last gave, in memory, per session.

@@ -28,6 +28,8 @@ from . import correction
 from . import inquiry
 from . import interruption
 from . import exclusive
+from . import spanish as _es
+from .spanish import outside
 from . import reckon
 from . import schedule
 from . import voice
@@ -344,6 +346,22 @@ class _Stages:
         # `other` means the instrument is pointed at the wrong places.
         out["other"] = round(total - known, 3)
         return out
+
+
+_EVENTS = (
+    "concert", "gig", "live music", "show tonight", "what's on tonight",
+    "whats on tonight", "events near", "any events", "tickets for",
+    "playing tonight", "tour dates",
+)
+# Heard with the language set to English too.
+_EVENTS_ES = ("concierto", "qué hay esta noche", "que hay esta noche")
+
+
+def asks_about_events(text):
+    if _es.on():
+        return outside.events(text) or _es.heard(_EVENTS, text)
+    t = (text or "").lower()
+    return any(p in t for p in _EVENTS + _EVENTS_ES)
 
 
 def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
@@ -1062,12 +1080,7 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
     # ⚠️ EVENTS: MATI HAS NO LISTINGS TO READ, AND SAYS SO. Without this the
     # model improvises a gig listing — a confabulated concert is a wasted
     # evening, not a wrong sentence.
-    _t = (user_text or "").lower()
-    if any(p in _t for p in (
-            "concert", "gig", "live music", "show tonight", "what's on tonight",
-            "whats on tonight", "events near", "any events", "tickets for",
-            "playing tonight", "tour dates", "concierto",
-            "qué hay esta noche", "que hay esta noche")):
+    if asks_about_events(user_text):
         parts.append(
             f"<computed>\n{told('turn.no_events')}\n</computed>")
         info["events_off"] = True

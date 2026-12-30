@@ -45,6 +45,8 @@ from .field.notes import (
 import re
 
 from . import accents
+from . import spanish as _es
+from .spanish import itself
 from .text import told as T
 from .text.told import told
 from . import config as C
@@ -660,6 +662,8 @@ def asks_about_identity(user_text):
     t = " ".join((user_text or "").lower().split())
     if not t:
         return False
+    if _es.on() and itself.identity(user_text):
+        return True
     if _IDENTITY_WORDS.search(t):
         return True
     return any(p in t for p in _IDENTITY_PHRASES + _TRUST_PHRASES)
