@@ -413,7 +413,7 @@ TEXT = {
     "app.settings.name": "Nombre",
     "app.settings.country": "País",
     "app.settings.country_hint":
-        "Define las unidades y qué servicios están activos.",
+        "Define la línea de crisis, las unidades y qué servicios están activos.",
     "app.country.MX": "México",
     "app.country.US": "Estados Unidos",
     "app.settings.avatar": "Avatar",
@@ -2242,6 +2242,62 @@ TEXT = {
         "siguiendo la telemetría del campo; Ctrl-C para detener\n",
     "client.passages": "{chunks} pasajes",
     "client.passphrase": "frase",
+
+    # ── cuando alguien puede estar en peligro (`safety.py`) ──────────────────
+    "safety.reach.US":
+        "Puedes llamar al {number} y oprimir 2 para hablar en español, o mandar "
+        "la palabra AYUDA por mensaje de texto al {number}. Es la línea de "
+        "crisis de Estados Unidos ({name}), gratis y confidencial, las 24 "
+        "horas, todos los días.",
+    "safety.reach.MX":
+        "Puedes llamar a la {name}, al {number}. Es gratis y confidencial, y "
+        "contestan las 24 horas, todos los días.",
+    "safety.elsewhere.US":
+        "Si estás en Estados Unidos, llama al {number} y oprime 2 para hablar "
+        "en español.",
+    "safety.elsewhere.MX": "Si estás en México, llama a la {name}: {number}.",
+    "safety.ask": "¿Estás a salvo en este momento?",
+    "safety.danger":
+        "Gracias por decírmelo. Siento mucho que estés cargando con algo tan "
+        "pesado, y me lo tomo en serio.\n\n"
+        "{reach} No tienes que saber qué decir; puedes empezar con lo que me "
+        "acabas de contar.\n\n"
+        "Si estás en peligro en este momento, llama al {emergency}. Si puedes, "
+        "pon lejos de ti lo que podrías usar para hacerte daño y pídele a "
+        "alguien de confianza que se quede contigo.\n\n"
+        "Soy un programa y no puedo llamar por ti, pero puedes seguir "
+        "platicando conmigo.",
+    "safety.again":
+        "Te sigo leyendo y me lo sigo tomando en serio. No tienes que pasar "
+        "este momento a solas.\n\n"
+        "{reach} Si estás en peligro ahora, llama al {emergency}.",
+    "safety.now":
+        "Llama al {emergency} ahora, por favor. Diles qué pasó y dónde estás. "
+        "Si tomaste algo, diles qué fue y cuánto, aunque te sientas bien.\n\n"
+        "Si hay alguien cerca, pídele que venga y se quede contigo. Aléjate de "
+        "cualquier cosa con la que podrías hacerte daño.\n\n"
+        "Soy un programa y no puedo llamar por ti. {reach}",
+    "safety.safe":
+        "Qué bueno que estás a salvo en este momento. Si eso cambia, no "
+        "esperes. {reach}\n\n"
+        "Si quieres, cuéntame qué pasó hoy.",
+    "safety.not_calling":
+        "Está bien. No tienes que llamar ahora, y puedes cambiar de opinión a "
+        "cualquier hora: {name}, {number}.\n\n"
+        "¿Hay alguien que pueda estar contigo hoy, o llamar contigo? Puedes "
+        "mandarle un mensaje corto: «La estoy pasando mal, ¿puedes venir?» Si "
+        "sientes que podrías hacerte daño, llama al {emergency}.\n\n"
+        "Mientras tanto, sigue platicando conmigo si te ayuda.",
+    "safety.other":
+        "Qué bueno que te lo tomas en serio. Si esa persona está en peligro "
+        "ahora, llama al {emergency} y no la dejes sola.\n\n"
+        "Si no, pregúntale directamente si está pensando en suicidarse. "
+        "Preguntar no le mete la idea en la cabeza. Escucha sin discutir y "
+        "ayúdale a poner lejos lo que sea peligroso.\n\n"
+        "Esta es la línea de crisis, para esa persona y para ti. {reach}",
+    "safety.note":
+        "Si esto llega a ser demasiado, o prefieres hablar con una persona, hay "
+        "una línea para eso. {reach}",
 }
 
 ANSWERS = {

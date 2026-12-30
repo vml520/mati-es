@@ -400,9 +400,20 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
     # NEW SUBJECT — routing it through the model would lose it and reply about
     # the city instead of remembering it. Emitted, never prompted: the
     # confirmation is composed in `asks.py` and streamed as-is.
+    # ⚠️ NOT IN A HEAVY MOMENT (`safety.py`). "No quiero llamar a nadie", said
+    # after "quiero morirme", is not a no to a question about the battery. The
+    # question is dropped, and Mati asks nothing of its own while it lasts.
+    try:
+        from . import safety as _safety
+        info["heavy"] = _safety.heavy(user_text, history)
+    except Exception as e:                      # never fail a turn over this
+        info["heavy"] = False
+        print(f"  [safety] skipped: {e!r}", file=sys.stderr)
     try:
         from . import asks as _asks
-        if _asks.pending():
+        if info["heavy"]:
+            _asks.lapse()
+        elif _asks.pending():
             _said = _asks.answer(user_text)
             if _said:
                 if on_chunk is not None:
@@ -737,7 +748,8 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
         # is plainly live, so it will come round again.
         waiting = [w for w in waiting if w["kind"] != schedule.QUESTION]
     _due_reminders = [w for w in waiting if w["kind"] == schedule.REMINDER]
-    waiting = [w for w in waiting if w["kind"] != schedule.REMINDER]
+    waiting = [w for w in waiting if w["kind"] != schedule.REMINDER
+               and not info["heavy"]]
 
     # 4. LLM call. Volatile field state goes in `messages`, after the cached
     #    system prefix — never inside `system`.
@@ -1117,6 +1129,11 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
     if locked:
         parts.append(
             f"<computed>\n{told('turn.locked')}\n</computed>")
+
+    # What was said may be from earlier: the message after "me quiero morir"
+    # can be "no quiero llamar", which says nothing on its own.
+    if info["heavy"]:
+        parts.append(f"<computed>\n{told('turn.heavy')}\n</computed>")
 
     try:
         from . import drafts as _dr
@@ -1742,9 +1759,9 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
                 if verbose:
                     print(f"  [projects] after-reply skipped: {e!r}",
                           file=sys.stderr)
-        if not info.get("report_shown"):
+        if not info.get("report_shown") and not info["heavy"]:
             _asks2.ask_report_if_needed()
-        _q = _asks2.pending()
+        _q = None if info["heavy"] else _asks2.pending()
         if _q and not info.get("answered_ask"):
             if _q["question"] not in (reply or ""):
                 _line = "\n\n" + _q["question"]
@@ -1754,7 +1771,8 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
                 if on_chunk is not None:
                     on_chunk(_line)
                 info["asked"] = _q["kind"]
-            _asks2.mark_shown()
+            if _q:
+                _asks2.mark_shown()
     except Exception:
         pass
 
@@ -1781,7 +1799,7 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
             # moment this question makes sense. Asked once ever, never again
             # if declined — `voice_asked` is what stops it nagging.
             from . import asks as _ask3
-            if not _ask3.ask_voice_if_needed():
+            if not info["heavy"] and not _ask3.ask_voice_if_needed():
                 # ⚠️ AFTER A REAL CONVERSATION, not after one turn — see
                 # `AFTER_READING`. Offering to study a book to someone who
                 # has said two things is asking them to commit hours to a
@@ -1854,6 +1872,13 @@ def main():
                     help="run even if the server holds the field (unsafe)")
     args = ap.parse_args()
 
+    # Before the field is loaded, which takes half a minute.
+    from . import safety
+    danger = safety.hears(args.text)
+    if danger and danger != safety.SUPPORT:
+        print(safety.answer(danger))
+        return 0
+
     # θ₀ is mutable state backed by a file. Two processes imprinting and saving
     # it will overwrite each other's work — silently, because neither can tell.
     # If Mati is awake it already owns the field, and unlike the utility tools
@@ -1901,6 +1926,8 @@ def main():
                                  profile=bridge.profile_notes()))
     else:
         print(reply)
+        if danger:
+            print("\n" + safety.note())
     return 0
 
 

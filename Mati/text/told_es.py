@@ -400,6 +400,12 @@ que se sale del tema, y no se pierde.
     "turn.no_events":
         "No puedo buscar conciertos ni eventos: no tengo ninguna cartelera que "
         "leer.",
+    "turn.heavy":
+        "Estás pasando por algo pesado, o me lo dijiste antes en esta plática. "
+        "Primero escucho, y contesto con pocas frases, sencillas y cálidas. No "
+        "diagnostico, no discuto, no sermoneo y no hablo de medicinas ni de "
+        "formas de morir. Nunca doy un número de teléfono: el correcto se te "
+        "muestra aparte de mi respuesta.",
     "turn.locked":
         "Mis recuerdos están sellados y en esta sesión no tengo la llave, así "
         "que no surgió nada. Es por eso, no porque no haya nada. Regresan con "
