@@ -1050,7 +1050,7 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
                     "for word. It is already on screen. Do not repeat it, "
                     "summarise it or add to it.\n</computed>")
             else:
-                _report_text = _report.NOT_YET
+                _report_text = _report.not_yet()
     except Exception as e:                              # noqa: BLE001
         if verbose:
             print(f"  [report] skipped: {e}", file=sys.stderr)

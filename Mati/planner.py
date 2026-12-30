@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 import sys
+from .text import t
 
 QUESTIONS_PROMPT = """Before you plan a task for someone, list what you need to know about their
 situation: facts only they can tell you, such as where they are, when, who is
@@ -26,13 +27,9 @@ situation that they have not said; if a step depends on it, put the question
 under UNKNOWNS instead. Do not state prices, addresses, dates, phone numbers
 or rules as facts unless they told you."""
 
-FIXED_QUESTIONS = [
-    "Where will this happen — where are you, and where does it need to be?",
-    "When does it need to be done by?",
-    "Who else is involved?",
-    "What do you already have for it?",
-    "What can you spend on it?",
-]
+# Asked when the model's own questions cannot be used.
+FIXED_QUESTIONS = ("planner.where", "planner.when", "planner.who",
+                   "planner.have", "planner.spend")
 MAX_TOKENS = 300
 
 
@@ -100,7 +97,7 @@ def questions(request, client=None):
         qs = parse_questions(_ask(QUESTIONS_PROMPT, request, client))
     except Exception:
         qs = []
-    return qs if len(qs) >= 2 else list(FIXED_QUESTIONS)
+    return qs if len(qs) >= 2 else [t(q) for q in FIXED_QUESTIONS]
 
 
 def plan(request, situation, client=None):

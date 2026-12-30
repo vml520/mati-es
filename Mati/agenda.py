@@ -42,6 +42,7 @@ import sqlite3
 from datetime import datetime, timedelta
 
 from . import bridge
+from .text import t
 
 TABLE = "agenda"
 
@@ -279,15 +280,14 @@ def _eventkit_events(days_back=IMPORT_DAYS_BACK, days_ahead=IMPORT_DAYS_AHEAD):
     status = EK.authorizationStatusForEntityType_(0)
     if status not in (3, 4):          # authorized / fullAccess
         raise ImportFailed(
-            f"no calendar permission (status {status}) — nothing imported, "
-            f"and nothing withdrawn")
+            t("calendar.no_permission", status=status))
     store = EK.alloc().init()
     s = NSDate.dateWithTimeIntervalSinceNow_(-days_back * 86400)
     e = NSDate.dateWithTimeIntervalSinceNow_(days_ahead * 86400)
     pred = store.predicateForEventsWithStartDate_endDate_calendars_(s, e, None)
     evs = store.eventsMatchingPredicate_(pred)
     if evs is None:
-        raise ImportFailed("EventKit returned nothing at all")
+        raise ImportFailed(t("calendar.nothing"))
     out = []
     for ev in evs:
         try:

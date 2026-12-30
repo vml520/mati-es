@@ -43,6 +43,7 @@ import sqlite3
 import sys
 
 from . import accents
+from .text import answers, t as _t, tn
 
 P_TABLE = "projects"
 L_TABLE = "project_log"
@@ -308,8 +309,13 @@ def _clean(text, cap=200):
 
 def _yours(title):
     """"my garden redesign" → "your garden redesign": said back to the person."""
-    t = title or "this"
-    return re.sub(r"\b(my|our)\b", lambda m: "your", t, flags=re.I)
+    return re.sub(r"\b(my|our)\b", lambda m: "your",
+                  title or _t("projects.this"), flags=re.I)
+
+
+def _noun(word):
+    """"project", "goal", "plan" or "task", in the person's language."""
+    return _t(f"projects.noun.{word}")
 
 
 def _theirs(title):
@@ -429,35 +435,37 @@ def where_we_are(p):
     nxt = next_step(p)
     bits = []
     if done:
-        bits.append("; ".join(f"{_clean(d['text'], 80)} — done"
-                              f" ({_day(d.get('settled_at') or d['at'])})"
+        bits.append("; ".join(_t("projects.done_on", text=_clean(d["text"], 80),
+                                day=_day(d.get("settled_at") or d["at"]))
                               for d in done[-4:]))
     if held:
-        bits.append("still choosing between "
+        bits.append(_t("projects.choosing")
                     + " · ".join(_clean(o["text"], 40) for o in held[:4]))
     if nxt:
-        bits.append(f"next: {_clean(nxt['text'], 100).rstrip('.')}")
+        bits.append(_t("projects.next_is",
+                      text=_clean(nxt["text"], 100).rstrip(".")))
     if not bits:
         return ""
-    return f"Where we are with {_yours(p['title'])}: " + "; ".join(bits) + "."
+    return _t("projects.where", title=_yours(p['title'])) + "; ".join(bits) + "."
 
 
 def view(p):
     """The whole project, for the response window. ⚠️ ONLY ON REQUEST."""
-    aim = p["target"] or "not said yet — tell me what it is aimed at"
+    aim = p["target"] or _t("projects.no_aim")
     if p["target"] and p.get("target_proposed"):
-        aim += " (my proposal — tell me if it is not what you want)"
-    L = [f"{_yours(p['title']).capitalize()} — opened {_day(p['opened'])}",
-         f"Aimed at: {aim}"]
+        aim += _t("projects.my_proposal")
+    L = [_t("projects.opened", title=_yours(p["title"]).capitalize(),
+           day=_day(p["opened"])),
+         _t("projects.aim", aim=aim)]
     if p.get("kind"):
-        L.append(f"Kind: {p['kind']}")
+        L.append(_t("projects.kind", kind=p["kind"]))
     if p.get("parent"):
         up = state(p["parent"])
         if up:
-            L.append(f"Part of: {_yours(up['title'])}")
+            L.append(_t("projects.part_of", title=_yours(up['title'])))
     kids = children(p["id"])
     if kids:
-        L.append("Parts, each a project of its own: " + ", ".join(
+        L.append(_t("projects.parts") + ", ".join(
             k.get("part") or _yours(k["title"]) for k in kids))
 
     def section(head, items, show):
@@ -473,29 +481,39 @@ def view(p):
         return f" ({d}" + (f' — “{_clean(ev, 70)}”' if ev else "") + ")"
 
     if p.get("situation"):
-        section("What you told me", p["situation"], lambda t: _clean(t, 300))
+        section(_t("projects.told"), p["situation"], lambda t: _clean(t, 300))
     elif p.get("asked"):
-        section("What I asked, before planning — not answered yet",
+        section(_t("projects.asked"),
                 p["asked"], lambda q: _clean(q, 160))
 
-    section("Done", _of(p, STEP, {DONE}), lambda s: _clean(s["text"]) + when(s))
-    section("Next", _of(p, STEP, {NEXT}), lambda s: _clean(s["text"]))
-    section("Still open", _of(p, STEP, {OPEN}), lambda s: _clean(s["text"]))
-    section("Still to find out", _of(p, UNKNOWN, {OPEN}),
+    section(_t("projects.section.done"), _of(p, STEP, {DONE}), lambda s: _clean(s["text"]) + when(s))
+    section(_t("projects.section.next"), _of(p, STEP, {NEXT}), lambda s: _clean(s["text"]))
+    section(_t("projects.section.open"), _of(p, STEP, {OPEN}), lambda s: _clean(s["text"]))
+    section(_t("projects.unknown"), _of(p, UNKNOWN, {OPEN}),
             lambda u: _clean(u["text"]))
     held = _of(p, OPTION, {HELD})
-    section("Choices held, none confirmed", held,
+    section(_t("projects.choices"), held,
             lambda o: _clean(o["text"]))
-    section("Decided", _of(p, OPTION, {CHOSEN}),
+    section(_t("projects.section.decided"), _of(p, OPTION, {CHOSEN}),
             lambda o: _clean(o["text"]) + when(o))
-    section("Ruled out", _of(p, OPTION, {NOT_CHOSEN})
+    section(_t("projects.ruled_out"), _of(p, OPTION, {NOT_CHOSEN})
             + [a for a in _of(p, ADVICE) if a["state"] == DECLINED],
             lambda o: _clean(o["text"]) + when(o))
     advice = _of(p, ADVICE)
-    section("What I have suggested, and what came of it", advice,
+    section(_t("projects.advice"), advice,
             lambda a: f"{_clean(a['text'], 140)} ({_day(a['at'])}) — "
-                      f"{'no answer yet' if a['state'] == GIVEN else a['state']}")
+                      f"{_came_to(a['state'])}")
     return "\n".join(L)
+
+
+def _came_to(state_):
+    """What became of a suggestion, for `view`."""
+    line = {GIVEN: "projects.state.given", DONE: "projects.state.done",
+            ALREADY_DONE: "projects.state.already_done",
+            DECLINED: "projects.state.declined", TAKEN: "projects.state.taken",
+            NO_ANSWER: "projects.state.no_answer",
+            SUPERSEDED: "projects.state.superseded"}.get(state_)
+    return _t(line) if line else state_
 
 
 def spoken(p):
@@ -503,14 +521,14 @@ def spoken(p):
     done = _of(p, STEP, {DONE})
     left = _of(p, STEP, {NEXT, OPEN})
     total = len(done) + len(left)
-    out = f"The record of {_yours(p['title'])} is on the screen."
+    out = _t("projects.on_screen", title=_yours(p['title']))
     if not total:
-        return out + " No steps are set yet."
+        return out + _t("projects.no_steps")
     if not left:
-        return out + (f" All {count_words(total)} steps are done."
-                      if total > 1 else " Its one step is done.")
-    out += (f" It is at step {count_words(len(done) + 1)} of "
-            f"{count_words(total)}")
+        return out + (_t("projects.all_done", total=count_words(total))
+                      if total > 1 else _t("projects.one_done"))
+    out += (_t("projects.at_step", count=count_words(len(done) + 1),
+               total=count_words(total)))
     nxt = next_step(p)
     if nxt:
         out += f": {_clean(nxt['text'], 100).rstrip('.')}"
@@ -772,7 +790,7 @@ def notice(p, user_text, db_path=None):
         what = _clean(m.group(1), 60)
         held = [o for o in _of(p, OPTION, {HELD}) if _same(what, o["text"])
                 or _same(o["text"], what)]
-        q = f"Shall I make “{what}” your choice for {title}?"
+        q = _t("projects.ask.choose", what=what, title=title)
         if _propose("choose", q, project=p["id"], option=(held[0]["id"]
                     if held else None), text=what, evidence=t):
             return q
@@ -780,7 +798,7 @@ def notice(p, user_text, db_path=None):
     m = _DECLINE.search(t)
     if m:
         what = _clean(m.group(1), 60)
-        q = f"Shall I rule out “{what}” for {title}?"
+        q = _t("projects.ask.rule_out", what=what, title=title)
         hits = [it for it in _of(p, ADVICE) + _of(p, OPTION, {HELD})
                 if it["state"] not in SETTLED and _overlap(what, it["text"])[0]]
         if _propose("decline", q, project=p["id"],
@@ -792,7 +810,8 @@ def notice(p, user_text, db_path=None):
         strong = [c for c in cands if _overlap(t, c["text"])[0] >= 2]
         if len(strong) == 1:
             c = strong[0]
-            q = f"Shall I mark “{_clean(c['text'], 90)}” as done for {title}?"
+            q = _t("projects.ask.done", text=_clean(c['text'], 90),
+                   title=title)
             ok = _propose("done", q, project=p["id"], item=c["id"],
                           evidence=t)
         else:
@@ -802,9 +821,9 @@ def notice(p, user_text, db_path=None):
             pick = (strong or cands)[:5]
             listed = " ".join(f"{i}. {_clean(c['text'], 70)}"
                               for i, c in enumerate(pick, 1))
-            q = (f"Which part of {title} is that? {listed}"
-                 + (" — or say “new” and I will note it as done."
-                    if pick else " Say “new” and I will note it as done."))
+            q = (_t("projects.ask.which", title=title, listed=listed)
+                 + (_t("projects.ask.or_new")
+                    if pick else _t("projects.ask.new")))
             ok = _propose("done", q, project=p["id"], item=None,
                           choices=[c["id"] for c in pick], evidence=t)
         return q if ok else None
@@ -813,7 +832,10 @@ def notice(p, user_text, db_path=None):
 
 _OWN = re.compile(r"^\s*(?:My report for|My morning report|Kept\b|Kept as|"
                   r"Where we are with|Open projects|Before I plan it|"
-                  r"Thank you — that is what I needed)", re.I)
+                  r"Thank you — that is what I needed|"
+                  # the same lines in Spanish
+                  r"Mi informe d|Guardad[oa]s?\b|Así vamos con|"
+                  r"Antes de planearlo|Gracias, eso era)", re.I)
 
 
 def _assistants_own(content):
@@ -879,8 +901,7 @@ def offer_if_halted(user_text, history, session="default", db_path=None):
     if key in _OFFERED:
         return None
     advice = _advice_since(history, at)
-    q = (f"We stopped partway through {_yours(title)}. Shall I keep it as a "
-         "project, so we can pick up where we left off?")
+    q = (_t("projects.ask.halted", title=_yours(title)))
     if _propose("open", q, title=title, advice=advice[:20],
                 evidence=user_text, session=session):
         _OFFERED.add(key)
@@ -906,7 +927,7 @@ def confirm(text):
     if op == "name":
         if asks._declined(t) or t in ("never mind", "nevermind", "forget it"):
             C.save_settings(**{PENDING_KEY: {}})
-            return f"All right — no {noun}, then."
+            return _t("projects.no_name", noun=_noun(noun))
         if (t.endswith("?") or (text or "").strip().endswith("?")
                 or re.match(r"(?:what|why|how|who|which|when|where|can|could|"
                             r"do|does|did|is|are|would|should)\b", t)):
@@ -924,21 +945,19 @@ def confirm(text):
         pid = open_project(name, evidence=pend.get("evidence"))
         _point(pend.get("session") or "default", pid)
         ask = begin(pid, pend.get("session") or "default", opened_by=text)
-        return (f"Kept as a {noun}: {_yours(name)}. "
-                + (ask or "Tell me what it is aimed at, and I will hold it "
-                   "to that."))
+        return (_t("projects.kept_as", noun=_noun(noun), name=_yours(name))
+                + (ask or _t("projects.tell_aim")))
 
     if op in ("split", "parts"):
         p = state(pend.get("project")) if pend.get("project") else None
         if not p or p["status"] != OPEN:
             C.save_settings(**{PENDING_KEY: {}})
-            return "That project is no longer open, so I have not changed it."
+            return _t("projects.closed")
         if asks._declined(t) or re.match(r"(?:no|none|neither|keep it (?:as )?"
                                          r"one)\b", t):
             C.save_settings(**{PENDING_KEY: {}})
             log(p["id"], SPLIT, state="declined", evidence=text)
-            return (f"All right — {_yours(p['title'])} stays one project. "
-                    "Ask me to break it into parts whenever you want.")
+            return (_t("projects.stays_one", title=_yours(p['title'])))
         offered = pend.get("parts") or []
         if op == "parts":
             chosen = _named_parts(text)
@@ -965,18 +984,17 @@ def confirm(text):
         made = make_parts(p, chosen, evidence=text)
         log(p["id"], SPLIT, state="done", evidence=text)
         if not made:
-            return "Those are already projects, so I have not changed anything."
-        return (f"Kept, as projects of their own under {_yours(p['title'])}: "
-                f"{', '.join(made)}. Tell me what each is aimed at whenever you "
-                "are ready.")
+            return _t("projects.already_all")
+        return (_t("projects.kept_parts", title=_yours(p['title']),
+                   list=', '.join(made)))
 
     if op == "tasks":
         offered = pend.get("tasks") or []
         one = len(offered) == 1
         if asks._declined(t) or re.match(r"(?:no|none|neither|not now)\b", t):
             C.save_settings(**{PENDING_KEY: {}})
-            return ("All right — I have not kept "
-                    + ("it." if one else "them."))
+            return _t("projects.not_kept_one" if one
+                     else "projects.not_kept_many")
         chosen = _picked(t, offered)
         if not chosen and (asks._said_yes(t) or (one and called) or re.match(
                 r"(?:all|both|all of them|every one|keep (?:them|it))\b", t)):
@@ -997,17 +1015,17 @@ def confirm(text):
         _point(session, kept[0][0])
         ask = begin(kept[0][0], session, opened_by=text)
         names = ", ".join(_yours(n) for _, n in kept)
-        first = (f" Let's start with {_yours(kept[0][1])}."
+        first = (_t("projects.start_with", kept=_yours(kept[0][1]))
                  if len(kept) > 1 and ask else "")
-        return (f"Kept as {'projects' if len(kept) > 1 else 'a project'}: "
-                f"{names}.{first} "
-                + (ask or "Tell me what it is aimed at, and I will hold it to "
-                   "that."))
+        return (_t("projects.kept_many" if len(kept) > 1
+                  else "projects.kept_one", names=names, first=first)
+                + (ask or _t("projects.tell_aim")))
 
     yes = asks._said_yes(t) or (op == "open" and bool(called))
     num = re.match(r"^(?:number\s+)?(\d)\b|^the\s+(first|second|third|fourth|"
                    r"fifth)\b", t)
-    new = t in ("new", "a new one", "new step", "it's new", "its new")
+    new = (t in ("new", "a new one", "new step", "it's new", "its new")
+           or t in answers("projects.new"))
     no = asks._declined(t)
     if not (yes or num or new or no):
         return None
@@ -1018,7 +1036,7 @@ def confirm(text):
         return None
     C.save_settings(**{PENDING_KEY: {}})
     if no and not yes:
-        return "All right — I have not changed anything."
+        return _t("projects.unchanged")
     pid = pend.get("project")
 
     if op == "open":
@@ -1032,15 +1050,12 @@ def confirm(text):
         _point(pend.get("session") or "default", pid)
         n = len(pend.get("advice") or [])
         ask = begin(pid, pend.get("session") or "default", opened_by=text)
-        noted = (f" I have noted the {n} suggestion{'s' if n != 1 else ''} I "
-                 "made so far." if n else "")
-        return (f"Kept: {_yours(title)}.{noted} "
-                + (ask or "Tell me what it is aimed at, and I will hold it to "
-                   "that. Ask me to show the " + noun + " whenever you want "
-                   "to see it."))
+        noted = tn("projects.noted", n) if n else ""
+        return (_t("projects.kept", title=_yours(title), noted=noted)
+                + (ask or _t("projects.tell_aim_show", noun=_noun(noun))))
     p = state(pid) if pid else None
     if not p:
-        return "That project is no longer open, so I have not changed it."
+        return _t("projects.closed")
     title = _yours(p["title"])
 
     if op == "done":
@@ -1060,12 +1075,13 @@ def confirm(text):
             else:
                 log(pid, STEP, ref=item, state=DONE,
                     evidence=pend.get("evidence"))
-            return f"Done — “{_clean(it['text'], 90)}”, for {title}."
+            return _t("projects.done", text=_clean(it['text'], 90),
+                      title=title)
         if new or (yes and item is None):
             ev = pend.get("evidence") or ""
             log(pid, STEP, text=ev, state=DONE, evidence=ev)
-            return f"Noted as done, for {title}: “{_clean(ev, 90)}”."
-        return "I could not tell which one, so I have not changed anything."
+            return _t("projects.noted_done", title=title, ev=_clean(ev, 90))
+        return _t("projects.which_unclear")
 
     if op == "choose":
         if pend.get("option"):
@@ -1079,7 +1095,7 @@ def confirm(text):
             if o["id"] != pend.get("option"):
                 log(pid, OPTION, ref=o["id"], state=NOT_CHOSEN,
                     evidence=pend.get("evidence"))
-        return f"Decided, for {title}: {pend.get('text')}."
+        return _t("projects.decided", title=title, text=pend.get('text'))
 
     if op == "decline":
         hit = pend.get("items") or []
@@ -1091,13 +1107,13 @@ def confirm(text):
         if not hit:
             log(pid, OPTION, text=pend.get("text"), state=NOT_CHOSEN,
                 evidence=pend.get("evidence"))
-        return f"Ruled out, for {title}: {pend.get('text')}."
+        return _t("projects.ruled_out_for", title=title,
+                  text=pend.get('text'))
 
     if op in (MET, WITHDRAWN):
         log(pid, STATUS, state=op, evidence=pend.get("evidence"))
-        return (f"{title.capitalize()} is marked "
-                f"{'finished' if op == MET else 'withdrawn'}. It stays on "
-                "record.")
+        return _t("projects.finished" if op == MET else "projects.withdrawn",
+                 title=title.capitalize())
     return None
 
 
@@ -1112,26 +1128,28 @@ def lapse():
 
 
 _PARTS = [
-    ("travel", "getting there",
+    ("travel",
      r"\b(?:mov(?:e|ing)\s+(?:to|there|back)|relocat\w*|travel\w*|trips?|"
      r"get(?:ting)?\s+there|fl(?:y|ights?|ying)|bus|train|plane|driv(?:e|ing)\s+"
      r"(?:to|there|down)|tickets?|transport\w*)\b"),
-    ("budget", "the money",
+    ("budget",
      r"\b(?:sav(?:e|ing|ings)\b|money|costs?|afford\w*|budget\w*|income|"
      r"spend\w*|expens\w*|financ\w*|social\s+security|pension|funds?)\b"),
-    ("paperwork", "documents and applications",
+    ("paperwork",
      r"\b(?:citizen\w*|visas?|passports?|residen(?:cy|ce\s+permit)|paperwork|"
      r"documents?|permits?|consulate|licen[cs]es?)\b"),
-    ("housing", "where you will live",
+    ("housing",
      r"\b(?:hous(?:e|ing)|rent(?:al|ing)?|apartments?|lease|place\s+to\s+live)\b"),
-    ("work", "income from work",
+    ("work",
      r"\b(?:jobs?|part-?\s?time|employ\w*|career)\b"),
 ]
 _SPLIT_OFFERED = set()
 
 
 def parts_of(text):
-    return [(n, d) for n, d, rx in _PARTS if re.search(rx, text or "", re.I)]
+    """The parts `text` names: [(name, what it covers)], both to be shown."""
+    return [(_t(f"projects.part.{n}"), _t(f"projects.part.{n}.about"))
+            for n, rx in _PARTS if re.search(rx, text or "", re.I)]
 
 
 def children(pid, db_path=None):
@@ -1147,13 +1165,11 @@ def offer_split(p, session="default", db_path=None, asked=False):
     if not asked and len(parts) < 2:
         return None
     if not parts:
-        q = ("Into which parts? Name them — for example: travel, budget.")
+        q = (_t("projects.ask.parts"))
         return q if _propose("parts", q, project=p["id"],
                              session=session) else None
     listed = "  ".join(f"{i}. {n} — {d}" for i, (n, d) in enumerate(parts, 1))
-    q = (f"That is several projects in one. Shall I keep these as projects of "
-         f"their own, under {_yours(p['title'])}?  {listed}  — say yes for "
-         "all, or the numbers you want.")
+    q = (_t("projects.ask.split", title=_yours(p['title']), listed=listed))
     if _propose("split", q, project=p["id"], parts=[n for n, _ in parts],
                 session=session):
         _SPLIT_OFFERED.add(p["id"])
@@ -1167,7 +1183,7 @@ def make_parts(p, names, evidence=None, db_path=None):
         n = _clean(n, 40).strip(" .,")
         if not _norm(n) or n.lower() in [m.lower() for m in made]:
             continue
-        title = f"{n} for {p['title']}"
+        title = _t("projects.part_title", part=n, title=p["title"])
         if _titled(title, db_path):
             continue
         cid = open_project(title, evidence=evidence, db_path=db_path)
@@ -1312,9 +1328,9 @@ def begin(pid, session="default", opened_by="", db_path=None):
         return ""
     log(pid, ASKED, text="\n".join(qs), db_path=db_path)
     _AWAITING[session] = (pid, " ".join((opened_by or "").split()), time.time())
-    return ("Before I plan it, I need to know a few things:\n"
+    return (_t("projects.before_plan")
             + "\n".join(f"  {i}. {q}" for i, q in enumerate(qs, 1))
-            + "\nTell me whatever you can, in one message.")
+            + _t("projects.one_message"))
 
 
 def awaiting(session="default", db_path=None):
@@ -1557,9 +1573,8 @@ def act(user_text, session="default", history=None, db_path=None):
         _AWAITING.pop(session, None)
         _point(session, wp["id"])
         plan_later(wp["id"], db_path)
-        return ("Thank you — that is what I needed. I am laying out the plan "
-                "for " + _yours(wp["title"]) + " now; ask me to show the "
-                "project in a minute or so."), True, state(wp["id"], db_path)
+        return (_t("projects.planning", title=_yours(wp["title"])), True,
+                state(wp["id"], db_path))
 
     p = about(t, session, db_path, in_hand=in_hand) or in_hand
 
@@ -1572,24 +1587,19 @@ def act(user_text, session="default", history=None, db_path=None):
             only = not (stems(t[:a] + " " + t[b:]) - _FILLER)
             title = _yours(parent["title"])
             if not names:
-                q = (f"Which ones shall I keep under {title}? Name them, and "
-                     "each will be a project of its own under it.")
+                q = (_t("projects.ask.which_under", title=title))
                 if _propose("parts", q, project=parent["id"], session=session,
                             evidence=t):
                     return q, True, parent
-                return ("I have another question waiting for you first — "
-                        "answer that, then tell me again which to keep under "
-                        f"{title}."), True, parent
+                return (_t("projects.busy_under", title=title)), True, parent
             made = keep_under(parent, names, evidence=t, db_path=db_path)
             if not made:
-                return (f"{', '.join(names).capitalize()} "
-                        f"{'is' if len(names) == 1 else 'are'} already under "
-                        f"{title}."), only, state(parent["id"], db_path)
-            return (f"Kept under {title}, "
-                    + ("as a project of its own" if len(made) == 1 else
-                       "each a project of its own")
-                    + f": {', '.join(made)}."), only, \
-                state(parent["id"], db_path)
+                return (tn("projects.already_under", len(names),
+                           names=", ".join(names).capitalize(), title=title),
+                        only, state(parent["id"], db_path))
+            return (tn("projects.kept_under", len(made), title=title,
+                       names=", ".join(made)),
+                    only, state(parent["id"], db_path))
 
     if _SHOW.search(t):
         every = re.search(r"\b(?:how\s+many|any|what|which|list|all)\b[^.?!]*"
@@ -1597,21 +1607,20 @@ def act(user_text, session="default", history=None, db_path=None):
                           r"goals|tasks)\b", t, re.I)
         ps = open_projects(db_path) if every or not p else [p]
         if not ps:
-            return ("There is no project open yet. Say “make this a project” "
-                    "when you want one kept."), True, None
+            return (_t("projects.none")), True, None
         if len(ps) > 1 and (every or not p):
             ids = {x["id"] for x in ps}
             lines = []
             for x in ps:
                 if x.get("parent") in ids:
                     continue
-                lines.append(f"  - {_yours(x['title'])} (since "
-                             f"{_day(x['opened'])})")
+                lines.append(_t("projects.listed", title=_yours(x["title"]),
+                               day=_day(x["opened"])))
                 lines += [f"      · {c.get('part') or _yours(c['title'])}"
                           for c in ps if c.get("parent") == x["id"]]
             tops = sum(1 for x in ps if x.get("parent") not in ids)
-            return (f"You have {tops} open project{'s' if tops != 1 else ''}:\n"
-                    + "\n".join(lines) + "\nName one and I will show it."), \
+            return (tn("projects.open_count", tops) + "\n"
+                    + "\n".join(lines) + _t("projects.name_one")), \
                 True, None
         return view(ps[0]), True, ps[0]
 
@@ -1622,14 +1631,13 @@ def act(user_text, session="default", history=None, db_path=None):
         if named and stems(named):
             existing = _titled(named, db_path)
             if existing:
-                return (f"{_yours(existing['title']).capitalize()} is already "
-                        "a project."), True, existing
+                return (_t("projects.already",
+                           title=_yours(existing['title']).capitalize())), True, existing
             pid = open_project(named, evidence=t, db_path=db_path)
             _point(session, pid)
             ask = begin(pid, session, opened_by=t, db_path=db_path)
-            return (f"Kept as a {noun}: {_yours(named)}. "
-                    + (ask or "Tell me what it is aimed at, and I will hold "
-                       "it to that.")), (only or bool(ask)), \
+            return (_t("projects.kept_as", noun=_noun(noun), name=_yours(named))
+                    + (ask or _t("projects.tell_aim"))), (only or bool(ask)), \
                 state(pid, db_path)
         title = _subject_in(t[:a] + " " + t[b:])
         at = len(history or [])
@@ -1644,18 +1652,16 @@ def act(user_text, session="default", history=None, db_path=None):
                         about(title, session, db_path) or (p if p and _same(
                             title, p["title"]) else None))
             if existing:
-                return (f"{_yours(existing['title']).capitalize()} is already "
-                        "a project."), True, existing
-            q = (f"Shall I keep {_yours(title)} as a {noun}? Say yes, or "
-                 "“call it …” to give it another name.")
+                return (_t("projects.already",
+                           title=_yours(existing['title']).capitalize())), True, existing
+            q = (_t("projects.ask.keep", title=_yours(title), noun=noun))
             if _propose("open", q, title=title,
                         advice=_advice_since(history, at), evidence=t,
                         session=session, noun=noun):
                 return q, True, None
-            return ("I have another question waiting for you first — answer "
-                    f"that, then ask me again to keep this as a {noun}."), \
+            return (_t("projects.busy_keep", noun=_noun(noun))), \
                 True, None
-        q = f"What shall I call the {noun}?"
+        q = _t("projects.ask.name", noun=_t(f"projects.the_noun.{noun}"))
         if _propose("name", q, evidence=t, session=session, noun=noun):
             return q, True, None
 
@@ -1674,9 +1680,9 @@ def act(user_text, session="default", history=None, db_path=None):
                     r"\s*", into, re.I):
                 made = make_parts(p, names, evidence=t, db_path=db_path)
                 if made:
-                    return (f"Kept, as projects of their own under "
-                            f"{_yours(p['title'])}: {', '.join(made)}. Tell me "
-                            "what each is aimed at whenever you are ready."), \
+                    return (_t("projects.kept_parts",
+                               title=_yours(p['title']),
+                               list=', '.join(made))), \
                         True, state(p["id"], db_path)
             q = offer_split(p, session, db_path, asked=True)
             if q:
@@ -1685,19 +1691,20 @@ def act(user_text, session="default", history=None, db_path=None):
         if m:
             aim = _clean(m.group(1)).rstrip(" .")
             log(p["id"], TARGET, text=aim, evidence=t, db_path=db_path)
-            said = f"The target for {_yours(p['title'])}: {aim}."
+            said = _t("projects.target", title=_yours(p['title']), aim=aim)
             return said, True, state(p["id"], db_path)
         m = _STEP_CMD.search(t)
         if m:
             log(p["id"], STEP, text=_clean(m.group(1)), state=NEXT,
                 evidence=t, db_path=db_path)
-            return (f"Next for {_yours(p['title'])}: {_clean(m.group(1))}."), \
+            return (_t("projects.next_for", title=_yours(p['title']),
+                       group=_clean(m.group(1)))), \
                 True, state(p["id"], db_path)
         if _FINISH_CMD.search(t):
             op = WITHDRAWN if re.search(r"\b(drop|cancel|withdraw)\b", t,
                                         re.I) else MET
-            q = (f"Shall I mark {_yours(p['title'])} as "
-                 f"{'withdrawn' if op == WITHDRAWN else 'finished'}?")
+            q = _t("projects.ask.withdrawn" if op == WITHDRAWN
+                  else "projects.ask.finished", title=_yours(p["title"]))
             if _propose(op, q, project=p["id"], evidence=t):
                 return q, True, p
     return "", False, p

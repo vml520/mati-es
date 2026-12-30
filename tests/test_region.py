@@ -128,6 +128,8 @@ class MoneyAndDates(Settings):
                 self.assertEqual(region.currency(), code)
 
     def test_the_default_dates_are_written_day_first(self):
+        self.assertEqual(region.date(dt.date(2026, 3, 14)), "14 de marzo")
+        C.save_settings(language="en")
         now = dt.datetime(2026, 3, 30)
         self.assertEqual(daylog.when_said("2026-03-14", now), "on 14 March")
         self.assertEqual(projects._day("2026-03-04T10:00:00"), "4 Mar")
