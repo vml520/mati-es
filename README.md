@@ -1,253 +1,264 @@
 <p align="center">
-  <img src="app/icons/icon-512.png" width="120" alt="Mati's icon: one big, friendly eye">
+  <img src="app/icons/icon-512.png" width="120" alt="El ícono de Mati: un ojo grande y amigable">
 </p>
 
-<h1 align="center">Mati</h1>
+<h1 align="center">Mati en español</h1>
 
 <p align="center">
-  <b>The sidekick that lives on your Mac, remembers you, and tells no one.</b><br>
-  Free. No account. No subscription. Your conversations stay on your computer.
-</p>
-
-<p align="center">
-  <a href="https://github.com/vml520/mati-es/archive/refs/heads/main.zip"><img src="docs/easy-install.svg" width="300" alt="Easy Install: download Mati for Mac"></a>
+  <b>El compinche que vive en tu Mac, se acuerda de ti y no le cuenta nada a nadie.</b><br>
+  Gratis. Sin cuenta. Sin suscripción. Tus conversaciones se quedan en tu computadora.
 </p>
 
 <p align="center">
-  <sub>Download it, open the <b>mati-es-main</b> folder, and double-click <b>Instalar Mati.command</b>.<br>
-  macOS asks you to allow it the first time: <a href="#install-mati">here's how</a>. Needs a Mac with 8 GB of memory.</sub>
+  <a href="https://github.com/vml520/mati-es/archive/refs/heads/main.zip"><img src="docs/instalar-mati.svg" width="300" alt="Instalar Mati: descarga Mati para Mac"></a>
+</p>
+
+<p align="center">
+  <sub>Descárgalo, abre la carpeta <b>mati-es-main</b> y haz doble clic en <b>Instalar Mati.command</b>.<br>
+  La primera vez, macOS te pide permiso: <a href="#instalar-mati">aquí te decimos cómo</a>. Necesitas una Mac con 8 GB de memoria.</sub>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/chat-dark.png">
-    <img src="docs/screenshots/chat-light.png" width="760" alt="Mati's window. The axolotl sits in the corner; the reply reads: Yesterday you told me your chem test moved to Friday, and that you study better with jazz on.">
+    <img src="docs/screenshots/chat-light.png" width="760" alt="La ventana de Mati, en inglés. El ajolote está en la esquina y la respuesta dice que ayer le contaste que tu examen de química se cambió al viernes y que estudias mejor con jazz.">
   </picture>
+  <br><sub>Las imágenes de esta página son de la versión en inglés. En esta, la ventana está en español.</sub>
 </p>
 
-## Meet Mati
+## Conoce a Mati
 
-🧠 **It remembers you.** Your test got moved, your friend's birthday, the music
-you study to. Ask *"What did we talk about yesterday?"* and it can actually
-tell you.
+🧠 **Se acuerda de ti.** Del examen que te cambiaron de día, del cumpleaños de
+tu mejor amiga, de la música con la que estudias. Pregúntale *“¿De qué hablamos
+ayer?”* y te puede contestar de verdad.
 
-🔒 **It keeps your secrets.** Mati lives on your Mac, not on somebody's server.
-What you tell it stays with you.
+🔒 **Guarda tus secretos.** Mati vive en tu Mac, no en el servidor de alguien
+más. Lo que le cuentas se queda contigo.
 
-🎙️ **It listens and talks back.** Hold the space bar and speak. Turn its voice
-on and Mati answers out loud.
+🎙️ **Te escucha y te contesta.** Mantén presionada la barra espaciadora y habla.
+Si activas su voz, te contesta en voz alta.
 
-🎧 **It plays what you're in the mood for.** Radio, podcasts, and your own music
-and films. Just ask.
+🎧 **Pone lo que se te antoje.** Radio, podcasts, y tu propia música y
+películas. Nada más pídelo.
 
-⏰ **It keeps your day in order.** Reminders, the weather, directions, and a
-morning report when you want one.
+⏰ **Pone orden en tu día.** Recordatorios, el clima y un reporte por la mañana
+cuando lo quieras.
 
-📋 **It helps you get things done.** Say *"Make my move a project"* and Mati
-keeps track of it with you, asks the questions that matter, and helps you plan.
+📋 **Te ayuda a sacar pendientes.** Dile *“Haz de mi mudanza un proyecto”* y le
+da seguimiento contigo, te pregunta lo que importa y te ayuda a planear.
 
-📚 **It reads what you give it.** Paste in your class notes, an article or a
-whole book. It studies while you're busy, and you can talk it over later.
+📚 **Lee lo que le des.** Pega tus apuntes, un artículo o un libro entero. Lo
+estudia mientras haces otra cosa, y luego lo pueden platicar.
 
-🌙 **It sleeps on it.** At night Mati goes over the day and dreams. In the
-morning it can tell you what it thought about.
+🌙 **Lo consulta con la almohada.** De noche, Mati repasa el día y sueña. En la
+mañana te puede contar en qué pensó.
 
-💸 **It's actually free.** No ads, no "Pro" plan, nothing held back.
+💸 **Es gratis de verdad.** Sin anuncios, sin plan “Pro” y sin funciones
+guardadas para quien pague.
 
 <table>
   <tr>
     <td width="33%" align="center">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/radio-dark.png">
-        <img src="docs/screenshots/radio-light.png" alt="Asking for jazz: five stations listed, the closest one playing.">
+        <img src="docs/screenshots/radio-light.png" alt="Alguien pide jazz: aparecen cinco estaciones y suena la más parecida.">
       </picture>
-      <br><b>Radio and podcasts.</b> Ask for jazz, get five stations.
+      <br><b>Radio y podcasts.</b> Pides jazz y salen cinco estaciones.
     </td>
     <td width="33%" align="center">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/report-dark.png">
-        <img src="docs/screenshots/report-light.png" alt="The morning report: today's plans, the weather and a reminder that is due.">
+        <img src="docs/screenshots/report-light.png" alt="El reporte de la mañana: los planes de hoy, el clima y un recordatorio pendiente.">
       </picture>
-      <br><b>Your morning report.</b> Plans, weather, what's due.
+      <br><b>Tu reporte de la mañana.</b> Planes, clima y pendientes.
     </td>
     <td width="33%" align="center">
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/library-dark.png">
-        <img src="docs/screenshots/library-light.png" alt="The library: the books and notes Mati has read, and an offline encyclopedia.">
+        <img src="docs/screenshots/library-light.png" alt="La biblioteca: los libros y apuntes que Mati ha leído, y una enciclopedia sin conexión.">
       </picture>
-      <br><b>The library.</b> What it has read, and what you gave it.
+      <br><b>La biblioteca.</b> Lo que ha leído y lo que le diste.
     </td>
   </tr>
 </table>
 
 > [!NOTE]
-> **It's a beta.** This is Mati 0.1, and it takes its time: 20 seconds to a
-> minute for a reply, longer on an older Mac. Thanks for trying it early.
+> **Es una beta.** Esta es la versión 0.1 de Mati, y se toma su tiempo: de 20
+> segundos a un minuto por respuesta, y más en una Mac viejita. Gracias por
+> probarlo desde ahora.
 
 <p align="center">
-  <a href="https://ko-fi.com/serialtheorist"><img src="https://img.shields.io/badge/Ko--fi-support%20this%20work-FF5E5B?logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
+  <a href="https://ko-fi.com/serialtheorist"><img src="https://img.shields.io/badge/Ko--fi-apoya%20este%20proyecto-FF5E5B?logo=ko-fi&logoColor=white" alt="Apoyar en Ko-fi"></a>
 </p>
 
-Mati is funded by the people who use it. If it's useful to you,
-**[a tip on Ko-fi](https://ko-fi.com/serialtheorist)** keeps the work going.
+Mati se mantiene con lo que aporta la gente que lo usa. Si te sirve,
+**[una propina en Ko-fi](https://ko-fi.com/serialtheorist)** ayuda a que siga.
 
-**New here?** [Things to ask](#things-to-ask) ·
-[Install Mati](#install-mati) ·
-[Using Mati](#using-mati) ·
-[Your privacy](#your-privacy) ·
-[What to expect](#what-to-expect) ·
-[Uninstall](#uninstalling)
+**¿Es tu primera vez aquí?** [Qué pedirle](#qué-pedirle) ·
+[Instalar Mati](#instalar-mati) ·
+[Usar Mati](#usar-mati) ·
+[Tu privacidad](#tu-privacidad) ·
+[Qué esperar](#qué-esperar) ·
+[Desinstalar](#desinstalar)
 
 ---
 
-## Things to ask
+## Qué pedirle
 
-Talk to Mati the way you'd talk to a person. There are no commands to learn.
+Háblale a Mati como le hablarías a una persona. No hay comandos que aprender.
 
-- "Good morning."
-- "What's the weather like?" The first time, Mati asks which town you're in.
-- "Play some jazz." Then "next station", or "Stop the music."
-- "Play my music." or "Play a film."
-- "Play a podcast about ancient Rome."
-- "Remind me to call the dentist tomorrow at 10am."
-- "How far is San Antonio from Austin?"
-- "Make my move to Mexico a project." Later: "Show me my projects."
-- "Give me the morning report."
-- "What did we talk about yesterday?"
+- “Buenos días.”
+- “¿Cómo está el clima?” La primera vez, Mati te pregunta en qué ciudad estás.
+- “Pon algo de jazz.” Después, “siguiente estación” o “para la música”.
+- “Pon mi música.” o “Pon una película.”
+- “Pon un podcast sobre la Roma antigua.”
+- “Recuérdame llamar al dentista mañana a las 10.”
+- “Gasté 350 en comida.”
+- “Haz de mi mudanza a Mérida un proyecto.” Después, “Enséñame mis proyectos.”
+- “¿De qué hablamos ayer?”
 
-Your first conversation has no memories in it, and Mati will say so. It hasn't
-met you yet.
+**Algunas cosas todavía se piden en inglés.** El reporte de la mañana, por
+ejemplo, es *“Give me the morning report”*.
 
-## Install Mati
+En la primera conversación todavía no hay recuerdos, y Mati te lo va a decir.
+Apenas te está conociendo.
 
-This is the Spanish version of Mati, and its installer speaks Spanish. **If you
-already have the original Mati, it stays as it is.** The two have separate
-folders, apps and memories.
+## Instalar Mati
 
-**You need** a Mac with 8 GB of memory, 5 GB of free space, and 10 to 30
-minutes, mostly spent waiting for downloads. No account.
+Esta es la versión en español de Mati. **Si ya tienes el Mati original, se queda
+como está.** Cada uno tiene su propia carpeta, su propia app y sus propios
+recuerdos.
 
-1. **[Download Mati](https://github.com/vml520/mati-es/archive/refs/heads/main.zip)**
-   and open the **mati-es-main** folder. If you only see a zip file in your
-   **Downloads**, double-click it first.
+**Necesitas** una Mac con 8 GB de memoria, 5 GB libres y de 10 a 30 minutos,
+casi todos de esperar descargas. No necesitas ninguna cuenta.
 
-2. **Double-click Instalar Mati.command.** The first time, your Mac says it
-   can't verify the developer. That's because Mati doesn't have a paid Apple
-   certificate. To let it run:
+1. **[Descarga Mati](https://github.com/vml520/mati-es/archive/refs/heads/main.zip)**
+   y abre la carpeta **mati-es-main**. Si en **Descargas** solo ves un archivo
+   zip, primero hazle doble clic.
 
-   - **macOS 15 or later:** click **Done**, open **System Settings → Privacy &
-     Security**, scroll to *Instalar Mati.command*, click **Open Anyway**, and
-     confirm.
-   - **Earlier versions:** hold **Control**, click the file, choose **Open**,
-     then **Open** again.
+2. **Haz doble clic en Instalar Mati.command.** La primera vez, tu Mac dice que
+   no puede verificar al desarrollador. Es porque Mati no tiene un certificado
+   de Apple, que se paga. Para permitirlo:
 
-3. **Let it work.** A window shows each step. If your Mac asks to install
-   developer tools, click **Instalar**; they're free, and Mati needs them. It
-   never asks for your Mac's password.
+   - **En macOS 15 o más nuevo:** haz clic en **Listo**, abre **Configuración
+     del Sistema → Privacidad y seguridad**, baja hasta *Instalar Mati.command*,
+     haz clic en **Abrir de todos modos** (en algunas Mac dice **Abrir
+     igualmente**) y confirma.
+   - **En versiones anteriores:** mantén presionada la tecla **Control**, haz
+     clic en el archivo, elige **Abrir** y otra vez **Abrir**.
 
-4. **Answer two questions.**
+3. **Déjalo trabajar.** Una ventana muestra cada paso. Si tu Mac pide instalar
+   las herramientas para desarrolladores, haz clic en **Instalar**: son gratis
+   y Mati las necesita. Nunca te pide la contraseña de tu Mac.
 
-   - **How to lock your memories.** Choose the recommended option. Then **write
-     down the recovery passphrase** it shows you and keep it somewhere safe. On
-     a new Mac it is the only way back into your memories, and nobody can
-     recover it for you.
-   - **What to call you.** Press Return to skip the rest.
+4. **Contesta dos preguntas.**
 
-5. **Say hello.** Mati's window opens in your browser.
+   - **Cómo proteger tus recuerdos.** Elige la opción recomendada. Luego
+     **anota la frase de recuperación** que te muestra y guárdala en un lugar
+     seguro. En una Mac nueva es la única forma de volver a tus recuerdos, y
+     nadie puede recuperarla por ti.
+   - **Cómo llamarte.** Lo demás lo puedes saltar con la tecla Retorno.
 
-**Updating:** download Mati again and double-click **Instalar Mati.command**.
-Your memories and settings stay as they are.
+5. **Salúdalo.** La ventana de Mati se abre en tu navegador.
 
-## Using Mati
+**Para actualizar:** descarga Mati otra vez y haz doble clic en **Instalar
+Mati.command**. Tus recuerdos y tu configuración se quedan como están.
 
-- **Start it** by opening **Mati en español** from the Applications folder in your home
-  folder (in Finder: **Go → Home → Applications**). Drag it to the Dock to keep
-  it handy.
-- **Type, or hold the space bar and talk.** The first time, your Mac asks if
-  Mati may use the microphone.
-- **To stop a reply**, tap the space bar while the message box is empty, or
-  just start on your next message.
-- **Closing the window doesn't stop Mati.** Open **Mati en español** to bring it
-  back.
-- **To stop Mati**, open the app and choose **Detener Mati**. It saves first, which
-  can take a couple of minutes.
-- **Leave the small llama in your menu bar running.** Mati needs it to talk.
+## Usar Mati
 
-**Make it yours.** Hold the pointer over the buttons in the top right corner
-and open **Settings**:
+- **Para empezar**, abre **Mati en español** desde la carpeta Aplicaciones de tu
+  carpeta de inicio (en el Finder: **Ir → Inicio → Aplicaciones**). Arrástralo
+  al Dock para tenerlo a la mano.
+- **Escribe, o mantén presionada la barra espaciadora y habla.** La primera vez,
+  tu Mac pregunta si Mati puede usar el micrófono.
+- **Para detener una respuesta**, toca la barra espaciadora con el cuadro de
+  mensaje vacío, o simplemente empieza a escribir otra cosa.
+- **Cerrar la ventana no detiene a Mati.** Abre **Mati en español** para que
+  regrese.
+- **Para detenerlo**, abre la app y elige **Detener Mati**. Primero guarda todo,
+  y eso puede tardar un par de minutos.
+- **Deja abierta la llamita de la barra de menús.** Es Ollama, y Mati lo
+  necesita para hablar.
+
+**Hazlo tuyo.** Pasa el puntero sobre los botones de la esquina superior derecha
+y abre **Configuración**:
 
 | | |
 |---|---|
-| **Name** | Call your sidekick anything you like. |
-| **Voice** | Have it read replies aloud, in one of your Mac's voices or a natural-sounding one (macOS 15 or later). You can add a voice of your own. |
-| **Media folders** | Show Mati where your music and films are, and ask it to play them. |
-| **How much Mati says** | *Brief*, *Normal* or *Thorough*. Shorter replies come sooner. |
-| **Notifications** | Get told when a reply is ready while you're doing something else. |
-| **Avatar** | Mati's face, an axolotl: moving, still or hidden. |
+| **Nombre** | Ponle a tu compinche el nombre que quieras. |
+| **País** | México o Estados Unidos. Cambia las unidades y los números de ayuda. |
+| **Voz** | Para que lea sus respuestas en voz alta. Las voces naturales por ahora solo hablan inglés; para español, elige una de las voces de tu Mac. |
+| **Carpetas de archivos** | Dile dónde están tu música y tus películas, y pídele que las ponga. |
+| **Qué tanto dice Mati** | *Breve*, *Normal* o *A detalle*. Las respuestas cortas llegan antes. |
+| **Avisarme cuando Mati conteste** | Te avisa que ya contestó mientras haces otra cosa. |
+| **Avatar** | La cara de Mati, un ajolote: animado, en imagen fija o apagado. |
 
-The **Library** button is where you give Mati something to read: paste it in,
-or choose a text file.
+En **Biblioteca** le das a Mati algo para leer: pega el texto o elige un archivo
+de texto.
 
-**Getting a new Mac?** Mati and its memories can come with you.
-[Here's how](Mati/README.md#it-fits-on-a-flash-drive).
+**¿Vas a cambiar de Mac?** Mati y sus recuerdos se pueden ir contigo.
+[Aquí se explica cómo](Mati/README.md#it-fits-on-a-flash-drive) (en inglés).
 
-## Your privacy
+## Tu privacidad
 
-**Your conversations stay on your Mac.** Turn off your Wi-Fi and Mati talks to
-you just the same.
+**Tus conversaciones se quedan en tu Mac.** Apaga el Wi-Fi y Mati platica
+contigo igual.
 
-**Your words are locked.** Someone who gets hold of your disk or a backup can't
-read what you said. They could tell when you talked, and roughly what about.
+**Tus palabras están bajo llave.** Quien consiga tu disco o un respaldo no puede
+leer lo que dijiste. Sí podría saber cuándo hablaste y, más o menos, de qué tema.
 
-**Mati goes online only for things that need it**, like the weather, a radio
-station or directions, and sends only what that takes, such as the place you
-asked about. It never tracks your location, and nothing it sends says who you
-are. The only thing it checks by itself is the news, if you choose to add some.
+**Mati se conecta a internet solo para lo que lo necesita**, como el clima o una
+estación de radio, y manda solo lo indispensable, por ejemplo el lugar por el
+que preguntaste. Nunca rastrea tu ubicación, y nada de lo que manda dice quién
+eres. Lo único que revisa por su cuenta son las noticias, si tú decides agregar
+alguna fuente.
 
-**It stays that way unless you change it.** One setting lets Mati think with an
-online service instead of your Mac. It's off unless you turn it on, and then
-your conversations go to that company.
+**Así se queda, a menos que tú lo cambies.** Hay una opción para que Mati piense
+con un servicio de internet en vez de tu Mac. Está apagada hasta que tú la
+prendas, y entonces tus conversaciones sí le llegan a esa empresa.
 
-[Every connection Mati can make](Mati/README.md#every-connection-mati-can-make)
-is listed, with what it sends.
+[Todas las conexiones que Mati puede hacer](Mati/README.md#every-connection-mati-can-make)
+están en una lista, con lo que manda cada una (en inglés).
 
-## What to expect
+## Qué esperar
 
-Mati is good at remembering *you* and keeping it private. It isn't trying to
-out-think the big chatbots.
+Mati es bueno para acordarse *de ti* y no contárselo a nadie. No intenta ser más
+listo que los grandes chatbots.
 
-- **It takes its time.** 20 seconds to a minute a reply, longer on an older Mac.
-- **It can be wrong about facts.** Check anything important.
-- **It says when it doesn't remember.** It still slips sometimes, especially on
-  dates. Correct it, and it keeps the correction.
-- **Use the words you used before** when you ask about something from the past.
-  It finds memories best that way.
-- **It's for one person, on one Mac.**
+- **Se toma su tiempo.** De 20 segundos a un minuto por respuesta, y más en una
+  Mac viejita.
+- **Se puede equivocar en los datos.** Verifica lo que sea importante.
+- **Dice cuando no se acuerda.** A veces todavía falla, sobre todo con las
+  fechas. Corrígelo, y se queda con la corrección.
+- **Usa las mismas palabras de antes** cuando preguntes por algo del pasado. Así
+  encuentra mejor los recuerdos.
+- **Es para una sola persona, en una sola Mac.**
 
-## Uninstalling
+## Desinstalar
 
-1. Open **Mati en español** and choose **Detener Mati**.
-2. Delete the **Mati-es** folder in your home folder. This deletes your memories
-   for good. Nothing else has a copy.
-3. Delete the **Mati en español** app from the Applications folder in your home folder.
+1. Abre **Mati en español** y elige **Detener Mati**.
+2. Borra la carpeta **Mati-es** de tu carpeta de inicio. Con eso se borran tus
+   recuerdos para siempre. No hay otra copia en ningún lado.
+3. Borra la app **Mati en español** de la carpeta Aplicaciones de tu carpeta de
+   inicio.
 
-That leaves a saved key and the free helper app Mati uses.
-[These steps](Mati/README.md#uninstalling) remove them too.
+Quedan una llave guardada y el programa gratuito que usa Mati.
+[Estos pasos](Mati/README.md#uninstalling) (en inglés) también los quitan.
 
-## Support the work
+## Apoya el proyecto
 
-Mati is free, and there is no paid tier. If it's useful to you, you can leave
-[a tip on Ko-fi](https://ko-fi.com/serialtheorist), once or monthly, or use the
-Sponsor button at the top of this page.
+Mati es gratis y no tiene versión de paga. Si te sirve, puedes dejar
+[una propina en Ko-fi](https://ko-fi.com/serialtheorist), una vez o cada mes, o
+usar el botón Sponsor de arriba de esta página.
 
 ---
 
-**Curious how it works?** Everything is in the
-[technical README](Mati/README.md).
+**¿Quieres saber cómo funciona?** Todo está en el
+[README técnico](Mati/README.md) (en inglés).
 
-<sub>Mati is open source under the [Apache License 2.0](LICENSE). **Built with
-Llama.** Llama 3.2 is licensed under the
+<sub>Mati es de código abierto, con la [licencia Apache 2.0](LICENSE). **Built
+with Llama.** Llama 3.2 se distribuye con la
 [Llama 3.2 Community License](https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/LICENSE),
-Copyright © Meta Platforms, Inc. Place data © OpenStreetMap contributors.
-Weather data by [Open-Meteo.com](https://open-meteo.com) (CC-BY 4.0). Full
-credits are in [NOTICE](NOTICE).</sub>
+Copyright © Meta Platforms, Inc. Datos de lugares © colaboradores de
+OpenStreetMap. Datos del clima de [Open-Meteo.com](https://open-meteo.com)
+(CC-BY 4.0). Los créditos completos están en [NOTICE](NOTICE).</sub>
