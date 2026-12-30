@@ -17,6 +17,7 @@ model, and change nothing in the store.
 
 from __future__ import annotations
 
+import datetime
 import re
 
 from .. import config as C
@@ -43,6 +44,16 @@ def part(name):
 def weekday(d):
     """"Monday". Not `%A`, which follows the computer and not the setting."""
     return _file().WEEKDAYS[d.weekday()]
+
+
+def when_day(d, today=None):
+    """The day a reminder is for. Its name alone where that is enough, and in
+    Spanish the date with it once it is a week or more away: "el viernes" for
+    a Friday next month would be believed to be this one."""
+    today = today or datetime.date.today()
+    if C.language() == "en" or (d.date() - today).days < 7:
+        return weekday(d)
+    return f"{weekday(d)} {date(d, d.year if d.year != today.year else None)}"
 
 
 def month(d):

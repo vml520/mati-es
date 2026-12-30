@@ -723,6 +723,7 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
         what, when = asked
         if when is None:
             info["reminder_unclear"] = what
+            info["reminder_repeats"] = schedule.asks_to_repeat(user_text)
         else:
             info["reminder_id"] = schedule.say_later(
                 what, kind=schedule.REMINDER, due_at=when)
@@ -812,13 +813,13 @@ def turn(lm, tok, llm, user_text, history=None, verbose=True, remember=True,
     if waiting:
         parts.append(_waiting_block(waiting))
     if asked and asked[1] is None:
-        parts.append(
-            f"<reminder_unclear>\n{told('turn.reminder_unclear')}\n"
-            "</reminder_unclear>")
+        _why = told("turn.reminder_repeats" if info["reminder_repeats"]
+                    else "turn.reminder_unclear")
+        parts.append(f"<reminder_unclear>\n{_why}\n</reminder_unclear>")
     elif info.get("reminder_at"):
         import datetime as _dt
         _at = _dt.datetime.fromtimestamp(info["reminder_at"])
-        _set = told("turn.reminder_set", weekday=T.weekday(_at),
+        _set = told("turn.reminder_set", weekday=T.when_day(_at),
                     clock=f"{_at:%H:%M}")
         parts.append(f"<reminder_set>\n{_set}\n</reminder_set>")
     if computed:

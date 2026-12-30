@@ -21,7 +21,10 @@ import re
 import sqlite3
 import time
 from datetime import datetime, timedelta
+from . import spanish
+from .spanish import clock as _es
 from .text import t as _t, tn as _tn
+from .text.told import told
 
 _WD = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
        "sunday")
@@ -131,7 +134,12 @@ def _norm(text):
 def route(text):
     """What a question asks of the clock, or None. Returns {"kind": …} with
     kind "first", "last", "day" (with "day": yesterday/today/a weekday),
-    "week" (with "week": last/this), or "now"."""
+    "week" (with "week": last/this), or "now". A question in Spanish also
+    carries what `say` would look for in English words (`spanish.clock`)."""
+    if spanish.on():
+        r = _es.route(text)
+        if r:
+            return r
     t = _norm(text)
     if not t.strip() or _ANTI.search(t):
         return None
@@ -295,6 +303,13 @@ def facts(r, now=None, db_path=None):
 
 def block(r, now=None, db_path=None):
     """Render the computed facts for the model to say in its own words."""
+    if spanish.on():
+        t = datetime.fromtimestamp(now or time.time())
+        lines = [asked_sentence(t, {"date", "time"})]
+        if r["kind"] != "now":
+            lines.append(say(r, "", now, db_path)[0])
+        return ("<computed>\n" + "\n".join(lines) + "\n"
+                + told("clock.computed") + "\n</computed>")
     return ("<computed>\n" + "\n".join(facts(r, now, db_path)) + "\n"
             "This was COMPUTED from the computer's clock and the record's "
             "dates, not recalled and not generated. It is correct — state it "
@@ -318,7 +333,8 @@ _STILL = re.compile(rf"\bis\s+it\s+(?:still\s+)?({_WD_RX}|morning|afternoon"
 _HOW_LONG = re.compile(r"\bhow\s+long\b", re.I)
 _PARTS = {"morning": ("early morning", "morning"), "afternoon": ("afternoon",),
           "evening": ("evening", "late evening"),
-          "night": ("late evening", "the middle of the night")}
+          "night": ("late evening", "the middle of the night"),
+          "day": ("early morning", "morning", "afternoon")}
 
 
 def clock_hm(t):
@@ -444,12 +460,13 @@ def say(r, text, now=None, db_path=None):
     q = _norm(text)
     if kind == "now":
         from . import schedule
-        out, asked = [], _asked(q)
+        out, asked = [], set(r["asked"]) if "asked" in r else _asked(q)
         m = _STILL.search(q)
-        if m:
-            w = m.group(1).lower()
+        w = r.get("still") or (m.group(1).lower() if m else None)
+        if w:
             part = "weekday" if w in _WD else "part"
-            if re.search(r"\bor\b", q, re.I):   # "is it morning or evening?"
+            # "is it morning or evening?"
+            if r.get("either") or (m and re.search(r"\bor\b", q, re.I)):
                 asked.add(part)
             else:
                 yes = (t.strftime("%A").lower() == w if w in _WD else
@@ -462,7 +479,8 @@ def say(r, text, now=None, db_path=None):
     talks = _talks(db_path)
     last = last_before(t, talks, db_path)
     if kind == "last":
-        return last_sentence(t, last, bool(_HOW_LONG.search(q))), True
+        return last_sentence(t, last, r.get("how_long",
+                                            bool(_HOW_LONG.search(q)))), True
     if kind == "first":
         from . import lifetime
         try:
@@ -473,7 +491,7 @@ def say(r, text, now=None, db_path=None):
             return (_t("clock.first_now"), True)
         bd = b.astimezone().replace(tzinfo=None)
         days = (today - bd.date()).days
-        if _AGE.search(q):
+        if r.get("age", _AGE.search(q)):
             return (_t("clock.age", bd=_say_day(bd), days=_tn("clock.days", days)), True)
         return _t("clock.first", bd=_say_day(bd), days=_tn("clock.days", days)), True
     since = "" if last is None else (
@@ -532,12 +550,14 @@ def only(text):
     direction, as in `continuity.is_only_question`."""
     if not route(text):
         return False
-    t = _FILLER.sub("", _norm(text).strip())
     try:
         from . import config
         name = (config.assistant_name() or "").strip()
     except Exception:
         name = ""
+    if spanish.on() and _es.route(text):
+        return _es.only(text, name)
+    t = _FILLER.sub("", _norm(text).strip())
     if name:
         t = re.sub(rf"^\s*{re.escape(name)}\b[\s,!.:-]*|[\s,]+{re.escape(name)}"
                    r"\s*(?=[?.!]*\s*$)", "", t, flags=re.I)

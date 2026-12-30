@@ -3609,7 +3609,11 @@ class Handler(BaseHTTPRequestHandler):
             except (_ba.Error, ValueError):
                 return self._json({"error": _t("dictation.not_whole"),
                                    "code": "format"}, 400)
-            got = _dict.transcribe(audio, str(body.get("locale") or "en-US"))
+            # ⚠️ THE LANGUAGE CHOSEN, NOT THE BROWSER'S. A Mac in English would
+            # otherwise write Spanish down as English words.
+            got = _dict.transcribe(
+                audio, "es-MX" if C.language() == "es"
+                else str(body.get("locale") or "en-US"))
             return self._json(got, 200 if "text" in got else 422)
         if path == "/voice/remove":
             from . import natural_voice as _nv, config as _c

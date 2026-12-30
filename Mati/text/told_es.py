@@ -381,6 +381,10 @@ que se sale del tema, y no se pierde.
         "Me pediste un recordatorio, pero no me quedó claro CUÁNDO. Lo digo "
         "tal cual y pregunto la hora; no la adivino ni hago como que ya la "
         "tengo.",
+    "turn.reminder_repeats":
+        "Me pediste un recordatorio que se repite. Solo puedo guardar uno "
+        "para un momento, así que NO lo tomé. Lo digo tal cual y ofrezco "
+        "guardar uno para la próxima vez.",
     "turn.reminder_set":
         "Esto te lo voy a recordar el {weekday} a las {clock}. Lo confirmo en "
         "pocas palabras y con naturalidad.",
@@ -595,6 +599,10 @@ dos oraciones.""",
         "surgió ningún recuerdo de antes. Dilo, y di qué piensas del pasaje "
         "por sí solo. Dos oraciones como máximo. No describas un recuerdo: no "
         "recibiste ninguno, así que cualquiera que nombres sería inventado.",
+
+    "clock.computed":
+        "Esto está CALCULADO con el reloj de la computadora y las fechas del "
+        "registro. Es correcto: lo digo tal cual y no lo contradigo.",
 
     # ── planning a task ──────────────────────────────────────────────────────
     "plan.questions":
