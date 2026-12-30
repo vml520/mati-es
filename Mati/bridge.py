@@ -44,6 +44,7 @@ from .field.notes import (
 
 import re
 
+from . import accents
 from . import config as C
 from . import schedule
 from . import admit
@@ -2135,7 +2136,7 @@ def topic_of(body):
     for marker in ("I was asked:", "I said:", "They said:", "You said:"):
         text = text.replace(marker, " ")
     seen, words = set(), []
-    for w in re.findall(r"[a-z0-9'\-]+", text.lower()):
+    for w in re.findall(r"[a-z0-9'\-]+", accents.fold(text)):
         if len(w) < 4 or w in _NARRATION or w in schedule._STOP:
             continue
         stem = schedule._stem(w)
@@ -2270,7 +2271,8 @@ def forget_self_knowledge(session=None):
 
 
 _NAME_IN_PROFILE = re.compile(
-    r"\b(?:called|named|name is|I talk to is)\s+([A-Z][a-zA-Z\-']{1,20})")
+    r"\b(?:called|named|name is|I talk to is)\s+"
+    rf"([{accents.UPPER}][{accents.LOWER}{accents.UPPER}\-']{{1,20}})")
 
 
 def _name_the_pronouns(fact, who):
