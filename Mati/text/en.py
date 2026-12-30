@@ -1988,6 +1988,131 @@ TEXT = {
         "not running — memories snapshotted, safe to copy away",
     "expression.locked": "vault sealed, waiting to be let in",
     "expression.idle": "awake, nothing in hand",
+
+    # ══ backups, moving to another computer and the terminal client ═════════════
+
+    # backups, printed in the terminal
+    "backup.made":
+        "\n"
+        "  snapshot: {name}\n"
+        "  {count} file(s), {total:.1f} MB, {notes} notes",
+    "backup.absent": "    (absent in this install, skipped: {m})",
+    "backup.restoring": "restoring a backup",
+    "backup.replaced_by": "replaced by {name}",
+    "backup.restored":
+        "\n"
+        "  restored {name}  ({notes} notes, {count} file(s))\n"
+        "  the state you just replaced is kept: {safety}\n"
+        "  {marked} address(es) marked stale — Mati re-files them when "
+        "it next idles",
+    "backup.vault_note":
+        "\n"
+        "  NOTE: this snapshot carries an encrypted vault. If this "
+        "Mac's\n"
+        "  keychain never held its key, the recovery passphrase is the "
+        "only way in.",
+    "backup.pruned": "  removed {count}, kept {count2}",
+    "backup.help": "Snapshot Mati's memory, and go back to one",
+    "backup.help_label": "a word to remember this one by",
+    "backup.help_force": "restore even if Mati holds the field (unsafe)",
+    "backup.list": "\n  {count} snapshot(s) in {root}\n",
+    "backup.unknown": "  no snapshot called {restore!r} — see --list",
+    "backup.manual": "manual",
+    "backup.row": "    {name:<44} {notes:>4} notes  {age:5.1f}h  {why}",
+    "backup.note":
+        "A snapshot of Mati's whole memory.\n\n"
+        "taken   {when}\n"
+        "notes   {notes}\n"
+        "reason  {why}\n\n"
+        "Restore with:  python3 -m Mati.backup --restore {name}\n"
+        "Mati must be asleep first. The database and the field are one\n"
+        "set — restoring either without the other leaves every address\n"
+        "pointing into a field that no longer exists.\n",
+
+    # moving Mati to another computer
+    "transfer.no_field":
+        "no field supplied — addresses NOT refreshed; the copy may "
+        "carry stale recall",
+    "transfer.readdressed": "  [transfer] re-addressed {reindexed} episodes",
+    "transfer.wal_in": "  [transfer] write-ahead log folded in",
+    "transfer.wal_left":
+        "  [transfer] ⚠️  the -wal still holds data — copy the sidecars"
+        " too, or stop everything and retry",
+    "transfer.no_vault": "no vault — memories travel unencrypted",
+    "transfer.lost": "missing and unrecoverable: {name}",
+    "transfer.wal":
+        "the write-ahead log holds {wal} bytes not yet in the database "
+        "— run --prepare or copy it too",
+    "transfer.keychain":
+        "the keychain does NOT travel — on the new machine the recovery"
+        " passphrase is the ONLY way in. Confirm it is written down "
+        "first",
+    "transfer.paths":
+        "{n} absolute path(s) stored in the database — informational, "
+        "but they will not resolve elsewhere",
+    "transfer.help": "Carry Mati somewhere else",
+    "transfer.help_check": "is this install safe to copy right now?",
+    "transfer.help_manifest": "what to copy",
+    "transfer.help_prepare":
+        "checkpoint the database (does NOT reindex — the server does "
+        "that on /shutdown, where it has the field)",
+    "transfer.travels": "  what travels — {total_bytes:.1f} MB\n",
+    "transfer.checking": "  portability check\n",
+    "transfer.fine": "    ok   nothing in the way",
+    "transfer.what.notes": "every memory, correction and reminder",
+    "transfer.what.field": "θ₀ — the field shaped by those conversations",
+    "transfer.what.space": "the space those memories are filed in",
+    "transfer.what.vault":
+        "the wrapped key; without it the memories stay sealed",
+    "transfer.what.checkpoint": "the trained checkpoint",
+    "transfer.what.baseline": "the baseline θ₀",
+    "transfer.what.vocabulary": "the vocabulary",
+    "transfer.missing": "missing: {name} ({why})",
+    "transfer.group.irreplaceable": "irreplaceable",
+    "transfer.group.replaceable": "replaceable",
+    "transfer.level.fail": "FAIL",
+    "transfer.level.warn": "warn",
+    "transfer.level.info": "info",
+    "transfer.safe": "safe to copy",
+    "transfer.not_safe": "NOT safe to copy",
+
+    # the terminal client
+    "client.unreachable":
+        "Can't reach Mati at {base} ({reason}).\n"
+        "  Start it:  python3 -m Mati.server",
+    "client.unknown": "unknown error",
+    "client.hello":
+        "Mati — {llm}, {episodes} episodes, session {session!r}\n"
+        "Ctrl-D to leave.  /new clears the session, /state shows the "
+        "field.\n",
+    "client.locked":
+        "  ⚠️ Mati's memories are locked, so it can neither read nor "
+        "keep any.\n"
+        "     /unlock opens them.\n",
+    "client.cleared": "  [session cleared]\n",
+    "client.library_empty":
+        "     nothing read yet — /read <path> to add a book",
+    "client.pending": "     {pend} passage(s) still to read",
+    "client.pending_of": "       {origin}: {pending} left of {chunks}",
+    "client.queued":
+        "     {chunks} passages queued (~{minutes} min of idle reading)",
+    "client.known": ", {already_had} already known",
+    "client.shelved":
+        "     shelved {archived} passage(s) of {title} — archived, "
+        "still findable by name",
+    "client.open": "  memories are open\n",
+    "client.ask_or_return":
+        "passphrase (or just return, to have Mati open its own key)",
+    "client.unlocked": "  unlocked — memories are readable again\n",
+    "client.still_locked": "  still locked: {e}\n",
+    "client.episode": "  episode queued",
+    "client.help": "Mati client",
+    "client.help_text": "one-shot turn; omit for a REPL",
+    "client.help_watch": "follow telemetry (what the pro terminal does)",
+    "client.help_quiet": "reply only",
+    "client.watching": "watching field telemetry — Ctrl-C to stop\n",
+    "client.passages": "{chunks} passages",
+    "client.passphrase": "passphrase",
 }
 
 ANSWERS = {

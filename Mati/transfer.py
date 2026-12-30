@@ -55,28 +55,29 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from . import bridge
 from . import config as C
+from .text import t as _t
 
 # ── the manifest ────────────────────────────────────────────────────────────
 #
 # Split by what losing it costs. The trained field can be downloaded again;
 # the memories cannot be reconstructed by anyone, including us.
 IRREPLACEABLE = [
-    ("mati_notes.db", "every memory, correction and reminder"),
-    ("mati_notes_theta0.npz", "θ₀ — the field shaped by those conversations"),
+    ("mati_notes.db", "transfer.what.notes"),
+    ("mati_notes_theta0.npz", "transfer.what.field"),
     # ⚠️ IRREPLACEABLE DESPITE BEING DERIVABLE-LOOKING. Every `feat` in the
     # database was computed in THIS space; arriving without it, the field falls
     # back to addressing against the live θ₀ and all of them become distances
     # between two different spaces — not worse matches, meaningless ones. It is
     # 9.6 KB and it cannot be recovered from the other files, only rebuilt by
     # re-addressing the whole working set at ~3.8s a note.
-    ("mati_notes_theta0_address.npz", "the space those memories are filed in"),
-    ("mati_vault.json", "the wrapped key; without it the memories stay sealed"),
+    ("mati_notes_theta0_address.npz", "transfer.what.space"),
+    ("mati_vault.json", "transfer.what.vault"),
 ]
 
 REPLACEABLE = [
-    ("diag_pattern8d_shuf_final.npz", "the trained checkpoint"),
-    ("diag_pattern8d_shuf_final_theta0.npz", "the baseline θ₀"),
-    ("qa_vocab.json", "the vocabulary"),
+    ("diag_pattern8d_shuf_final.npz", "transfer.what.checkpoint"),
+    ("diag_pattern8d_shuf_final_theta0.npz", "transfer.what.baseline"),
+    ("qa_vocab.json", "transfer.what.vocabulary"),
 ]
 
 # Copying these is harmless but pointless, and copying the first two WITHOUT
@@ -96,7 +97,7 @@ def manifest(root=None):
                          ("replaceable", REPLACEABLE)):
         for name, why in items:
             p = os.path.join(cache, name)
-            out.append({"name": name, "why": why, "group": group,
+            out.append({"name": name, "why": _t(why), "group": group,
                         "present": os.path.exists(p),
                         "bytes": os.path.getsize(p) if os.path.exists(p) else 0})
     return out
@@ -137,8 +138,7 @@ def prepare(lm=None, tok=None, reindex=True, verbose=True):
         did["theta0_saved"] = True
     elif reindex:
         did["reindexed"] = None          # no field, so it could not be done
-        did["warning"] = ("no field supplied — addresses NOT refreshed; the "
-                          "copy may carry stale recall")
+        did["warning"] = (_t("transfer.no_field"))
 
     ck = checkpoint()
     did["checkpoint"] = ck
@@ -159,14 +159,13 @@ def prepare(lm=None, tok=None, reindex=True, verbose=True):
 def describe(did):
     out = []
     if did.get("reindexed") is not None:
-        out.append(f"  [transfer] re-addressed {did['reindexed']} episodes")
+        out.append(_t("transfer.readdressed", reindexed=did['reindexed']))
     if did.get("warning"):
         out.append(f"  [transfer] ⚠️  {did['warning']}")
     if "wal_clean" in did:
-        out.append("  [transfer] write-ahead log folded in"
+        out.append(_t("transfer.wal_in")
                    if did["wal_clean"] else
-                   "  [transfer] ⚠️  the -wal still holds data — copy the "
-                   "sidecars too, or stop everything and retry")
+                   _t("transfer.wal_left"))
     return out
 
 
@@ -179,22 +178,19 @@ def check(root=None):
     for m in missing:
         # A missing vault is normal — it only exists if encryption was set up.
         if m["name"] == "mati_vault.json":
-            findings.append(("info", "no vault — memories travel unencrypted"))
+            findings.append(("info", _t("transfer.no_vault")))
         elif m["group"] == "irreplaceable":
-            findings.append(("fail", f"missing and unrecoverable: {m['name']}"))
+            findings.append(("fail", _t("transfer.lost", name=m['name'])))
         else:
-            findings.append(("warn", f"missing: {m['name']} ({m['why']})"))
+            findings.append(("warn", _t("transfer.missing", name=m["name"],
+                                         why=m["why"])))
 
     wal = os.path.join(cache, "mati_notes.db-wal")
     if os.path.exists(wal) and os.path.getsize(wal):
-        findings.append(("fail", f"the write-ahead log holds "
-                                 f"{os.path.getsize(wal)} bytes not yet in the "
-                                 f"database — run --prepare or copy it too"))
+        findings.append(("fail", _t("transfer.wal", wal=os.path.getsize(wal))))
 
     if os.path.exists(os.path.join(cache, "mati_vault.json")):
-        findings.append(("warn", "the keychain does NOT travel — on the new "
-                                 "machine the recovery passphrase is the ONLY "
-                                 "way in. Confirm it is written down first"))
+        findings.append(("warn", _t("transfer.keychain")))
 
     # Absolute paths inside the store would break relocation silently.
     db = os.path.join(cache, "mati_notes.db")
@@ -208,9 +204,7 @@ def check(root=None):
                     n += sum(1 for v in row if isinstance(v, str)
                              and ("/Users/" in v or "/Volumes/" in v))
             if n:
-                findings.append(("warn", f"{n} absolute path(s) stored in the "
-                                         f"database — informational, but they "
-                                         f"will not resolve elsewhere"))
+                findings.append(("warn", _t("transfer.paths", n=n)))
         finally:
             conn.close()
 
@@ -223,13 +217,12 @@ def total_bytes(root=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Carry Mati somewhere else")
+    ap = argparse.ArgumentParser(description=_t("transfer.help"))
     ap.add_argument("--check", action="store_true",
-                    help="is this install safe to copy right now?")
-    ap.add_argument("--manifest", action="store_true", help="what to copy")
+                    help=_t("transfer.help_check"))
+    ap.add_argument("--manifest", action="store_true", help=_t("transfer.help_manifest"))
     ap.add_argument("--prepare", action="store_true",
-                    help="checkpoint the database (does NOT reindex — the "
-                         "server does that on /shutdown, where it has the field)")
+                    help=_t("transfer.help_prepare"))
     args = ap.parse_args()
 
     if args.prepare:
@@ -237,9 +230,9 @@ def main():
         print()
 
     if args.manifest or not (args.check or args.prepare):
-        print(f"  what travels — {total_bytes()/1e6:.1f} MB\n")
+        print(_t("transfer.travels", total_bytes=total_bytes() / 1000000.0))
         for group in ("irreplaceable", "replaceable"):
-            print(f"  {group}:")
+            print("  " + _t(f"transfer.group.{group}") + ":")
             for m in manifest():
                 if m["group"] != group:
                     continue
@@ -250,12 +243,12 @@ def main():
 
     if args.check or not (args.manifest or args.prepare):
         ok, findings = check()
-        print("  portability check\n")
+        print(_t("transfer.checking"))
         for level, msg in findings:
-            print(f"   {'FAIL' if level=='fail' else level:>4}  {msg}")
+            print(f"   {_t(f'transfer.level.{level}'):>4}  {msg}")
         if not findings:
-            print("    ok   nothing in the way")
-        print(f"\n  {'safe to copy' if ok else 'NOT safe to copy'}")
+            print(_t("transfer.fine"))
+        print("\n  " + _t("transfer.safe" if ok else "transfer.not_safe"))
         return 0 if ok else 1
     return 0
 
