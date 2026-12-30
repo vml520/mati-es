@@ -223,6 +223,40 @@ def assistant_name():
         pass
     return DEFAULT_ASSISTANT_NAME
 
+
+# ── language and country ─────────────────────────────────────────────────────
+# ⚠️ TWO SETTINGS, BECAUSE THEY ARE TWO QUESTIONS. The language is what Mati
+# reads and writes; the country is where the person lives, and picks the crisis
+# line, units, money, dates and which services are on (`region.py`). Someone in
+# Tucson may want Spanish, and still needs US stores and 988.
+LANGUAGES = ("en", "es")            # "es" is Mexican Spanish
+COUNTRIES = ("US", "MX")
+DEFAULT_LANGUAGE = "es"
+
+# The country each language starts in, until the person chooses one.
+# Spanish starts in Mexico, because that is who this version is for. ⚠️ So
+# choosing a language alone can change the crisis line and the services, until
+# a country is chosen; after that it never does.
+STARTING_COUNTRY = {"en": "US", "es": "MX"}
+
+
+def language():
+    """"en" or "es". Read at call time, like the name."""
+    got = _settings().get("language")
+    return got if got in LANGUAGES else DEFAULT_LANGUAGE
+
+
+def country_is_chosen():
+    """Has the person picked a country, rather than being given one?"""
+    return _settings().get("country") in COUNTRIES
+
+
+def country():
+    """"US" or "MX": the person's choice, else where their language starts."""
+    if country_is_chosen():
+        return _settings()["country"]
+    return STARTING_COUNTRY[language()]
+
 # Ollama unloads the model after 5 minutes idle by default. Reloading costs
 # several seconds plus an uncached prompt pass — over half a minute added to
 # the first turn after a pause, which is exactly when someone is most likely to

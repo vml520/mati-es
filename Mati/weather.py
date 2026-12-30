@@ -194,10 +194,11 @@ def where():
     lat, lon = s.get("weather_lat"), s.get("weather_lon")
     if lat is None or lon is None:
         return None
+    from . import region
     return {"label": s.get("weather_place") or "there",
             "latitude": round(float(lat), PLACES),
             "longitude": round(float(lon), PLACES),
-            "units": s.get("weather_units") or "metric"}
+            "units": region.units(s.get("weather_units"))}
 
 
 # ── the reading ──────────────────────────────────────────────────────────────

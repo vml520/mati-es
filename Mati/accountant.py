@@ -56,15 +56,12 @@ DEFAULT_DROP = 0.20
 # ── money at the edge ────────────────────────────────────────────────────────
 
 def money(cents):
-    """Integer cents to "$12.34". The ONLY place cents become a string.
+    """Integer cents to "$12.34", as the person's country writes money.
 
     ⚠️ Negative amounts read as "-$3.00", not "$-3.00".
     """
-    if cents is None:
-        return "—"
-    sign = "-" if cents < 0 else ""
-    c = abs(int(cents))
-    return f"{sign}${c // 100:,}.{c % 100:02d}"
+    from . import region
+    return region.money(cents)
 
 
 def to_cents(text):

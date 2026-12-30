@@ -253,6 +253,7 @@ the pointer is over the window; hold it over one to see its name.
 | **Add a voice** | a natural voice of your own, from a `.safetensors` voice file on this Mac. **Remove** deletes only the copy Mati keeps. |
 | **Media folders** | folders of your own films, music and recordings. Mati reads them when you ask and copies nothing. With no folders, **Samples** offers a Popeye cartoon and Mozart's Symphony No. 40 (about 885 MB, from the Internet Archive). |
 | **Name** | what Mati calls itself — anything you like. |
+| **Country** | where you live. Sets the units, and which services are on: store deals are for the United States only. |
 | **Avatar** | *Animated*, *Still frame* or *Off*. |
 
 **Commands** — things to do now. Each says what it costs before you choose it.
@@ -345,7 +346,7 @@ Mati ships neither.
 | a place or directions | `overpass-api.de`, Apple MapKit | the place name you asked about |
 | a podcast | `gpodder.net` | the search words |
 | something to read or watch | `archive.org` | the search words |
-| local deals | `backflipp.wishabi.com` | a postal code and what you are shopping for |
+| local deals, in the United States | `backflipp.wishabi.com` | a postal code and what you are shopping for |
 | a natural voice, when you pick one | `github.com`, `huggingface.co` | nothing but the request: a one-time download of pinned, checksummed files |
 | the media samples, when you click **Get** | `archive.org` | nothing but the request: a one-time download |
 

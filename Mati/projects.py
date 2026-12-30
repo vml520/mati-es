@@ -391,7 +391,8 @@ def pointed(session="default", db_path=None):
 
 def _day(at):
     try:
-        return dt.datetime.fromisoformat(at).strftime("%-d %b")
+        from . import region
+        return region.date(dt.datetime.fromisoformat(at), short=True)
     except Exception:
         return ""
 

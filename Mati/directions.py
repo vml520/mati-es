@@ -319,9 +319,9 @@ def route(destination, origin=None, mode=DEFAULT_MODE):
 # ── saying it ────────────────────────────────────────────────────────────────
 
 def _imperial():
-    from . import weather
-    p = weather.where()
-    return bool(p and p.get("units") == "imperial")
+    from . import region, weather
+    p = weather.where() or {}
+    return region.units(p.get("units")) == "imperial"
 
 
 def distance(metres):

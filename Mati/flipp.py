@@ -148,7 +148,14 @@ def search(query, code=None, limit=20):
 
     Raises `Unavailable` when Flipp cannot be read — which is NOT the same as
     an empty list, and the caller must say different things about the two.
+
+    ⚠️ REFUSED BEFORE THE CACHE AND THE NETWORK where the country is one Flipp
+    does not cover: a postal code saved earlier must not bring back another
+    country's deals.
     """
+    from . import region
+    if not region.service_on("flipp"):
+        raise Unavailable("store deals do not cover this country")
     code = code or postal()
     if not code:
         return []
@@ -235,5 +242,7 @@ def describe(deal):
 
 def status():
     code = postal()
-    return {"postal": code, "set": bool(code), "cached_searches": len(_cache),
+    from . import region
+    return {"postal": code, "set": bool(code),
+            "on": region.service_on("flipp"), "cached_searches": len(_cache),
             "source": "flipp (undocumented; failures are reported, not fatal)"}

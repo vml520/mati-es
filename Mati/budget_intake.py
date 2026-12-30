@@ -314,7 +314,8 @@ def total_cents(held):
 
 
 def _money(cents):
-    return f"${cents // 100:,}.{cents % 100:02d}"
+    from . import region
+    return region.money(cents)
 
 
 def missing(held):

@@ -123,7 +123,8 @@ def when_said(day, now=None):
         return "last night"          # the common case, and what people say
     if delta < 7:
         return f"on {d.strftime('%A')}"
-    return d.strftime("on %-d %B")
+    from . import region
+    return f"on {region.date(d)}"
 
 
 def append(who, text, note=None, db_path=None, now=None, ref=None):
