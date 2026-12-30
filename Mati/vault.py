@@ -91,6 +91,12 @@ OPENSSL = "/usr/bin/openssl"           # ships with macOS; not the Homebrew one
 # everything. The tests pin it.
 KEYCHAIN_SERVICE = "ollin-vault"
 KEYCHAIN_ACCOUNT = "data-key"
+# ⚠️ WHAT A NEW VAULT IN THIS VERSION FILES ITS KEY UNDER. The original Mati
+# uses KEYCHAIN_SERVICE, and its uninstall steps delete every key with that
+# label; under the same one, removing the original would take this version's
+# key too, and the other way round. A vault brought over from the original
+# keeps the label it was made with, because `_keychain_ids` reads the record.
+NEW_VAULT_SERVICE = "mati-es-vault"
 # ⚠️ What the constants were at import. Anything else means a caller
 # redirected them on purpose, and that intent outranks the vault's record.
 _DEFAULT_KEYCHAIN = (KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT)
@@ -663,9 +669,10 @@ def adopt():
     # person Mati will open itself here when it will not.
     _keychain_set(_key.hex())
     if not adopted():
+        service, account = _keychain_ids()
         raise VaultError(
-            t("vault.adopt_failed", keychain_service=KEYCHAIN_SERVICE,
-              keychain_account=KEYCHAIN_ACCOUNT))
+            t("vault.adopt_failed", keychain_service=service,
+              keychain_account=account))
     return True
 
 
@@ -767,7 +774,9 @@ def setup(force=False, passphrase_only=False, presence_check=True):
         # ⚠️ ITS OWN ACCOUNT, so a second install cannot overwrite a first
         # one's key. Written into the vault BEFORE `_keychain_set` below, or
         # the write would land on the account this vault no longer claims.
-        doc["keychain"] = {"service": KEYCHAIN_SERVICE,
+        redirected = (KEYCHAIN_SERVICE, KEYCHAIN_ACCOUNT) != _DEFAULT_KEYCHAIN
+        doc["keychain"] = {"service": (KEYCHAIN_SERVICE if redirected
+                                       else NEW_VAULT_SERVICE),
                            "account": _new_keychain_account(),
                            "touch_id": bool(presence_check)}
     _write_vault(doc)

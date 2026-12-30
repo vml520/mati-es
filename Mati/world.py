@@ -76,7 +76,7 @@ def is_public_url(url):
 
     ⚠️ ITS OWN FUNCTION BECAUSE `subscribe` IS NOT THE ONLY DOOR.
     `discover_feed` FETCHES a pasted URL before `subscribe` ever sees it, and
-    a guard inlined in `subscribe` would let `http://127.0.0.1:8756/` be
+    a guard inlined in `subscribe` would let `http://127.0.0.1:8757/` be
     retrieved by Mati from itself. Any function that fetches a URL from
     outside calls this FIRST.
     """
@@ -97,7 +97,7 @@ def is_public_url(url):
 def subscribe(url, name=None):
     """Add a feed. ⚠️ Refuses anything that is not a public http(s) URL.
 
-    A feed URL pointing at `127.0.0.1:8756` would make Mati fetch itself, and
+    A feed URL pointing at `127.0.0.1:8757` would make Mati fetch itself, and
     a `file:` URL would make it read the disk. This is the one place in Mati
     where an arbitrary URL arrives from outside, so the allow-list is here —
     and it is the exact INVERSE of the local-services rule, where only

@@ -441,8 +441,12 @@ STALE_EPS = 1e-9
 #
 # Loopback only, and deliberately not configurable to a public interface: the
 # privacy claim ("nothing leaves your machine") is a property of the binding.
+#
+# ⚠️ 8757, NOT THE ORIGINAL MATI'S 8756. Both can be on one Mac, and a tool
+# asks whatever answers on this port to stop and let go of the field; on the
+# same port that could be the other one.
 SERVER_HOST = "127.0.0.1"
-SERVER_PORT = int(os.environ.get("MATI_PORT", "8756"))
+SERVER_PORT = int(os.environ.get("MATI_PORT", "8757"))
 
 # Conversation history kept per session, in user+reply pairs. Local context is
 # only LOCAL_NUM_CTX tokens and the system prompt already eats a chunk of it, so

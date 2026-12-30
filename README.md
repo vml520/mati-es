@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/vml520/Mati/archive/refs/heads/main.zip"><img src="docs/easy-install.svg" width="300" alt="Easy Install: download Mati for Mac"></a>
+  <a href="https://github.com/vml520/mati-es/archive/refs/heads/main.zip"><img src="docs/easy-install.svg" width="300" alt="Easy Install: download Mati for Mac"></a>
 </p>
 
 <p align="center">
-  <sub>Download it, open the <b>Mati-main</b> folder, and double-click <b>Install Mati.command</b>.<br>
+  <sub>Download it, open the <b>mati-es-main</b> folder, and double-click <b>Instalar Mati.command</b>.<br>
   macOS asks you to allow it the first time: <a href="#install-mati">here's how</a>. Needs a Mac with 8 GB of memory.</sub>
 </p>
 
@@ -120,25 +120,29 @@ met you yet.
 
 ## Install Mati
 
+This is the Spanish version of Mati, and its installer speaks Spanish. **If you
+already have the original Mati, it stays as it is.** The two have separate
+folders, apps and memories.
+
 **You need** a Mac with 8 GB of memory, 5 GB of free space, and 10 to 30
 minutes, mostly spent waiting for downloads. No account.
 
-1. **[Download Mati](https://github.com/vml520/Mati/archive/refs/heads/main.zip)**
-   and open the **Mati-main** folder. If you only see a zip file in your
+1. **[Download Mati](https://github.com/vml520/mati-es/archive/refs/heads/main.zip)**
+   and open the **mati-es-main** folder. If you only see a zip file in your
    **Downloads**, double-click it first.
 
-2. **Double-click Install Mati.command.** The first time, your Mac says it
+2. **Double-click Instalar Mati.command.** The first time, your Mac says it
    can't verify the developer. That's because Mati doesn't have a paid Apple
    certificate. To let it run:
 
    - **macOS 15 or later:** click **Done**, open **System Settings → Privacy &
-     Security**, scroll to *Install Mati.command*, click **Open Anyway**, and
+     Security**, scroll to *Instalar Mati.command*, click **Open Anyway**, and
      confirm.
    - **Earlier versions:** hold **Control**, click the file, choose **Open**,
      then **Open** again.
 
 3. **Let it work.** A window shows each step. If your Mac asks to install
-   developer tools, click **Install**; they're free, and Mati needs them. It
+   developer tools, click **Instalar**; they're free, and Mati needs them. It
    never asks for your Mac's password.
 
 4. **Answer two questions.**
@@ -151,20 +155,21 @@ minutes, mostly spent waiting for downloads. No account.
 
 5. **Say hello.** Mati's window opens in your browser.
 
-**Updating:** download Mati again and double-click **Install Mati.command**.
+**Updating:** download Mati again and double-click **Instalar Mati.command**.
 Your memories and settings stay as they are.
 
 ## Using Mati
 
-- **Start it** by opening **Mati** from the Applications folder in your home
+- **Start it** by opening **Mati en español** from the Applications folder in your home
   folder (in Finder: **Go → Home → Applications**). Drag it to the Dock to keep
   it handy.
 - **Type, or hold the space bar and talk.** The first time, your Mac asks if
   Mati may use the microphone.
 - **To stop a reply**, tap the space bar while the message box is empty, or
   just start on your next message.
-- **Closing the window doesn't stop Mati.** Open the Mati app to bring it back.
-- **To stop Mati**, open the app and choose **Stop Mati**. It saves first, which
+- **Closing the window doesn't stop Mati.** Open **Mati en español** to bring it
+  back.
+- **To stop Mati**, open the app and choose **Detener Mati**. It saves first, which
   can take a couple of minutes.
 - **Leave the small llama in your menu bar running.** Mati needs it to talk.
 
@@ -221,10 +226,10 @@ out-think the big chatbots.
 
 ## Uninstalling
 
-1. Open the Mati app and choose **Stop Mati**.
-2. Delete the **Mati** folder in your home folder. This deletes your memories
+1. Open **Mati en español** and choose **Detener Mati**.
+2. Delete the **Mati-es** folder in your home folder. This deletes your memories
    for good. Nothing else has a copy.
-3. Delete the **Mati** app from the Applications folder in your home folder.
+3. Delete the **Mati en español** app from the Applications folder in your home folder.
 
 That leaves a saved key and the free helper app Mati uses.
 [These steps](Mati/README.md#uninstalling) remove them too.

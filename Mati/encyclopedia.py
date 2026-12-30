@@ -48,7 +48,8 @@ from .text import t, tn
 
 NET_TIMEOUT = 8          # it is on localhost; slower than this means broken
 START_TIMEOUT = 25       # a cold ZIM index can take a moment to mount
-DEFAULT_PORT = 8099      # ⚠️ NOT 8756 — that is Mati's own server
+DEFAULT_PORT = 8100      # ⚠️ NOT 8757, Mati's own server, nor 8099, the
+                         # original Mati's encyclopedia: it would be used as ours
 SNIPPET_MAX = 300
 ARTICLE_MAX = 3500       # about a page; the window is the real constraint
 
