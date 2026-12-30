@@ -29,6 +29,8 @@ import re
 import sqlite3
 
 from . import bridge, accents
+from . import spanish as _es
+from .spanish import itself
 
 # What counts as being told a name. Deliberately narrow: a false positive here
 # writes the wrong person onto a memory, which is worse than asking twice.
@@ -72,6 +74,10 @@ def named_in(text):
     onto a memory is the failure this module exists to prevent, so the bar is
     an explicit self-introduction and nothing looser.
     """
+    if _es.on():
+        name = itself.introduced(text)
+        if name:
+            return name
     for pat in _TELLS:
         m = pat.search(text or "")
         if m:

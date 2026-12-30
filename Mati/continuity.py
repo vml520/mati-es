@@ -34,6 +34,8 @@ import re
 import sqlite3
 import time
 from .text import t as _t, tn as _tn
+from . import spanish as _es
+from .spanish import itself
 
 # ⚠️ TWO CONDITIONS, BOTH REQUIRED: this has to be a question ABOUT Mati's
 # memory, not a question that merely contains the word "remember". "Remind me
@@ -103,6 +105,11 @@ def asked(text_in):
     t = (text_in or "").strip()
     if not t:
         return False
+    if _es.on():
+        if itself.not_memory(t):
+            return False
+        if itself.memory(t):
+            return True
     if _NOT_ABOUT_MEMORY.search(t):
         return False
     return bool(_ABOUT_MEMORY.search(t))
@@ -119,6 +126,8 @@ def is_only_question(text_in):
     """
     if not asked(text_in):
         return False
+    if _es.on() and itself.memory(text_in):
+        return itself.only_memory(text_in)
     # ⚠️ ONLY THE PURE CONTINUITY PHRASINGS MAY SUPPRESS THE MODEL. "What do
     # you know about me?" is about memory AND has a real answer the model has
     # to give from the profile — swallowing it would replace "you work on
@@ -248,7 +257,8 @@ def asks_how_many(text_in):
     them would prefix the figure to turns that are about something else
     entirely.
     """
-    return bool(_HOW_MANY.search(text_in or ""))
+    return bool(_es.on() and itself.how_many(text_in)
+                or _HOW_MANY.search(text_in or ""))
 
 
 def count_line(db_path=None, now=None):

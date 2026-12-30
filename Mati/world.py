@@ -37,6 +37,8 @@ from . import bridge
 from . import outbound
 from . import config as C
 from .text import t as _t
+from . import spanish as _es
+from .spanish import outside
 
 SOURCE = "world"
 UA = C.USER_AGENT
@@ -617,6 +619,9 @@ _ASKS_NEWS = (
     "any news", "the news", "what's new", "whats new", "news for me",
     "anything new", "what happened today", "anything happening",
     "headlines", "current events", "what's going on in the world",
+)
+# Heard with the language set to English too.
+_ASKS_NEWS_ES = (
     "qué hay de nuevo", "que hay de nuevo", "las noticias", "alguna noticia",
 )
 
@@ -640,7 +645,11 @@ _NEWS_RE = re.compile(
 
 def asks_about_news(text_in):
     t = (text_in or "").lower()
-    return any(p in t for p in _ASKS_NEWS) or bool(_NEWS_RE.search(t))
+    if _es.on():
+        return (outside.news(text_in) or _es.heard(_ASKS_NEWS, text_in)
+                or bool(_NEWS_RE.search(t)))
+    return (any(p in t for p in _ASKS_NEWS + _ASKS_NEWS_ES)
+            or bool(_NEWS_RE.search(t)))
 
 
 def recent(k=8, topic=None, db_path=None):

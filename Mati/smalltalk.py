@@ -46,6 +46,8 @@ from __future__ import annotations
 import hashlib
 import re
 from .text import t
+from . import spanish as _es
+from .spanish import itself
 
 # Nothing shorter than this is worth interrupting the silence for.
 MIN_MEMORY_WORDS = 6
@@ -174,6 +176,12 @@ def _after_hello(text):
     is a hello *and* an instruction, and answering only the hello drops the
     task on the floor.
     """
+    if _es.on():
+        from . import config as C
+        rest = itself.after_hello(text, C.assistant_name())
+        # "Yo quiero…" is "I want…", and not the English "yo".
+        if rest is not None or re.match(r"yo\b", text, re.I):
+            return rest
     m = _HELLO.match(text)
     if not m:
         return None
@@ -191,9 +199,10 @@ def _register(text):
         return "greeting"
     if rest:
         text = rest          # greeted, then said something. The content wins.
-    if _DOING.match(text):
+    if _DOING.match(text) or _es.on() and itself.doing(text):
         return "doing"
-    if text.endswith("?"):
+    if text.endswith("?") or _es.on() and (
+            "¿" in text or itself.leads_with_asking(text)):
         return "question"
     return "telling"
 
@@ -211,6 +220,9 @@ def _pick(options, seed_text):
 def _greet_back(text):
     """Hello. ⚠️ Echoes the time of day when one was offered — "Good morning"
     answered with "Hey there." is the small incoherence in miniature."""
+    tod = itself.part_of_day(text) if _es.on() else None
+    if tod:
+        return t(f"greet.{tod}") + "."
     m = _HELLO.match(text)
     tod = ((m.group(2) if m else None) or (m.group(1) if m else "")).lower()
     if tod in ("morning", "afternoon", "evening"):

@@ -44,6 +44,8 @@ import sqlite3
 import time
 
 from . import bridge
+from . import spanish as _es
+from .spanish import itself
 
 # Provenance prefixes. The label a memory carries is decided here and travels
 # with it forever, so the kinds are explicit rather than inferred from a path.
@@ -338,6 +340,8 @@ def asks_about_self(text):
     from . import config as C
     t = " ".join((text or "").lower().split())
     name = C.assistant_name().lower()
+    if _es.on() and itself.about(text, name):
+        return True
     return (any(p in t for p in _ASKS_ABOUT_SELF)
             or f"who is {name}" in t or f"what is {name}" in t)
 

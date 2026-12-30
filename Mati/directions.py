@@ -53,6 +53,8 @@ import urllib.request
 
 from . import config as C
 from .text import t as _t
+from . import spanish as _es
+from .spanish import outside
 
 # Transport, as MapKit numbers them.
 MODES = {"driving": 1, "walking": 2, "transit": 4}
@@ -411,13 +413,18 @@ _ASKS = (
     "directions", "how do i get to", "how far is", "how long to get",
     "route to", "drive to", "walk to", "navigate", "take me to",
     "nearest", "near me", "closest", "around here", "nearby",
+)
+# Heard with the language set to English too.
+_ASKS_ES = (
     "cómo llego", "como llego", "qué tan lejos", "que tan lejos", "cerca de mí",
 )
 
 
 def asks_about_directions(text_in):
+    if _es.on():
+        return outside.way(text_in) or _es.heard(_ASKS, text_in)
     t = (text_in or "").lower()
-    return any(p in t for p in _ASKS)
+    return any(p in t for p in _ASKS + _ASKS_ES)
 
 
 def status():

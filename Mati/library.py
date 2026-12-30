@@ -43,6 +43,8 @@ import sqlite3
 
 from . import bridge
 from .text.told import told
+from . import spanish as _es
+from .spanish import shelf
 
 TABLE = "library"
 
@@ -434,10 +436,13 @@ def find(query, db_path=None):
     `search_sources` be scoped to one work instead of the whole store — the
     memory acting as the key to the verbatim lookup.
     """
-    q = (query or "").lower()
+    es = _es.on()
+    # In Spanish a title is found with or without its accents.
+    low = (lambda x: _es.plain(_es.tidy(x))) if es else str.lower
+    q = low(query or "")
     best = None
     for w in catalogue(db_path):
-        t = w["title"].lower()
+        t = low(w["title"])
         if t and t in q:
             if best is None or len(t) > len(best["title"]):
                 best = w
@@ -448,15 +453,17 @@ def find(query, db_path=None):
     # answer is that the question is ambiguous, and guessing is how a passage
     # gets attributed to the wrong work. That failure is the reason this
     # module exists; it must not be reintroduced here for convenience.
-    if re.search(r"\bthe (book|text|document)\b", q):
+    if (re.search(r"\bthe (book|text|document)\b", q)
+            or es and shelf.THE_BOOK.search(q)):
         books = [w for w in catalogue(db_path)
                  if w["status"] in (READ, READING) and w.get("origin")]
         if len(books) == 1:
             return books[0]
     # Failing a title, a distinctive word from one. Two letters is not a work.
     for w in catalogue(db_path):
-        words = [x for x in re.findall(r"[a-z]{4,}", w["title"].lower())
-                 if x not in ("book", "the", "and", "thought")]
+        words = [x for x in re.findall(r"[a-z]{4,}", low(w["title"]))
+                 if x not in ("book", "the", "and", "thought")
+                 and not (es and x in shelf.TITLE_FILLER)]
         if words and all(x in q for x in words[:2]) and len(words) >= 2:
             return w
     return None
@@ -478,6 +485,8 @@ _ASKS_ABOUT_BOOKS = (
 
 
 def asks_about_books(text):
+    if _es.on():
+        return shelf.books(text) or _es.heard(_ASKS_ABOUT_BOOKS, text)
     t = " ".join((text or "").lower().split())
     return any(p in t for p in _ASKS_ABOUT_BOOKS)
 

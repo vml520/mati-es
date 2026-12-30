@@ -36,6 +36,9 @@ markers are ones that rarely appear except when correcting.
 
 import re
 
+from . import spanish as _es
+from .spanish import itself
+
 # Explicit markers only. "Actually" on its own is far too common in ordinary
 # speech to be a signal; it counts only when it opens the turn or follows a
 # negation, which is how people actually correct each other.
@@ -72,6 +75,11 @@ def looks_like_correction(user_text, had_reply=True):
     """
     if not had_reply or not user_text:
         return False
+    if _es.on():
+        # An English "no," is left to the Spanish reader, which knows
+        # "no, gracias" from a correction.
+        return itself.corrects(user_text) or bool(_MARKERS.search(
+            re.sub(r"^\W*no\b\W*", "", user_text, flags=re.I)))
     return bool(_MARKERS.search(user_text))
 
 
@@ -129,6 +137,11 @@ def subject(user_text):
     to research is what it was told, not the fact that it was told off.
     """
     text = " ".join((user_text or "").split())
+    if _es.on():
+        text = itself.claim(text)
+        # "No era en 1910, sino en 1911" keeps its "no": it is the claim.
+        if re.match(r"\W*no\b", text, re.I):
+            return text
     prev = None
     while text != prev:                    # markers stack: "No, that's wrong,"
         prev = text

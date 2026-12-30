@@ -27,6 +27,8 @@ import sys
 import os
 
 from .text.told import told
+from . import spanish as _es
+from .spanish import sums
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -178,6 +180,13 @@ def route(text):
     """Return a `VirtualQC.solve` problem string, or None if this isn't one."""
     if _ANTI.search(text):
         return None
+    if _es.on():
+        if sums.ABOUT.search(_es.plain(_es.tidy(text))):
+            return None
+        said = sums.route(text)
+        if said:
+            n = re.match(r"factor (\d+)$", said)
+            return None if n and int(n[1]) > _MAX_FACTOR_N else said
     for pat, build in _PATTERNS:
         m = pat.search(text)
         if m:

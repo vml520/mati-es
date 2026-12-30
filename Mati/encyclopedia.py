@@ -43,6 +43,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 
 from . import config as C
+from . import spanish as _es
+from .spanish import shelf
 from . import untrusted
 from .text import t, tn
 
@@ -471,6 +473,10 @@ _LOOK_RE = re.compile(
 
 def asks_about_lookup(text_in):
     """Did they ask for a reference? The query, or None."""
+    if _es.on():
+        q = shelf.lookup(text_in)
+        if q:
+            return q
     m = _LOOK_RE.search(" ".join((text_in or "").split()))
     if not m:
         return None
