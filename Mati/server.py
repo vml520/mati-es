@@ -3275,11 +3275,12 @@ class Handler(BaseHTTPRequestHandler):
             # offer voices that are not there.
             try:
                 from . import speech as _sp, natural_voice as _nv
-                ok = _nv.supported()[0]
+                ok = _nv.speaks(C.language()) and _nv.supported()[0]
                 return self._json({"voices": _sp.voices(),
                                    "natural": _nv.voices() if ok else [],
-                                   "natural_state": _nv.state(),
-                                   "natural_said": _nv.describe(),
+                                   "natural_state": (_nv.state() if ok
+                                                     else "unsupported"),
+                                   "natural_said": _sp.about_voices(),
                                    "default": _sp.default_voice()})
             except Exception as e:                           # noqa: BLE001
                 return self._json({"voices": [], "error": str(e)})
@@ -3622,7 +3623,7 @@ class Handler(BaseHTTPRequestHandler):
             name = str((body or {}).get("voice") or "")
             out = {"playing": _sp.sample(name)}
             if name.startswith(_nv.PREFIX):
-                out.update(natural_state=_nv.state(), said=_nv.describe())
+                out.update(natural_state=_nv.state(), said=_sp.about_voices())
             return self._json(out)
         if path == "/voice/add":
             import base64 as _b64
@@ -3657,11 +3658,7 @@ class Handler(BaseHTTPRequestHandler):
             except (_ba.Error, ValueError):
                 return self._json({"error": _t("dictation.not_whole"),
                                    "code": "format"}, 400)
-            # ⚠️ THE LANGUAGE CHOSEN, NOT THE BROWSER'S. A Mac in English would
-            # otherwise write Spanish down as English words.
-            got = _dict.transcribe(
-                audio, "es-MX" if C.language() == "es"
-                else str(body.get("locale") or "en-US"))
+            got = _dict.transcribe(audio, str(body.get("locale") or ""))
             return self._json(got, 200 if "text" in got else 422)
         if path == "/voice/remove":
             from . import natural_voice as _nv, config as _c

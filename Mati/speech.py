@@ -53,11 +53,21 @@ def available():
 # falls back to the system's own voice rather than to silence.
 DEFAULT_VOICE = "Bubbles"
 
+# In Spanish, the Mexican voices macOS has. Paulina comes with the Mac; Juan
+# can be downloaded, and so can better recordings of both.
+SPANISH_FIRST = ("Paulina", "Juan")
+# What macOS adds to the name of a better recording.
+_BETTER = (("premium",), ("enhanced", "mejorada"))
+
 _TABLE = {"at": 0.0, "rows": []}
+
+# ⚠️ A NAME CAN HOLD SPACES AND BRACKETS, "Eddy (Spanish (Mexico))", so the
+# name is everything before the language code.
+_VOICE_LINE = re.compile(r"(\S.*?)\s+([a-z]{2,3})[_-](\w+)\s*#\s*(.*)$")
 
 
 def _voice_table():
-    """[(name, language, demo sentence)] from `say -v ?`, kept for a minute —
+    """[(name, language, region, demo sentence)] from `say -v ?`, kept for a minute —
     the list changes only when someone installs a voice."""
     import time
     if _TABLE["rows"] and time.time() - _TABLE["at"] < 60:
@@ -65,25 +75,56 @@ def _voice_table():
     if not available():
         return []
     try:
+        # ⚠️ UTF-8 SAID OUT LOUD: "Mónica" would otherwise be read in whatever
+        # encoding the app was started with, and one bad byte loses them all.
         out = subprocess.run([_SAY, "-v", "?"], capture_output=True,
-                             text=True, timeout=10).stdout
+                             encoding="utf-8", errors="replace",
+                             timeout=10).stdout
     except Exception:
         return []
     rows = []
     for line in out.splitlines():
-        m = re.match(r"(\S+(?: \S+)?)\s+([a-z]{2})_\S*\s*#\s*(.*)$", line)
+        m = _VOICE_LINE.match(line)
         if m:
-            rows.append((m.group(1), m.group(2), m.group(3).strip()))
+            rows.append((m.group(1), m.group(2), m.group(3),
+                         m.group(4).strip()))
     _TABLE.update(at=time.time(), rows=rows)
     return rows
 
 
-def voices(lang="en"):
-    """The installed voices, names only."""
-    return [n for n, lg, _d in _voice_table() if not lang or lg == lang]
+def _language():
+    from . import config as C
+    return C.language()
+
+
+def _best_first(name):
+    low = name.lower()
+    better = next((i for i, words in enumerate(_BETTER)
+                   if any(w in low for w in words)), len(_BETTER))
+    who = next((i for i, n in enumerate(SPANISH_FIRST)
+                if low.startswith(n.lower())), len(SPANISH_FIRST))
+    return better, who, low
+
+
+def voices(lang=""):
+    """The installed voices, names only: those of Mati's own language, of the
+    one asked for, or with None every one.
+
+    ⚠️ IN SPANISH, THE MEXICAN VOICES, best first. Voices from other countries
+    are listed only on a Mac that has no Mexican one.
+    """
+    if lang == "":
+        lang = _language()
+    rows = [r for r in _voice_table() if not lang or r[1] == lang]
+    if lang == "es":
+        rows = [r for r in rows if r[2] == "MX"] or rows
+        return sorted((r[0] for r in rows), key=_best_first)
+    return [r[0] for r in rows]
 
 
 def _mac_fallback():
+    if _language() == "es":
+        return next(iter(voices("es")), None)
     return DEFAULT_VOICE if DEFAULT_VOICE in voices(lang=None) else None
 
 
@@ -92,19 +133,46 @@ def default_voice():
     # are a download (about 75 MB), made only when the person picks one in
     # Settings; until then Mati speaks with the Mac's own voices.
     from . import natural_voice as NV
-    return NV.DEFAULT_ID if NV.ready() else _mac_fallback()
+    if NV.speaks(_language()) and NV.ready():
+        return NV.DEFAULT_ID
+    return _mac_fallback()
+
+
+def _fits(voice):
+    """Can this voice read Mati's language?
+
+    ⚠️ A CHOICE CAN OUTLIVE ITS LANGUAGE. An English voice reads Spanish as if
+    it were English words, so a voice chosen in the other language is passed
+    over, and is still there if the language is changed back.
+    """
+    from . import natural_voice as NV
+    lang = _language()
+    if str(voice).startswith(NV.PREFIX):
+        return NV.speaks(lang)
+    known = next((r[1] for r in _voice_table() if r[0] == voice), None)
+    # One this Mac no longer has: `say` would be silent, so not in Spanish.
+    return known == lang or (known is None and lang == "en")
+
+
+def about_voices():
+    """The line under the voice in Settings."""
+    from . import natural_voice as NV
+    if NV.speaks(_language()):
+        return NV.describe()
+    return t("voices.mac" if voices() else "voices.mac_none")
 
 
 def voice_name():
-    """The voice Mati speaks with: the person's choice, else the natural
-    default once it is on this Mac, else Bubbles if this Mac has it, else
-    None — which is the system's own voice."""
+    """The voice Mati speaks with: the person's choice, else the default for
+    Mati's language. In Spanish that is the best Mexican voice this Mac has;
+    in English, the natural default once it is on this Mac, else Bubbles if
+    this Mac has it. None is the system's own voice."""
     try:
         from . import config as C
         chosen = C._settings().get("voice_name")
     except Exception:
         chosen = None
-    return chosen or default_voice()
+    return chosen if chosen and _fits(chosen) else default_voice()
 
 
 def _engine():
@@ -142,6 +210,8 @@ def sample(name):
     global _proc
     from . import natural_voice as NV
     if str(name).startswith(NV.PREFIX):
+        if not NV.speaks(_language()):
+            return False
         path = NV.voice_file(name)
         if not path:
             NV.install_async()
@@ -155,7 +225,7 @@ def sample(name):
     row = next((r for r in _voice_table() if r[0] == name), None)
     if row is None:
         return False
-    demo = row[2] or t("speech.demo_mac", name=name)
+    demo = row[3] or t("speech.demo_mac", name=name)
     try:
         stop()
         gen = _duck()
@@ -327,7 +397,7 @@ _BOLD_LINE = re.compile(r"[ \t]*\*\*[^*\n]+\*\*[ \t]*:?[ \t]*$")
 _TABLE_SEP = re.compile(r"[ \t]*\|?(?:[ \t]*:?-{2,}:?[ \t]*\|?)+[ \t]*$")
 
 
-_SENT_END = re.compile(r"[.!?…][\"'”’)\]]*[ \t]+(?=\S)")
+_SENT_END = re.compile(r"[.!?…][\"'”’»)\]]*[ \t]+(?=\S)")
 _LEAD_IN = re.compile(r":[*_]*\s*$")
 _DOC_KINDS = ("list", "table", "fence", "heading")
 
@@ -875,11 +945,8 @@ def say(text, db_path=None):
             drain()
             return _queue_put([(s, None, voice) for s in _sentences(said)])
         stop()
-        cmd = [_SAY]
-        if voice:
-            cmd += ["-v", str(voice)]
         gen = _duck()                  # before the first syllable, not after
-        _proc = subprocess.Popen(cmd + ["--", said],
+        _proc = subprocess.Popen(_say_cmd(voice, said),
                                  stdout=subprocess.DEVNULL,
                                  stderr=subprocess.DEVNULL)
         threading.Thread(target=_watch, args=(_proc, gen),
@@ -897,11 +964,13 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.voices:
         from . import natural_voice as NV
-        print(f"  natural voices — {NV.state()}: {NV.describe()}")
-        for v in NV.voices():
-            print(f"    {v['id']}  ({v['kind']})")
+        if NV.speaks(_language()):
+            print(f"  natural voices — {NV.state()}: {NV.describe()}")
+            for v in NV.voices():
+                print(f"    {v['id']}  ({v['kind']})")
         got = voices()
-        print(f"  {len(got)} English voices on this Mac")
+        print(f"  {len(got)} voices in this language on this Mac; "
+              f"Mati speaks with {voice_name() or 'the system voice'}")
         for v in got:
             print(f"    {v}")
         return 0
