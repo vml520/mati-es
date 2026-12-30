@@ -5,11 +5,11 @@
 	<key>CFBundleExecutable</key>
 	<string>Listening</string>
 	<key>CFBundleIdentifier</key>
-	<string>local.sidekick.listening</string>
+	<string>local.mati-es.listening</string>
 	<key>CFBundleName</key>
-	<string>Listening</string>
+	<string>Dictado de Mati</string>
 	<key>CFBundleDisplayName</key>
-	<string>Listening</string>
+	<string>Dictado de Mati</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -21,6 +21,6 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>10.15</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Turns what you say while holding the space bar into text in the prompt. Recognition runs on this Mac only.</string>
+	<string>Convierte en texto lo que dices mientras mantienes presionada la barra espaciadora. Todo se reconoce en esta Mac.</string>
 </dict>
 </plist>

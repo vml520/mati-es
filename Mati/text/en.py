@@ -631,7 +631,7 @@ TEXT = {
     "app.mic.no_recognizer": "I could not reach the recognizer.",
     "app.mic.nothing": "I did not catch anything. Hold the space bar and talk.",
     "app.mic.recognition_denied":
-        "Speech Recognition is not allowed for Listening. System "
+        "Speech Recognition is not allowed for Dictado de Mati. System "
         "Settings › Privacy & Security › Speech Recognition.",
     "app.mic.not_written": "That was not written down.",
 
@@ -1749,6 +1749,13 @@ TEXT = {
     "voices.missing":
         "Made on this Mac. Choosing one downloads them once, about "
         "{download_mb} MB.",
+    "voices.english_only": "Those voices speak only English.",
+    "voices.mac":
+        "One of this Mac's own; nothing you hear leaves it. To add more: "
+        "System Settings › Accessibility, beside System voice.",
+    "voices.mac_none":
+        "This Mac has no Spanish voice. Download one, such as Paulina, in "
+        "System Settings › Accessibility, beside System voice.",
     "voices.ready": "Made on this Mac; nothing you hear leaves it.",
     "voices.file_large": "a file was larger than it should be",
     "voices.file_sum": "a file did not match its checksum",
@@ -1787,6 +1794,10 @@ TEXT = {
     "dictation.not_signed": "The recognizer could not be signed: {last}",
     "dictation.not_audio": "That was not a recording.",
     "dictation.no_answer": "No answer from the recognizer.",
+    "dictation.no_language":
+        "This Mac cannot recognise English on its own yet. In System Settings"
+        " › Keyboard › Dictation, turn Dictation on and add English under "
+        "Languages.",
     "dictation.stopped": "The recognizer stopped without an answer.",
     "dictation.not_heard": "Not recognised.",
 

@@ -62,6 +62,17 @@ _fetch = {"thread": None, "error": None, "auto_tried": False, "done": 0, "total"
 _support = {}
 
 
+# ⚠️ THE MODEL READS ENGLISH ONLY. Ximena and Leonel are Mexican voices, but
+# with this model they read Spanish as English words. Its maker's Spanish model
+# (gradium/phonon-40m-es) is CC BY-NC 4.0, and each person has to sign in and
+# accept its conditions, so it cannot be downloaded for them.
+LANGUAGE = "en"
+
+
+def speaks(lang):
+    return lang == LANGUAGE
+
+
 def _dir(*parts):
     from . import config as C
     return os.path.join(C.CACHE_DIR, "voice", *parts)
@@ -426,6 +437,9 @@ def finish(proc, out):
 
 
 def add_voice(name, data):
+    from . import config as C
+    if not speaks(C.language()):
+        return False, _t("voices.english_only"), None
     why = check_voice_bytes(data)
     if why:
         return False, why, None

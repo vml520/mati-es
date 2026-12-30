@@ -674,7 +674,7 @@ TEXT = {
         "No alcancé a oír nada. Mantén presionada la barra espaciadora "
         "y habla.",
     "app.mic.recognition_denied":
-        "Listening no tiene permiso para usar el reconocimiento de voz."
+        "Dictado de Mati no tiene permiso para usar el reconocimiento de voz."
         " Configuración del Sistema › Privacidad y seguridad › "
         "Reconocimiento de voz.",
     "app.mic.not_written": "No se pudo escribir lo que dijiste.",
@@ -1855,6 +1855,15 @@ TEXT = {
     "voices.missing":
         "Se generan en esta Mac. Al elegir una se descargan una sola "
         "vez, unos {download_mb} MB.",
+    "voices.english_only": "Esas voces solo hablan inglés.",
+    "voices.mac":
+        "Es una voz de esta Mac; nada de lo que oyes sale de ella. Para "
+        "agregar otras: Configuración del Sistema › Accesibilidad, junto a "
+        "Voz del sistema.",
+    "voices.mac_none":
+        "Esta Mac no tiene ninguna voz en español. Descarga una, como "
+        "Paulina, en Configuración del Sistema › Accesibilidad, junto a Voz "
+        "del sistema.",
     "voices.ready": "Se generan en esta Mac; nada de lo que oyes sale de ella.",
     "voices.file_large": "un archivo era más grande de lo debido",
     "voices.file_sum": "un archivo no coincidió con su suma de verificación",
@@ -1895,6 +1904,10 @@ TEXT = {
     "dictation.not_signed": "No se pudo firmar el reconocedor: {last}",
     "dictation.not_audio": "Eso no era una grabación.",
     "dictation.no_answer": "El reconocedor no contestó.",
+    "dictation.no_language":
+        "Esta Mac todavía no reconoce el español por su cuenta. En "
+        "Configuración del Sistema › Teclado › Dictado, activa Dictado y "
+        "agrega Español (México) en Idiomas.",
     "dictation.stopped": "El reconocedor se detuvo sin contestar.",
     "dictation.not_heard": "No se reconoció lo que dijiste.",
 

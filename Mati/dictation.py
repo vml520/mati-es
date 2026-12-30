@@ -15,13 +15,19 @@ from .text import t as _t
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC_DIR = os.path.join(HERE, "hearing")
 SOURCES = ("Listening.swift", "Info.plist")
-APP = os.path.abspath(os.path.join(C.CACHE_DIR, "Listening.app"))
+# ⚠️ THE FOLDER'S NAME IS WHAT A PERSON READS in Privacy & Security, and it and
+# the identifier in Info.plist are not the original Mati's: two apps with one
+# identifier would share, and take from each other, the permission to listen.
+APP = os.path.abspath(os.path.join(C.CACHE_DIR, "Dictado de Mati.app"))
 EXE = os.path.join(APP, "Contents", "MacOS", "Listening")
 
 MAX_BYTES = 8 * 1024 * 1024
 WAIT_S = 150
 
 _LOCALE = re.compile(r"[a-z]{2,3}(?:[-_][A-Z]{2})?")
+# Tried in this order. ⚠️ A MAC RECOGNISES ONLY THE LANGUAGES IT HAS, and one
+# set up in the United States may have es-US and not es-MX.
+SPANISH = ("es-MX", "es-US", "es-419", "es-ES")
 _build_lock = threading.Lock()
 _one_at_a_time = threading.Lock()
 
@@ -96,15 +102,28 @@ def kind_of(audio):
     return None
 
 
-def transcribe(audio, locale="en-US"):
+def locales(browser=""):
+    """The languages to listen for, best first.
+
+    ⚠️ MATI'S OWN LANGUAGE, NOT THE BROWSER'S. A Mac in English would otherwise
+    write Spanish down as English words. In English the browser still says
+    which English.
+    """
+    if C.language() == "es":
+        return list(SPANISH)
+    if (isinstance(browser, str) and _LOCALE.fullmatch(browser)
+            and re.split("[-_]", browser)[0] == "en"):
+        return list(dict.fromkeys((browser, "en-US")))
+    return ["en-US"]
+
+
+def transcribe(audio, browser=""):
     ext = kind_of(audio)
     if ext is None:
         return {"error": _t("dictation.not_audio"), "code": "format"}
     if len(audio) > MAX_BYTES:
         return {"error": _t("dictation.too_long"),
                 "code": "long"}
-    locale = locale if isinstance(locale, str) and _LOCALE.fullmatch(locale) \
-        else "en-US"
     ok, said = build()
     if not ok:
         return {"error": said, "code": "build"}
@@ -117,7 +136,8 @@ def transcribe(audio, locale="en-US"):
                 f.write(audio)
             try:
                 subprocess.run(["open", "-W", "-g", "-n", "-a", APP,
-                                "--args", wav, heard, locale],
+                                "--args", wav, heard,
+                                ",".join(locales(browser))],
                                capture_output=True, timeout=WAIT_S)
             except subprocess.TimeoutExpired:
                 return {"error": _t("dictation.no_answer"),
@@ -132,5 +152,10 @@ def transcribe(audio, locale="en-US"):
             shutil.rmtree(work, ignore_errors=True)
     if "text" in got:
         return {"text": " ".join(str(got["text"]).split())}
+    code = str(got.get("code") or "recognizer")
+    # The recognizer's own words are English; these two have ours.
+    ours = {"locale": "dictation.no_language", "timeout": "dictation.no_answer"}
+    if code in ours:
+        return {"error": _t(ours[code]), "code": code}
     return {"error": str(got.get("error") or _t("dictation.not_heard")),
-            "code": str(got.get("code") or "recognizer")}
+            "code": code}
