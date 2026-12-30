@@ -34,6 +34,7 @@ import sys
 import threading
 
 from . import config as C
+from .text import t
 
 
 # ── The default: Ollama-centred, what Mati was tuned on ──────────────────────
@@ -90,19 +91,12 @@ PROFILES = []
 
 _QWEN25 = re.compile(r"qwen[-_ ]?2\.5", re.I)
 
+# What each is called and says is `licence.<id>` in `Mati/text/`.
 LICENCES = [
     {"id": "qwen-research",
-     "size": re.compile(r"(?<![\d.])3b\b", re.I),
-     "name": "Qwen Research Licence",
-     "text": ("This model is licensed by Alibaba Cloud under the Qwen Research "
-              "Licence: for non-commercial purposes only. Using it for "
-              "anything commercial needs a separate licence from them.")},
+     "size": re.compile(r"(?<![\d.])3b\b", re.I)},
     {"id": "qwen",
-     "size": re.compile(r"(?<![\d.])72b\b", re.I),
-     "name": "Qwen Licence",
-     "text": ("This model is licensed by Alibaba Cloud under the Qwen "
-              "Licence, which is not an open-source licence and has its own "
-              "terms of use.")},
+     "size": re.compile(r"(?<![\d.])72b\b", re.I)},
 ]
 
 
@@ -113,8 +107,9 @@ def licence_for(model):
         return None
     for lic in LICENCES:
         if lic["size"].search(name):
-            return {"id": lic["id"], "name": lic["name"], "model": name,
-                    "text": lic["text"],
+            return {"id": lic["id"], "name": t(f"licence.{lic['id']}.name"),
+                    "model": name,
+                    "text": t(f"licence.{lic['id']}.text"),
                     "read": f"ollama show {name} --license"}
     return None
 
@@ -154,9 +149,7 @@ def require_agreed(model):
     lic = licence_for(model)
     from . import llm
     raise llm.LicenceNotAgreed(
-        f"Before I use {model}, its licence has to be agreed to: "
-        f"{lic['name']}. Choose it again with the arrow beside its name, or "
-        f"read it with `{lic['read']}`.")
+        t("licence.ask", model=model, name=lic['name'], read=lic['read']))
 
 
 # ── What applies to a model ──────────────────────────────────────────────────

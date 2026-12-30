@@ -642,6 +642,297 @@ TEXT = {
     "app.unlock.wrong": "That passphrase did not open them.",
     "app.unlock.still":
         "Still locked. Try again, or type the recovery passphrase.",
+
+    # ══ the vault, the machine and the models ═══════════════════════════════════
+
+    # the vault, `python3 -m Mati.vault`
+    "vault.none": "no vault — run: python3 -m Mati.vault --setup",
+    "vault.passphrase_only":
+        "this vault is passphrase-only — there is no key in the "
+        "keychain by design. Unlock with:\n"
+        "         python3 -m Mati.vault --unlock",
+    "vault.touch_id_failed":
+        "Touch ID declined or unavailable. Unlock with the recovery "
+        "passphrase instead.",
+    "vault.keychain_lost":
+        "the keychain no longer holds Mati's key. Use the recovery "
+        "passphrase: python3 -m Mati.vault --unlock",
+    "vault.wrong_key": "that key does not open this vault",
+    "vault.unlocked": "  [vault] unlocked",
+    "vault.not_adopted":
+        "  [vault] this Mac's keychain does not hold the key — Mati "
+        "cannot open itself here until you run:\n"
+        "         python3 -m Mati.vault --adopt",
+    "vault.kit_beside":
+        "refusing to write the key into {guard} — it sits beside the "
+        "vault it opens. Choose a path on a drive you remove, or in a "
+        "password manager.",
+    "vault.kit_warning":
+        "This file IS Mati's vault. Anyone holding it can read every "
+        "memory. Keep it off the machine Mati runs on. To use it: "
+        "python3 -m Mati.vault --restore-kit <this file>",
+    "vault.not_a_kit": "{src} is not an Mati recovery kit",
+    "vault.kit_nothing": "there is no vault here for this kit to open",
+    "vault.kit_other":
+        "this kit does not open THIS vault — it is probably from "
+        "another install. Nothing was changed.",
+    "vault.adopt_locked": "unlock first — there is no key to adopt",
+    "vault.adopt_failed":
+        "the key was written to the keychain but does not open the "
+        "vault — nothing has changed. Check `security "
+        "find-generic-password -s {keychain_service} -a "
+        "{keychain_account}`",
+    "vault.locked": "Mati's memories are locked",
+    "vault.exists":
+        "a vault already exists — --force replaces it, which makes "
+        "every existing memory unreadable",
+    "vault.sealed_table": "  [vault] sealed {done} of {count} in {table}.{col}",
+    "vault.sealed_notes":
+        "  [vault] encrypted {done} of {count} bodies ({count2} already were)",
+    "vault.help.about": "Mati's memory vault",
+    "vault.help.force": "with --setup: replace the key, losing every memory",
+    "vault.help.unlock": "open the vault, and the Mati that is running",
+    "vault.help.export": "write decrypted memories to a file you choose",
+    "vault.help.kit":
+        "write the key to a file you keep ELSEWHERE — the only thing "
+        "that survives losing both the keychain and the passphrase",
+    "vault.help.restore":
+        "open this vault with a recovery kit and put the key back in "
+        "the keychain",
+    "vault.help.adopt":
+        "after carrying Mati here: teach THIS Mac's keychain the key, "
+        "so Touch ID works again",
+    "vault.kit.none": "  there is no vault here to make a kit for",
+    "vault.touch_id.kit": "write a recovery kit",
+    "vault.kit.locked": "  the vault must be open to copy its key: {e}",
+    "vault.kit.written":
+        "\n"
+        "  written: {dest}  (mode 0600)\n\n"
+        "  ⚠️ THIS FILE IS THE VAULT. Anyone holding it reads every\n"
+        "  memory — no passphrase, no Touch ID. It is worth having only\n"
+        "  if it lives somewhere this machine is not: a drive you\n"
+        "  remove, a password manager, paper in a drawer.\n\n"
+        "  Move it off this machine now, then delete the copy here.\n\n"
+        "  To use it later:  python3 -m Mati.vault --restore-kit <path>",
+    "vault.kit.opened": "  the kit opened this vault",
+    "vault.kit.not_saved":
+        "  opened, but the keychain was not updated: {e}\n"
+        "  the memories are readable in this process; Touch ID is not "
+        "fixed",
+    "vault.kit.adopted": "  adopted — Touch ID works again on this Mac",
+    "vault.adopt.already": "  this Mac's keychain already holds the key",
+    "vault.adopt.intro":
+        "  Mati was carried here, so Touch ID has nothing to unlock "
+        "with yet.\n"
+        "  Enter the recovery passphrase to teach this Mac the key.\n",
+    "vault.adopt.wrong": "\n  that passphrase did not open the vault: {e}",
+    "vault.adopt.not_saved":
+        "\n  unlocked, but the keychain was not updated: {e}",
+    "vault.adopt.done":
+        "  adopted — Touch ID will work on this Mac from now on",
+    "vault.status.opens": "  opens with   : ",
+    "vault.status.touch_id": "the keychain, after a fingerprint",
+    "vault.status.keychain": "the keychain, by itself when Mati starts",
+    "vault.status.passphrase": "the passphrase, typed each time Mati starts",
+    "vault.status.key_none": "  keychain key : none, by design",
+    "vault.status.carried": "  <- carried here? run --adopt",
+    "vault.status.memories": "  memories     : {enc}/{count} encrypted",
+    "vault.status.tightened": "  tightened    : {name} {was} -> 0o600",
+    "vault.setup.done":
+        "  Mati's memories are now encrypted.\n\n"
+        "  RECOVERY PASSPHRASE — write this down now:\n\n"
+        "      {phrase}\n",
+    "vault.unlock.none": "  there is no vault here to unlock",
+    "vault.unlock.phrase": "recovery passphrase",
+    "vault.unlock.phrase_or_return":
+        "recovery passphrase (or just return, to have Mati open its own key)",
+    "vault.unlock.wrong": "  that passphrase did not open the vault: {e}",
+    "vault.unlock.only_phrase": "  this vault opens only with its passphrase",
+    "vault.unlock.other":
+        "  a Mati is running on port {server_port}, but it is a "
+        "different install — nothing was sent to it",
+    "vault.touch_id.export": "export Mati's memories in the clear",
+    "vault.exported":
+        "  {count} memories written to {export} IN THE CLEAR (mode 0600)",
+    "vault.touch_id.unlock": "unlock Mati's memories",
+    "vault.status.on": "  vault        : set up",
+    "vault.status.off": "  vault        : not set up",
+    "vault.status.biometrics_on": "  biometrics   : available",
+    "vault.status.biometrics_off": "  biometrics   : no",
+    "vault.status.key_present": "  keychain key : present",
+    "vault.status.key_absent": "  keychain key : absent",
+    "vault.setup.warning_touch_id":
+        "  Touch ID unlocks Mati day to day. This passphrase is the\n"
+        "  ONLY way back if the keychain is lost — a wiped Mac or a new\n"
+        "  machine. It is not stored anywhere you can read it again,\n"
+        "  and nothing can recover it.",
+    "vault.setup.warning_keychain":
+        "  Mati opens its own key from your keychain when it starts. "
+        "This passphrase is the\n"
+        "  ONLY way back if the keychain is lost — a wiped Mac or a new\n"
+        "  machine. It is not stored anywhere you can read it again,\n"
+        "  and nothing can recover it.",
+    "vault.unlock.not_running":
+        "  no Mati is running on port {port} — start it, then run this again",
+    "vault.unlock.right_not_running":
+        "  the passphrase is right, but no Mati is running on port "
+        "{port} — start it, then run this again",
+    "vault.unlock.already": "  Mati is unlocked — it already was",
+    "vault.unlock.done": "  Mati is unlocked and can read its memories now",
+    "vault.unlock.failed": "  Mati stayed locked: {error}",
+    "vault.unlock.no_reason": "no reason given",
+    "vault.adopt.ask": "  passphrase: ",
+
+    # whether this Mac can run Mati
+    "machine.not_mac": "Mati runs on macOS only. This is {system}.",
+    "machine.no_ollama":
+        "Ollama is not reachable. Install it from https://ollama.com, "
+        "then: ollama pull llama3.2:3b",
+    "machine.no_model":
+        "Ollama is running but no model is pulled. Try: ollama pull "
+        "llama3.2:3b",
+    "machine.no_space":
+        "{disk_needed_gb} GB of free space is needed; {disk_gb} GB is free.",
+    "machine.little_memory":
+        "{ram} GB of memory is below the {ram_floor_gb:.0f} GB floor. A"
+        " 1B model is the realistic choice here, and replies will still"
+        " be slow.",
+    "machine.intel":
+        "On an Intel Mac a 3B model takes roughly 55-102 seconds to "
+        "finish a reply. That is normal here, not a fault.",
+    "machine.title": "\n  This machine\n",
+    "machine.ok": "\n  Mati will run here.\n",
+    "machine.chip": "  {chip}, {ram} memory, {disk} GB free",
+    "machine.chip_only": "  {chip}, {ram} memory, ?",
+    "machine.ollama_on": "  Ollama reachable",
+    "machine.ollama_off": "  Ollama NOT reachable",
+    "machine.models": ", {count} model(s): {names}",
+    "machine.avatar": "  avatar default: {avatar}",
+    "machine.avatar.on": "on",
+    "machine.avatar.still": "still",
+    "machine.avatar.off": "off",
+
+    # when something else is using the field
+    "busy.other":
+        "{holder} (pid {pid}) is holding the field, so {tool} cannot "
+        "open.\n"
+        "  Two processes writing θ₀ would overwrite each other.\n"
+        "  Close it, or re-run with --force if you know it is gone.",
+    "busy.mati":
+        "Mati is awake and holding the field, so {tool} cannot open.\n"
+        "  Two processes writing θ₀ would overwrite each other.\n"
+        "  Hand it over:  curl -X POST localhost:{server_port}/release\n"
+        "    (with the terminal switched on in the app)\n"
+        "  Or stop it, or re-run with --force if you know it is idle.",
+    "busy.something": "something",
+    "busy.refused": "[refused] {error}",
+
+    # reaching the model
+    "llm.ollama_down":
+        "Can't reach Ollama at {url} ({reason}).\n"
+        "  Start it:   ollama serve\n"
+        "  Pull model: ollama pull {model}",
+    "llm.ollama_silent": "Can't reach Ollama at {url}: {reason}",
+    "llm.ollama_unreachable": "Ollama not reachable at {url} ({reason})",
+    "llm.not_web": "'{url}' is not an http or https address",
+    "llm.not_encrypted":
+        "that address is plain http on the internet, and the key would "
+        "travel unencrypted — use https",
+    "llm.key_refused": "the key was refused",
+    "llm.key_not_allowed": "the key may not use this model",
+    "llm.not_found": "no such model or address",
+    "llm.limited":
+        "the service is rate-limiting or the account is out of credit",
+    "llm.service_down": "Can't reach {label} at {url} ({reason})",
+    "llm.service_unreachable": "{label} not reachable at {url} ({reason})",
+    "llm.claude_no_key": "the Claude connection has no key yet",
+    "llm.claude_down": "Can't reach {label} ({reason})",
+    "llm.declined": "the model declined to answer",
+    "llm.claude_unreachable": "{label} not reachable ({reason})",
+    "llm.via_remote": "{model} via {label} (remote)",
+    "llm.not_pulled":
+        "model '{model}' not pulled. Have: {names}. Run: ollama pull {model}",
+    "llm.no_models": "none",
+    "llm.ready": "{model} ready",
+    "llm.via_network": "{model} via {label} (on this network)",
+
+    # moving a model to the Trash
+    "trash.refused": "the Trash refused it",
+    "trash.not_a_name": "That is not a model name.",
+    "trash.not_here": "{name} is not in Ollama on this Mac.",
+    "trash.no_list": "{name}'s list of files could not be read.",
+    "trash.in_use":
+        "{name} is the model in use. Choose another model first, then "
+        "move this one to the Trash.",
+    "trash.folder": "{replace} (Ollama model)",
+    "trash.unfinished":
+        "An earlier move of this model did not finish; its files are in"
+        " {folder}.",
+    "trash.note":
+        "{name}, an Ollama model, moved to the Trash.\n\n"
+        "To put it back, move the contents of this folder's blobs "
+        "folder into\n"
+        "  {list}\n"
+        "and its manifest into\n"
+        "  {manifest}\n\n"
+        "Or download it again: ollama pull {name}\n",
+    "trash.stuck":
+        "{name} could not be moved to the Trash ({e}), and some of its "
+        "files could not be put back; they are in {folder}.",
+    "trash.failed": "{name} could not be moved to the Trash: {e}",
+    "trash.done":
+        "Moved {name} to the Trash ({gb:.1f} GB). The space comes back "
+        "when you empty the Trash.",
+
+    # licences a model asks for
+    "licence.ask":
+        "Before I use {model}, its licence has to be agreed to: {name}."
+        " Choose it again with the arrow beside its name, or read it "
+        "with `{read}`.",
+    "licence.qwen-research.name": "Qwen Research Licence",
+    "licence.qwen-research.text":
+        "This model is licensed by Alibaba Cloud under the Qwen "
+        "Research Licence: for non-commercial purposes only. Using it "
+        "for anything commercial needs a separate licence from them.",
+    "licence.qwen.name": "Qwen Licence",
+    "licence.qwen.text":
+        "This model is licensed by Alibaba Cloud under the Qwen "
+        "Licence, which is not an open-source licence and has its own "
+        "terms of use.",
+
+    # keys for other services
+    "keys.no_connection": "There is no model connection called '{s}'.",
+    "keys.model": "the model {model} ({label})",
+    "keys.model.where": "the service's own account page",
+    "keys.model.cost": "billed by the service, per use — their prices",
+    "keys.model.field": "API key",
+    "keys.unknown": "I don't use a service called '{service}'. I know: {list}.",
+    "keys.no_vault":
+        "the vault is not set up, and a key must not be written in the "
+        "clear — run `python3 -m Mati.vault setup` first",
+    "keys.touch_id.store": "store your {service} key",
+    "keys.locked": "the {s} key is stored, but the vault is locked",
+    "keys.needed":
+        "{what} needs a {field} from {where} ({cost}). Nothing is "
+        "shipped with Mati — add yours with `/key set {service} "
+        "<value>`.",
+    "keys.none_shipped":
+        "Mati ships no keys; every key-gated feature is off until the "
+        "person adds their own",
+    "keys.free_tier": "free tier",
+    "keys.ebay.what": "eBay listings, including ones filtered to near you",
+    "keys.ebay.where": "developer.ebay.com — free developer account",
+    "keys.ebay.field": "App ID (Client ID)",
+    "keys.foursquare.what": "places with richer detail than OpenStreetMap",
+    "keys.foursquare.where": "location.foursquare.com/developer",
+    "keys.foursquare.field": "API Key",
+    "keys.refused.yelp":
+        "Yelp Fusion has no free tier — $299/month minimum since 2024. "
+        "Mati uses OpenStreetMap for places instead, which has no "
+        "ratings, so it lists what is NEAR rather than what is best.",
+    "keys.refused.google":
+        "Google Places bills per request with a card on file. "
+        "OpenStreetMap covers the same ground for free.",
 }
 
 ANSWERS = {

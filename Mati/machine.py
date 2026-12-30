@@ -26,6 +26,7 @@ import platform
 import shutil
 import subprocess
 import sys
+from .text import t
 
 # ⚠️ 8 GB IS THE FLOOR, NOT A SUGGESTION — it is the number the README and the
 # release plan both commit to. Below it Mati runs; it just runs badly, and
@@ -146,17 +147,14 @@ def blockers(p=None):
     p = p or profile()
     out = []
     if not p["macos"]:
-        out.append("Mati runs on macOS only. This is "
-                   f"{platform.system()}.")
+        out.append(t("machine.not_mac", system=platform.system()))
     if not p["ollama"]:
-        out.append("Ollama is not reachable. Install it from "
-                   "https://ollama.com, then: ollama pull llama3.2:3b")
+        out.append(t("machine.no_ollama"))
     elif not p["models"]:
-        out.append("Ollama is running but no model is pulled. Try: "
-                   "ollama pull llama3.2:3b")
+        out.append(t("machine.no_model"))
     if p["disk_gb"] is not None and p["disk_gb"] < DISK_NEEDED_GB:
-        out.append(f"{DISK_NEEDED_GB} GB of free space is needed; "
-                   f"{p['disk_gb']} GB is free.")
+        out.append(t("machine.no_space", disk_needed_gb=DISK_NEEDED_GB,
+                     disk_gb=p['disk_gb']))
     return out
 
 
@@ -166,14 +164,12 @@ def warnings(p=None):
     out = []
     ram = p.get("ram_gb")
     if ram is not None and ram < RAM_FLOOR_GB:
-        out.append(f"{ram} GB of memory is below the {RAM_FLOOR_GB:.0f} GB "
-                   "floor. A 1B model is the realistic choice here, and "
-                   "replies will still be slow.")
+        out.append(t("machine.little_memory", ram=ram,
+                     ram_floor_gb=RAM_FLOOR_GB))
     elif ram is not None and not p["arm"]:
         # ⚠️ THE MEASURED NUMBER, not a hedge — the honest-latency moment:
         # a slow machine is told how slow, before it is used.
-        out.append("On an Intel Mac a 3B model takes roughly 55-102 seconds "
-                   "to finish a reply. That is normal here, not a fault.")
+        out.append(t("machine.intel"))
     return out
 
 
@@ -181,15 +177,16 @@ def describe(p=None):
     p = p or profile()
     chip = "Apple silicon" if p["arm"] else "Intel"
     ram = f"{p['ram_gb']} GB" if p["ram_gb"] else "? GB"
-    disk = f"{p['disk_gb']} GB free" if p["disk_gb"] is not None else "?"
     lines = [
-        f"  {chip}, {ram} memory, {disk}",
+        t("machine.chip", chip=chip, ram=ram, disk=p["disk_gb"])
+        if p["disk_gb"] is not None
+        else t("machine.chip_only", chip=chip, ram=ram),
         f"  {p['cpu']}",
         f"  macOS {p['release'] or '?'}",
-        f"  Ollama {'reachable' if p['ollama'] else 'NOT reachable'}"
-        + (f", {len(p['models'])} model(s): {', '.join(p['models'][:4])}"
-           if p["models"] else ""),
-        f"  avatar default: {avatar_default(p)}",
+        t("machine.ollama_on" if p["ollama"] else "machine.ollama_off")
+        + (t("machine.models", count=len(p["models"]),
+             names=", ".join(p["models"][:4])) if p["models"] else ""),
+        t("machine.avatar", avatar=t(f"machine.avatar.{avatar_default(p)}")),
     ]
     return "\n".join(lines)
 
@@ -205,14 +202,14 @@ def main(argv=None):
                           "blockers": blockers(p), "warnings": warnings(p)},
                          indent=2))
         return 0
-    print("\n  This machine\n")
+    print(t("machine.title"))
     print(describe(p))
     for b in blockers(p):
         print(f"\n  ⚠️ {b}")
     for w in warnings(p):
         print(f"\n  {w}")
     if not blockers(p):
-        print("\n  Mati will run here.\n")
+        print(t("machine.ok"))
         return 0
     print()
     return 1

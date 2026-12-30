@@ -34,6 +34,7 @@ import json
 import os
 
 from . import config as C
+from .text import t
 
 PATH = os.path.join(C.CACHE_DIR, "mati_credentials.json")
 
@@ -48,18 +49,20 @@ class Unknown(KeyError):
 #
 # `cost` is stated because the standing constraint is NO PAID APIs, and a
 # free tier that quietly became paid is exactly how Yelp caught people out.
+#
+# The values are names of lines in `Mati/text/`; `about` turns them into words.
 SERVICES = {
     "ebay": {
-        "what": "eBay listings, including ones filtered to near you",
-        "where": "developer.ebay.com — free developer account",
-        "cost": "free tier",
-        "field": "App ID (Client ID)",
+        "what": "keys.ebay.what",
+        "where": "keys.ebay.where",
+        "cost": "keys.free_tier",
+        "field": "keys.ebay.field",
     },
     "foursquare": {
-        "what": "places with richer detail than OpenStreetMap",
-        "where": "location.foursquare.com/developer",
-        "cost": "free tier",
-        "field": "API Key",
+        "what": "keys.foursquare.what",
+        "where": "keys.foursquare.where",
+        "cost": "keys.free_tier",
+        "field": "keys.foursquare.field",
     },
 }
 
@@ -67,11 +70,8 @@ SERVICES = {
 # will ask for these, and "I don't know that service" is a worse answer than
 # saying why it is not offered.
 REFUSED = {
-    "yelp": "Yelp Fusion has no free tier — $299/month minimum since 2024. "
-            "Mati uses OpenStreetMap for places instead, which has no "
-            "ratings, so it lists what is NEAR rather than what is best.",
-    "google": "Google Places bills per request with a card on file. "
-              "OpenStreetMap covers the same ground for free.",
+    "yelp": "keys.refused.yelp",
+    "google": "keys.refused.google",
 }
 
 
@@ -93,19 +93,18 @@ def about(service):
     if s.startswith(MODEL_PREFIX):
         c = C.connection(s[len(MODEL_PREFIX):])
         if not c:
-            raise Unknown(f"There is no model connection called "
-                          f"'{s[len(MODEL_PREFIX):]}'.")
-        return {"service": s, "what": f"the model {c['model']} "
-                f"({c.get('label') or c['kind']})",
-                "where": "the service's own account page",
-                "cost": "billed by the service, per use — their prices",
-                "field": "API key"}
+            raise Unknown(t("keys.no_connection", s=s[len(MODEL_PREFIX):]))
+        return {"service": s, "what": t("keys.model", model=c['model'],
+                                        label=c.get('label') or c['kind']),
+                "where": t("keys.model.where"),
+                "cost": t("keys.model.cost"),
+                "field": t("keys.model.field")}
     if s in REFUSED:
-        raise Unknown(REFUSED[s])
+        raise Unknown(t(REFUSED[s]))
     if s not in SERVICES:
-        raise Unknown(f"I don't use a service called '{service}'. "
-                      f"I know: {', '.join(known())}.")
-    return dict(SERVICES[s], service=s)
+        raise Unknown(t("keys.unknown", service=service,
+                        list=', '.join(known())))
+    return dict({k: t(line) for k, line in SERVICES[s].items()}, service=s)
 
 
 def _read():
@@ -152,10 +151,9 @@ def set_key(service, value):
     # right for note bodies and WRONG for a credential. Refuse instead.
     if not vault.is_set_up():
         raise vault.VaultError(
-            "the vault is not set up, and a key must not be written in the "
-            "clear — run `python3 -m Mati.vault setup` first")
+            t("keys.no_vault"))
     if not vault.unlocked():
-        vault.unlock(reason=f"store your {info['service']} key")
+        vault.unlock(reason=t("keys.touch_id.store", service=info['service']))
     doc[info["service"]] = vault.seal(value)
     _write(doc)
     return info["service"]
@@ -174,7 +172,7 @@ def get(service):
     if stored is None:
         return None
     if not vault.unlocked():
-        raise vault.Locked(f"the {s} key is stored, but the vault is locked")
+        raise vault.Locked(t("keys.locked", s=s))
     return vault.open_body(stored)
 
 
@@ -195,9 +193,8 @@ def needed(service):
         i = about(service)
     except Unknown as e:
         return str(e)
-    return (f"{i['what'].capitalize()} needs a {i['field']} from "
-            f"{i['where']} ({i['cost']}). Nothing is shipped with Mati — "
-            f"add yours with `/key set {i['service']} <value>`.")
+    return (t("keys.needed", what=i['what'].capitalize(), field=i['field'],
+              where=i['where'], cost=i['cost'], service=i['service']))
 
 
 def status():
@@ -207,6 +204,5 @@ def status():
         "available": [s for s in known() if s not in have_keys],
         "refused": sorted(REFUSED),
         "path": PATH,
-        "note": "Mati ships no keys; every key-gated feature is off until "
-                "the person adds their own",
+        "note": t("keys.none_shipped"),
     }
