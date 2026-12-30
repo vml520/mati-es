@@ -231,7 +231,7 @@ in.
 - **The message box** at the bottom. Type, then press Return or click the
   arrow — or hold the space bar and talk, and let go to see your words in the
   box. The first time, your browser asks to use the microphone and macOS asks
-  to allow speech recognition. Recognition runs on this Mac only.
+  to allow speech recognition for *Dictado de Mati*. Recognition runs on this Mac only.
 - **To stop a reply**, tap the space bar while the message box is empty, or
   just start on your next message. Mati stops writing and stops talking, and
   remembers how far it got.
@@ -265,8 +265,8 @@ the pointer is over the window; hold it over one to see its name.
 | **Notify me when Mati answers** | a notification when an answer arrives while you are looking at another window. |
 | **How much Mati says** | *Brief* (fastest, about 22 seconds), *Normal* (about 32) or *Thorough* (slowest). Shorter answers arrive sooner. |
 | **Speak answers aloud** | Mati reads its answers out loud. Lists, tables and code stay on the screen; when a reply is only one of those, Mati says what is there instead. |
-| **Speaking pace**, **Voice** | how fast, and which voice: one of your Mac's own, or a natural voice, Ximena or Leonel, on macOS 15 or later. A natural voice is downloaded once, when you pick it (about 75 MB); until then Mati speaks with your Mac's voices. |
-| **Add a voice** | a natural voice of your own, from a `.safetensors` voice file on this Mac. **Remove** deletes only the copy Mati keeps. |
+| **Speaking pace**, **Voice** | how fast, and which voice. In Spanish, Mati uses your Mac's own Mexican voices: Paulina, or a better recording if you have one. Add more in System Settings → Accessibility, beside *System voice*. In English there are also two natural voices, Ximena and Leonel, on macOS 15 or later. A natural voice is downloaded once, when you pick it (about 75 MB); until then Mati speaks with your Mac's voices. |
+| **Add a voice** | only when Mati is in English: a natural voice of your own, from a `.safetensors` voice file on this Mac. **Remove** deletes only the copy Mati keeps. |
 | **Media folders** | folders of your own films, music and recordings. Mati reads them when you ask and copies nothing. With no folders, **Samples** offers a Popeye cartoon and Mozart's Symphony No. 40 (about 885 MB, from the Internet Archive). |
 | **Name** | what Mati calls itself — anything you like. |
 | **Country** | where you live. Sets the crisis line, the units, and which services are on: store deals are for the United States only. |
@@ -363,7 +363,7 @@ Mati ships neither.
 | a podcast | `gpodder.net` | the search words |
 | something to read or watch | `archive.org` | the search words |
 | local deals, in the United States | `backflipp.wishabi.com` | a postal code and what you are shopping for |
-| a natural voice, when you pick one | `github.com`, `huggingface.co` | nothing but the request: a one-time download of pinned, checksummed files |
+| a natural voice, when you pick one (only when Mati is in English) | `github.com`, `huggingface.co` | nothing but the request: a one-time download of pinned, checksummed files |
 | the media samples, when you click **Get** | `archive.org` | nothing but the request: a one-time download |
 
 Every one of those carries the same fixed header — `Mati/0.1 (personal
