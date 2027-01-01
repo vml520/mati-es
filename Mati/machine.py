@@ -9,7 +9,7 @@ rather than discovered halfway through. A 4 GB Mac should be told, not left to
 find out by being slow.
 
 ⚠️ AND IT CHOOSES THE AVATAR DEFAULT. The avatar is set by the machine's specs,
-and off on the slowest. The animation is a React component rendering every
+and off on the slowest. The animation plays video and draws every
 frame beside a 3B model and a phase field — on 8 GB that is real contention,
 so the default is derived here rather than fixed.
 

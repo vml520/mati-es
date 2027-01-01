@@ -191,6 +191,7 @@ y abre **Configuración**:
 | **Qué tanto dice Mati** | *Breve*, *Normal* o *A detalle*. Las respuestas cortas llegan antes. |
 | **Avisarme cuando Mati conteste** | Te avisa que ya contestó mientras haces otra cosa. |
 | **Avatar** | La cara de Mati, un ajolote: animado, en imagen fija o apagado. |
+| **Color** | Morado, negro, rosa, rojo, jade, dorado o azul. |
 
 En **Biblioteca** le das a Mati algo para leer: pega el texto o elige un archivo
 de texto.

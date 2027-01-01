@@ -41,17 +41,11 @@ NumPy                 BSD 3-Clause    https://numpy.org
 tiktoken              MIT             https://github.com/openai/tiktoken
 GPT-2 tokenizer files Modified MIT    https://github.com/openai/gpt-2
 Ollama (external)     MIT             https://ollama.com
-React 18.3.1          MIT            https://react.dev
-React DOM 18.3.1      MIT            https://react.dev
 
 GPT-2's two tokenizer vocabulary files ship in `Mati/field/gpt2/`, unmodified,
 with OpenAI's license text beside them (`Mati/field/gpt2/LICENSE`).
 
-React and React DOM are vendored verbatim and unmodified in the application
-(`vendor/react*.production.min.js`), which draws the avatar. Their full MIT
-license text is reproduced in the application's own NOTICE file, alongside the
-LICENSE that their headers refer to. The application bundles no other
-third-party code, no web fonts and no CDN scripts.
+The application bundles no third-party code, no web fonts and no CDN scripts.
 
 Ollama is required at runtime but is installed separately by the user and is not
 redistributed with Mati.

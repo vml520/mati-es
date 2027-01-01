@@ -420,6 +420,14 @@ TEXT = {
     "app.settings.avatar_on": "Animado",
     "app.settings.avatar_still": "Imagen fija",
     "app.settings.avatar_off": "Apagado",
+    "app.settings.color": "Color",
+    "app.settings.color_purple": "Morado",
+    "app.settings.color_black": "Negro",
+    "app.settings.color_pink": "Rosa",
+    "app.settings.color_red": "Rojo",
+    "app.settings.color_jade": "Jade",
+    "app.settings.color_gold": "Dorado",
+    "app.settings.color_blue": "Azul",
     "app.folders": "Carpetas de archivos",
     "app.folders.hint":
         "Carpetas con tus propias películas, música y grabaciones. "

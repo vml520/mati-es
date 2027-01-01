@@ -8,9 +8,9 @@ Which state the avatar shows: one at a time, with transitions.
     # ['thinking-to-standing', 'standing']
 
 **WHAT THIS MODULE DECIDES: WHICH STATE MATI IS IN.** One name, from the stage
-and the turn's info. The frontend owns the rendering, a procedural animation,
-and maps each name to a scene. That mapping is `SCENE` in the app's
-`index.html`, not here, because the scene vocabulary belongs to the art.
+and the turn's info. The frontend owns the rendering, and maps each name to a
+mood of the avatar. That mapping is `SCENE` in the app's `index.html`, not
+here, because the moods belong to the art. `app/avatar/` draws them.
 
 **THE LIVE FIELD IS EXPRESSED BY THE FRAME COLOUR ONLY**, not by the face. See
 `signal.py`, which turns coherence into an ambient frame hue. Everything in
@@ -88,26 +88,24 @@ CLIPS = {
     # "reindexing" from "studying" at a glance, and giving each its own is how
     # an avatar becomes a status bar.
     "away": {
-        "render": "head", "loop": True, "owner": "server",
-        "art": "turned aside, attention elsewhere",
+        "render": "scene", "loop": True, "owner": "server",
+        "art": "the water on a night with no moon, without him",
         "meaning": "busy with something of its own",
     },
 
     # ── underwater ──────────────────────────────────────────────────────────
     #
-    # Both are the full figure in the underwater scene, and they differ by
-    # MOTION rather than by expression: dreaming swims, asleep rests. That
-    # distinction survives being pre-rendered, and survives a static
-    # user-supplied avatar too, because neither uses the avatar image at all.
+    # Both are the same water by moonlight, and they differ by WHETHER HE IS
+    # THERE: dreaming has him in it, asleep does not. That distinction can be
+    # read at a glance, and survives a still picture.
     "dreaming": {
         "render": "scene", "loop": True, "owner": "server",
-        "art": "the swimming loop — moving through the scene",
+        "art": "asleep in the moonlight, eyes closed, drifting",
         "meaning": "dream cycle running; NOT the idle animation",
     },
     "asleep": {
         "render": "scene", "loop": True, "owner": "server",
-        "art": "the underwater scene, at rest — settled, gills barely moving, "
-               "eyes closed. Water moves; the Axolotl does not.",
+        "art": "the water by moonlight, without him",
         "meaning": "asleep — the field is snapshotted and let go, but Mati is "
                    "still here",
     },
@@ -126,8 +124,8 @@ CLIPS = {
     # Locked is not shutdown and not asleep: the process is up, waiting for
     # Touch ID. The user must see something to act on.
     "locked": {
-        "render": "head", "loop": True, "owner": "server",
-        "art": "level, still, eyes closed",
+        "render": "scene", "loop": True, "owner": "server",
+        "art": "a closed shell with light inside, which opens on unlock",
         "meaning": "vault sealed, waiting to be let in",
     },
 

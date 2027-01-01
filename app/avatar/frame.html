@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Mati avatar</title>
+<!-- Mati's face, in a page of its own so that taking the page away stops all
+     of its work. Everything it needs is in this folder.
+
+     The app sends it messages, and it answers with one of two:
+       { mood }         where he is: idle, attending, thinking, dreaming,
+                        asleep, away or locked
+       { color }        one of `config.AVATAR_COLORS`
+       { once }         something he does one time, such as "excited"
+       { quiet }        true while nobody can see him
+       { start }        the person has clicked, so video is allowed now
+     and back:
+       { avatar: "ready" }    he can be shown
+       { avatar: "failed" }   he cannot, and `why` says what happened -->
+<style>
+  html, body { margin: 0; height: 100%; background: #05202a; overflow: hidden; }
+  #mati { display: block; width: 100%; height: 100%; }
+</style>
+<canvas id="mati"></canvas>
+<script src="./mati-water.js"></script>
+<script src="./mati-live.js"></script>
+<script src="./reel.js"></script>
+<script>
+  (function () {
+    const canvas = document.getElementById("mati");
+    const asked = new URLSearchParams(location.search);
+    const tell = (avatar, why) => parent.postMessage({ avatar, why }, "*");
+
+    function fit() {
+      const sharp = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(canvas.clientWidth * sharp));
+      canvas.height = Math.max(1, Math.round(canvas.clientHeight * sharp));
+    }
+    fit();
+    window.addEventListener("resize", fit);
+    canvas.addEventListener("webglcontextlost", () => tell("failed", "the graphics chip let go"));
+
+    let mati;
+    try {
+      mati = new MatiLive(canvas, {
+        src: "./reel.mp4", map: window.MATI_REEL, color: asked.get("color"),
+        onstuck: (why) => tell("failed", why)
+      });
+    } catch (e) {
+      tell("failed", String(e.message || e));
+      return;
+    }
+    mati.mood(asked.get("mood") || "idle");
+
+    window.addEventListener("message", (e) => {
+      if (e.source !== parent || !e.data) return;
+      const { mood, color, once, quiet, start } = e.data;
+      if (color) mati.color(String(color));
+      if (mood) mati.mood(String(mood));
+      if (once) mati.once(String(once));
+      if (quiet !== undefined) mati.rest(!!quiet);
+      if (start && mati.asleep) { mati.start(); tell("ready"); }
+    });
+    tell("ready");
+  })();
+</script>
