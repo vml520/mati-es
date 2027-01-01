@@ -270,7 +270,8 @@ the pointer is over the window; hold it over one to see its name.
 | **Media folders** | folders of your own films, music and recordings. Mati reads them when you ask and copies nothing. With no folders, **Samples** offers a Popeye cartoon and Mozart's Symphony No. 40 (about 885 MB, from the Internet Archive). |
 | **Name** | what Mati calls itself — anything you like. |
 | **Country** | where you live. Sets the crisis line, the units, and which services are on: store deals are for the United States only. |
-| **Avatar** | *Animated*, *Still frame* or *Off*. |
+| **Avatar** | *Animated*, *Still frame* or *Off*. Pick one of the last two if your Mac is slow. |
+| **Color** | the axolotl's color: *Purple*, *Black*, *Pink*, *Red*, *Jade*, *Gold* or *Blue*. |
 
 **Commands** — things to do now. Each says what it costs before you choose it.
 
@@ -1040,10 +1041,9 @@ lets *you* use Mati commercially; if you do, the weather calls become yours to
 license. `NOTICE` lists every service, what it requires, and what Mati does
 to stay inside its policies.
 
-**The app vendors React 18.3.1 and React DOM 18.3.1** (MIT), verbatim and
-unmodified, to draw the avatar. Their full licence text is in the application's
-own `NOTICE`. Nothing else is bundled: no web fonts, no CDN scripts, no external
-stylesheets. The only URL the application contains is `http://127.0.0.1`, which
+**The app bundles no third-party code**: no libraries, no web fonts, no CDN
+scripts and no external stylesheets. The only URL the application contains is
+`http://127.0.0.1`, which
 is what makes the privacy claim above checkable rather than merely asserted.
 
 ## Environment variables

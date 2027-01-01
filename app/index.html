@@ -376,42 +376,23 @@
   .avatar.behind-film #clip { display: none; }
   .avatar.listening { --frame: var(--you); }
   .avatar.thinking  { --frame: var(--label-3); }
-  /* The clip fills the circle. `cover` crops the pillarbox away; `overflow:
-     hidden` keeps the square video inside the round frame. */
   .avatar { overflow: hidden; position: relative; }
-  /* ⚠️ The animation is procedural now, not a clip, so it scales to any size
-     without the 360px softness the mp4s had. An iframe keeps React and its
-     styles out of this page entirely. */
-  /* ⚠️ FILLS THE DISC, and the reason it did not is in avatar-frame.html
-     rather than here. The visible "animation frame" was the component's own
-     PLAYER CHROME — a pause/step/scrubber bar below the canvas and the
-     draggable tweaks panel — which squeezed the square stage into a corner.
-     Both are suppressed in the frame now, so the 1:1 stage fills a square
-     iframe exactly and no scaling trick is needed. */
-  /* ⚠️ THE STAGE INSETS ITS ART BY A FIXED 22px PER SIDE, so a frame sized to
-     the disc would draw the axolotl 44px too small inside a ring of
-     background. Growing the frame by exactly that and re-centring crops the
-     padding instead of the art.
-
-     ⚠️ ABSOLUTE PIXELS, NOT A PERCENTAGE. The inset does not scale with the
-     viewport, so a ratio would only be right at one avatar size. */
+  /* The avatar is a page of its own in an iframe, square like the disc, so it
+     fills the disc edge to edge at any size. */
   .avatar > iframe {
-    position: absolute; top: 50%; left: 50%;
-    width: calc(100% + 44px); height: calc(100% + 44px);
-    transform: translate(-50%, -50%);
+    position: absolute; inset: 0; width: 100%; height: 100%;
     border: 0; display: none;
   }
-  /* ── Avatar: Animated / Still frame / Off ──────────────────────────────
-     ⚠️ THE STILL FILLS THE DISC WITHOUT THE 44px TRICK. The still images are
-     cropped to the stage when they are made, so the PNG is edge-to-edge art. Applying the iframe's `100% + 44px` to it as well
-     would crop the art a second time. */
+  /* ── Avatar: Animated / Still frame / Off ────────────────────────────── */
   #avatarStill {
     position: absolute; inset: 0; width: 100%; height: 100%;
     object-fit: cover; display: none; border-radius: 50%;
   }
   .avatar.mode-still > #avatarStill { display: block; }
   .avatar.behind-film:not(.mode-off) > #avatarStill { display: block; }
+  .avatar.no-clip:not(.mode-off) > #avatarStill { display: block; }
   .avatar.mode-still > #avatarFallback,
+  .avatar.no-clip > #avatarFallback,
   .avatar.mode-still > iframe { display: none; }
   /* ⚠️ "Off" KEEPS THE DISC AND THE FRAME. The frame colour is the other
      channel — coherence and settledness render there and nowhere else — so
@@ -420,8 +401,7 @@
   .avatar.mode-off > iframe,
   .avatar.mode-off > #avatarStill,
   .avatar.mode-off > #avatarFallback { display: none; }
-  /* ⚠️ Shown only once a clip has actually loaded. An empty <video> is a
-     black disc, which reads as broken rather than as "art not ready yet". */
+  /* Shown only once he can be drawn. Until then the disc holds a word. */
   .avatar.has-clip > iframe { display: block; }
   .avatar.has-clip > #avatarFallback { display: none; }
 
@@ -730,13 +710,8 @@
       <div class="main">
         <div class="avatar-wrap">
           <div class="avatar" id="avatar">
-              <!-- ⚠️ object-fit: cover does the crop. The clips are 640x360
-                   with the content pillarboxed to 361x360, so the centre
-                   square IS the content and the browser removes the black
-                   bars for free. Re-encoding to crop would only cost
-                   quality on an already-small source. -->
               <iframe id="clip" title="Mati" aria-hidden="true"
-                      src="vendor/avatar-frame.html?scene=Idle2"
+                      src="about:blank"
                       scrolling="no" frameborder="0"></iframe>
               <!-- ⚠️ NO `src` UNTIL "Still frame" IS CHOSEN. An empty src
                    requests the page itself in some browsers, and the still is
@@ -1055,6 +1030,19 @@
       <option value="on" selected>{{app.settings.avatar_on}}</option>
       <option value="still">{{app.settings.avatar_still}}</option>
       <option value="off">{{app.settings.avatar_off}}</option>
+    </select>
+  </div>
+
+  <div class="switchrow">
+    <label for="avatarColor">{{app.settings.color}}</label>
+    <select id="avatarColor" class="pick">
+      <option value="purple" selected>{{app.settings.color_purple}}</option>
+      <option value="black">{{app.settings.color_black}}</option>
+      <option value="pink">{{app.settings.color_pink}}</option>
+      <option value="red">{{app.settings.color_red}}</option>
+      <option value="jade">{{app.settings.color_jade}}</option>
+      <option value="gold">{{app.settings.color_gold}}</option>
+      <option value="blue">{{app.settings.color_blue}}</option>
     </select>
   </div>
 
@@ -1565,6 +1553,7 @@
   const SETTING_IDS = { termOn: "terminal_enabled", notifyOn: "notify_on_reply",
                         voiceOn: "voice_on", replyLen: "reply_length",
                         avatarMode: "avatar", assistantName: "assistant_name",
+                        avatarColor: "avatar_color",
                         voiceName: "voice_name", country: "country",
                         voiceRate: "voice_rate" };
 
@@ -1576,6 +1565,11 @@
         if (!el || v == null) continue;
         if (el.type === "checkbox") el.checked = Boolean(v); else el.value = v;
       }
+      // ⚠️ APPLIED, NOT JUST SHOWN IN THE SHEET. Setting the select alone
+      // would leave the disc on the old mode. Before the voices, which can be
+      // slow to list, so he is not kept waiting for them.
+      applyColor(d.avatar_color || "purple");
+      applyAvatar(d.avatar || "on");
       // ⚠️ AFTER THE VOICES EXIST. The loop above set the select's value
       // while it still had no options, which does nothing — so the saved
       // voice never showed. With none chosen, the server's default is shown;
@@ -1583,10 +1577,9 @@
       await loadVoices(true);
       showVoice(d.voice_name || voiceDefault);
       applyTerm();
-      // ⚠️ APPLIED, NOT JUST SHOWN IN THE SHEET. Setting the select alone
-      // would leave the disc on the old mode.
-      applyAvatar(d.avatar || "on");
-    } catch (e) { /* server down: leave the page as it is */ }
+    } catch (e) {
+      applyAvatar();             // server down: the page stays as it is
+    }
   }
 
   async function saveSetting(id) {
@@ -1609,6 +1602,7 @@
   // ⚠️ IMMEDIATE, NOT ON THE NEXT RELOAD. Choosing "Still frame" and watching
   // the axolotl carry on swimming reads as the setting not working.
   $("avatarMode").addEventListener("change", (e) => applyAvatar(e.target.value));
+  $("avatarColor").addEventListener("change", (e) => applyColor(e.target.value));
   const voiceSays = (t) => { $("voiceSaid").textContent = t; };
   let fetchTimer = null;
   let voiceDefault = "";
@@ -2257,6 +2251,7 @@
       if (id === "voiceName") showVoice(was);
       if (id === "termOn") applyTerm();
       if (id === "avatarMode") applyAvatar(was);
+      if (id === "avatarColor") applyColor(was);
       if (id === "notifyOn") {
         try { localStorage.setItem(NOTIFY_KEY, was ? "1" : "0"); } catch (e) {}
       }
@@ -3072,9 +3067,7 @@
   // not connected" would blame the server for something the server is not
   // doing wrong. Every call here is an ABSOLUTE path — /chat, /events, /health
   // — so from a file:// page they resolve to file:///chat and fail instantly.
-  // The clips are a RELATIVE path and would load fine, which is why the avatar
-  // sits blank rather than erroring: the clip is only ever requested after
-  // /events reports an expression, and /events never connected.
+  // The avatar waits for the settings, so from a file it does not appear.
   const SERVED = location.protocol.startsWith("http");
   const MATI_URL = "http://127.0.0.1:8757/";
 
@@ -3241,66 +3234,121 @@
     avatar.style.setProperty("--frame", css);
   }
 
-  // ── The clip player ──────────────────────────────────────────────────────
-  // ⚠️ SEVEN OF THIRTEEN CLIPS EXIST. Missing ones are remembered and never
-  // requested twice, and the avatar falls back to the last clip that worked
-  // rather than going black. A missing file must look like "nothing changed",
-  // not like a fault.
+  // ── The avatar's page ────────────────────────────────────────────────────
   const clipEl = $("clip");
 
-
-  // ⚠️ SCENES, NOT FILES. The animation is one component with a scene table
-  // (CANON in axolotl-river.jsx), so there is nothing to load per state and
-  // no missing-file case. That also retires the transition machinery: the
-  // component moves between cues itself.
+  // Each of Mati's states, and the mood it is shown as. A state that is not
+  // here is shown as idle.
   //
-  // ⚠️ THREE OF MATI'S SEVEN STATES HAVE NO FAITHFUL SCENE, and they are
-  // marked. Aliasing them silently is what this comment exists to prevent.
+  //   idle, attending, thinking   he is here, by day
+  //   dreaming                    he is asleep in the moonlight, eyes closed
+  //   asleep                      the same water under the moon, without him
+  //   away                        a night with no moon: he is busy elsewhere
+  //   locked                      a closed shell with light inside. It opens
+  //                               when the vault does
   const SCENE = {
-    idle:      "Idle2",      // faithful
-    attending: "Attentive",  // faithful
-    thinking:  "Thinking",   // faithful
-    asleep:    "Sleepy",     // faithful
-    // ⚠️ STAND-INS. The camera pulling away reads as withdrawn, and the river
-    // continuing without the axolotl in focus reads as elsewhere — but
-    // neither was drawn for these states.
-    away:      "Pullback",
-    dreaming:  "River",
-    // ⚠️ THE WEAKEST OF THE THREE. Locked is "waiting to be let in", not
-    // confusion. It is distinct rather than accurate, chosen because a person
-    // needs to SEE that Mati cannot act — an indistinguishable locked state
-    // would be honest and useless.
-    locked:    "Confused",
+    idle: "idle", attending: "attending", thinking: "thinking",
+    dreaming: "dreaming", asleep: "asleep", away: "away", locked: "locked",
+    shutdown: "away",
   };
 
-  let frameReady = false, wanted = "Idle2";
+  // The ones he is not in. They look the same in every color.
+  const WITHOUT_HIM = ["asleep", "away", "locked"];
+
+  let frameReady = false, wanted = "idle";
+
+  const tellAvatar = (message) => {
+    if (frameReady && clipEl.contentWindow) {
+      clipEl.contentWindow.postMessage(message, "*");
+    }
+  };
 
   window.addEventListener("message", (e) => {
-    if (!e.data || !e.data.avatar) return;
-    if (e.data.avatar === "ready") {
-      frameReady = true;
-      avatar.classList.add("has-clip");
-      play(wanted);
-    } else if (e.data.avatar === "failed") {
-      // ⚠️ Leaves the text fallback visible rather than a dark disc.
-      avatar.classList.remove("has-clip");
+    if (e.source !== clipEl.contentWindow || !e.data || !e.data.avatar) return;
+    if (avatarMode !== "on") return;
+    const ok = e.data.avatar === "ready";
+    frameReady = true;            // it can hear, even when it cannot draw
+    avatar.classList.toggle("has-clip", ok);
+    avatar.classList.toggle("no-clip", !ok);
+    if (ok) {
+      tellAvatar({ color: avatarColor, mood: wanted,
+                   quiet: avatar.classList.contains("behind-film") });
+      greet();
+    } else {
+      // ⚠️ A STILL PICTURE, NOT A DARK DISC. Some browsers will not play even
+      // a silent video until the page is clicked, so the first click asks again.
+      console.warn("avatar: " + e.data.why);
+      stillFor(wanted);
+      window.addEventListener("pointerdown", () => tellAvatar({ start: true }),
+                              { once: true });
     }
   });
 
   function play(scene) {
     if (!scene) return;
     wanted = scene;
-    if (avatarMode !== "on") return;   // nothing is listening in still/off
-    if (!frameReady || !clipEl.contentWindow) return;
-    clipEl.contentWindow.postMessage({ scene }, "*");
+    if (avatarMode === "on") tellAvatar({ mood: scene });
+    if (avatar.classList.contains("no-clip")) stillFor(scene);
+  }
+
+  // ── Glad to see you ──────────────────────────────────────────────────────
+  // His gills open wide when the person comes back after hours away, and at no
+  // other time. ⚠️ ONLY HIS FACE CHANGES. He does not say anything, ask where
+  // they were or keep a record: one time is kept in this browser, and that is
+  // all that is kept.
+  const MISSED_HOURS = 4, SEEN_KEY = "mati.last_seen";
+  let glad = false;
+
+  function cameBack() {
+    if (document.hidden) return;
+    const now = Date.now();
+    try {
+      const last = Number(localStorage.getItem(SEEN_KEY)) || 0;
+      if (last && now - last > MISSED_HOURS * 3600e3) glad = true;
+      localStorage.setItem(SEEN_KEY, String(now));
+    } catch (e) { /* storage is off: he is simply calm */ }
+    greet();
+  }
+  cameBack();
+  document.addEventListener("visibilitychange", cameBack);
+
+  function greet() {
+    if (!glad || inflight || wanted !== "idle") return;
+    if (!frameReady || !avatar.classList.contains("has-clip")) return;
+    glad = false;
+    tellAvatar({ once: "excited" });
+  }
+
+  let noticedAt = 0;
+  for (const what of ["pointermove", "pointerdown", "keydown"]) {
+    window.addEventListener(what, () => {
+      if (Date.now() - noticedAt < 30000) return;
+      noticedAt = Date.now();
+      cameBack();
+    }, { passive: true });
+  }
+
+  // ── His color ────────────────────────────────────────────────────────────
+  // ⚠️ KEPT IN THE BROWSER TOO, ONLY SO THE PAGE OPENS IN THE RIGHT ONE. The
+  // server holds the setting, and its answer arrives after the first frame is
+  // drawn; without this a black axolotl would open purple and then change.
+  const COLOR_KEY = "mati.avatar_color";
+  let avatarColor = "purple";
+  try { avatarColor = localStorage.getItem(COLOR_KEY) || "purple"; }
+  catch (e) { /* storage is off: the server's answer sets it */ }
+
+  function applyColor(name) {
+    avatarColor = name || "purple";
+    try { localStorage.setItem(COLOR_KEY, avatarColor); } catch (e) {}
+    tellAvatar({ color: avatarColor });
+    stillFor(wanted);
   }
 
   // ── Animated / Still frame / Off ─────────────────────────────────────────
-  // ⚠️ "STILL" HAS TO STOP THE ANIMATION, NOT HIDE IT. Hiding a running
-  // iframe leaves React rendering every frame behind an opacity change, which
-  // saves nothing — and saving the work is the only reason to pick still over
-  // animated. The frame is torn down to about:blank and rebuilt on the way
-  // back, which is why `frameReady` resets with it.
+  // ⚠️ "STILL" HAS TO STOP THE ANIMATION, NOT HIDE IT. Saving the work is the
+  // reason to pick still over animated, so the frame is taken down to
+  // about:blank and built again on the way back, which is why `frameReady`
+  // resets with it.
   let avatarMode = "on";
 
   function applyAvatar(mode) {
@@ -3310,29 +3358,37 @@
     if (avatarMode === "on") {
       if (!clipEl.src || clipEl.src === "about:blank") {
         frameReady = false;
-        clipEl.src = "vendor/avatar-frame.html?scene=" +
-                     encodeURIComponent(wanted || "Idle2");
+        clipEl.src = "avatar/frame.html?mood=" + encodeURIComponent(wanted) +
+                     "&color=" + encodeURIComponent(avatarColor);
       }
     } else if (clipEl.src && clipEl.src !== "about:blank") {
       frameReady = false;
       clipEl.src = "about:blank";
-      avatar.classList.remove("has-clip");
+      avatar.classList.remove("has-clip", "no-clip");
     }
-    stillFor(avatar.dataset.clip || "idle");
+    stillFor(wanted);
   }
 
-  // ⚠️ KEYED BY STATE, NOT SCENE. There is one still PNG per state for the
-  // same reason: `SCENE` is already one mapping and a second one here could
-  // drift from it. Two of the stills deliberately do NOT use the scene the
-  // animation uses — Pullback carries sleep z's and River has no axolotl in
-  // it, neither of which survives being frozen.
-  function stillFor(state) {
+  // A film is showing over him, or it is not any more. The animation stops
+  // while it does, so the two never compete for the same machine.
+  function behindFilm(on) {
+    avatar.classList.toggle("behind-film", on);
+    tellAvatar({ quiet: on });
+    stillFor(wanted);
+  }
+
+  // One still picture for each mood: in every color where he is seen, and one
+  // for all colors where he is not.
+  function stillFor(mood) {
     if (avatarMode === "off") return;
-    if (avatarMode !== "still" && !avatar.classList.contains("behind-film")) return;
+    if (avatarMode !== "still" && !avatar.classList.contains("behind-film")
+        && !avatar.classList.contains("no-clip")) return;
     const img = $("avatarStill");
     if (!img) return;
-    const next = "assets/stills/" + encodeURIComponent(state) + ".png";
-    if (!img.src.endsWith(next)) img.src = next;
+    const next = "assets/stills/" +
+      (WITHOUT_HIM.includes(mood) ? "" : encodeURIComponent(avatarColor) + "/") +
+      encodeURIComponent(mood) + ".jpg";
+    if (!img.src.endsWith("/" + next)) img.src = next;
   }
 
   // ⚠️ STATE DRIVES THREE THINGS AT ONCE. The submit handler, `showExpression`
@@ -3344,10 +3400,10 @@
   const STATES = ["listening", "thinking", "asleep", "attending",
                   "away", "dreaming", "locked"];
 
-  // ⚠️ `listening` is Mati RECEIVING, which is what Attentive draws. It is
+  // ⚠️ `listening` is Mati RECEIVING, which is what attending draws. It is
   // kept out of SCENE deliberately: SCENE maps Mati's own seven states and
   // this is a UI beat, not one of them.
-  const STATE_SCENE = { listening: "Attentive" };
+  const STATE_SCENE = { listening: "attending" };
 
   // ⚠️ THE ONLY PLACE STATE IS SET, which is why the patience line hangs off
   // it. Every exit from a turn — success, error, abort — already calls
@@ -3359,7 +3415,8 @@
   function setState(name) {
     STATES.forEach(s => avatar.classList.remove(s));
     if (name) avatar.classList.add(name);
-    play(STATE_SCENE[name] || SCENE[name] || "Idle2");
+    play(STATE_SCENE[name] || SCENE[name] || "idle");
+    greet();
 
     clearTimeout(patienceTimer);
     $("patience").hidden = true;
@@ -3421,11 +3478,9 @@
     const go = filmVideo.play();
     if (go && go.then) go.then(() => { if (!inPip()) enterPip(); },
                                () => {});
-    // ⚠️ HIDDEN, SO THE FRAME STOPS BEING PAINTED. A film and an animation at
-    // once on an Intel machine with no GPU is how both stutter, and the avatar
-    // is an iframe, so hiding it is what stops the competition.
-    avatar.classList.add("behind-film");
-    stillFor(avatar.dataset.clip || "idle");
+    // ⚠️ THE AVATAR STOPS WHILE A FILM PLAYS. The two at once on a slow machine
+    // is how both stutter.
+    behindFilm(true);
   }
 
   function filmReport() {
@@ -3516,8 +3571,7 @@
     playReelItem();
     filmEl.classList.add("on");
     dockFilm();
-    avatar.classList.add("behind-film");
-    stillFor(avatar.dataset.clip || "idle");
+    behindFilm(true);
   }
 
   function playReelItem() {
@@ -3550,7 +3604,7 @@
     // decoder; leaving it loaded costs memory for a film nobody is watching.
     filmVideo.removeAttribute("src");
     filmVideo.load();
-    avatar.classList.remove("behind-film");
+    behindFilm(false);
     // ⚠️ THE REEL IS DROPPED HERE. Without this, closing the loop and later
     // playing a single film would resume the reel when that film ended.
     reel = []; reelAt = 0;
@@ -3569,13 +3623,12 @@
   function showExpression(x) {
     if (!x) return;
     const name = x.clip || x.name || "idle";
-    avatar.dataset.clip = name;
     if (!inflight) setState(name === "idle" ? null : name);
     avatar.title = x.meaning || "";
-    // ⚠️ Unknown states fall back to idle rather than to nothing — a new
-    // server-side expression should look calm, not broken.
-    play(SCENE[name] || "Idle2");
-    stillFor(name);          // the still changes with state, like the scene
+    // ⚠️ During a turn, the turn decides how he looks and this does not.
+    // Unknown states look idle rather than like nothing: a new server-side
+    // expression should look calm, not broken.
+    stillFor(wanted);        // the still changes with the mood
   }
 
 

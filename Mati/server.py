@@ -2870,7 +2870,7 @@ class FieldService:
 # the settings JSON, which is not a choice anyone makes.
 _APP_SETTINGS = ("terminal_enabled", "notify_on_reply", "voice_on",
                  "assistant_name", "headlines", "voice_rate", "local_model",
-                 "voice_name", "avatar", "reply_length",
+                 "voice_name", "avatar", "avatar_color", "reply_length",
                  "language", "country")
 
 
@@ -3060,6 +3060,9 @@ class Handler(BaseHTTPRequestHandler):
         ctype = self._TYPES.get(ext)
         if not ctype:
             return False              # only known kinds, never arbitrary files
+        if ext == ".mp4":
+            self._send_file(target, ctype)
+            return True
         try:
             with open(target, "rb") as fh:
                 body = fh.read()
@@ -3085,14 +3088,12 @@ class Handler(BaseHTTPRequestHandler):
 
     _RANGE = re.compile(r"^bytes=(\d*)-(\d*)$")
 
-    def _serve_media_file(self, fid):
-        from . import local_media
-        site = (self.headers.get("Sec-Fetch-Site") or "").lower()
-        if site and site not in ("same-origin", "none"):
-            return self._json({"error": "refused"}, 403)
-        path = local_media.path_for(fid)
-        if not path:
-            return self._json({"error": "not found"}, 404)
+    def _send_file(self, path, ctype):
+        """Send one file, or the part of it that was asked for.
+
+        ⚠️ VIDEO NEEDS THIS. Safari will not play a video from a server that
+        cannot send a part of it, and no browser can move about in one.
+        """
         try:
             size = os.path.getsize(path)
         except OSError:
@@ -3116,7 +3117,7 @@ class Handler(BaseHTTPRequestHandler):
             status = 206
         length = end - start + 1
         self.send_response(status)
-        self.send_header("Content-Type", local_media.content_type(path))
+        self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(length))
         self.send_header("Accept-Ranges", "bytes")
         if status == 206:
@@ -3138,6 +3139,16 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
         except OSError:
             self.close_connection = True
+
+    def _serve_media_file(self, fid):
+        from . import local_media
+        site = (self.headers.get("Sec-Fetch-Site") or "").lower()
+        if site and site not in ("same-origin", "none"):
+            return self._json({"error": "refused"}, 403)
+        path = local_media.path_for(fid)
+        if not path:
+            return self._json({"error": "not found"}, 404)
+        return self._send_file(path, local_media.content_type(path))
 
     def _refuses_foreign(self):
         """Answer 403 and return True when the request is not this app's.
@@ -3459,7 +3470,8 @@ class Handler(BaseHTTPRequestHandler):
                 # ⚠️ REFUSED, NOT IGNORED. A country that is not known falls
                 # back to the starting one, and with it the crisis line.
                 for k, known in (("language", _c.LANGUAGES),
-                                 ("country", _c.COUNTRIES)):
+                                 ("country", _c.COUNTRIES),
+                                 ("avatar_color", _c.AVATAR_COLORS)):
                     if k in body and body[k] not in known:
                         return self._json(
                             {"error": f"{k} must be one of {list(known)}"}, 400)

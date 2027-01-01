@@ -390,6 +390,14 @@ TEXT = {
     "app.settings.avatar_on": "Animated",
     "app.settings.avatar_still": "Still frame",
     "app.settings.avatar_off": "Off",
+    "app.settings.color": "Color",
+    "app.settings.color_purple": "Purple",
+    "app.settings.color_black": "Black",
+    "app.settings.color_pink": "Pink",
+    "app.settings.color_red": "Red",
+    "app.settings.color_jade": "Jade",
+    "app.settings.color_gold": "Gold",
+    "app.settings.color_blue": "Blue",
     "app.folders": "Media folders",
     "app.folders.hint":
         "Folders of your own films, music and recordings. {name} reads "

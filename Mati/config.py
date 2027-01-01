@@ -751,3 +751,9 @@ PULSE_SECONDS = 0.25
 # How many bins the 200 nodes are folded into for display. 24 fits a narrow
 # panel and still shows structure moving across the field.
 PULSE_BINS = 24
+
+
+# ── the avatar's color ───────────────────────────────────────────────────────
+# The first is what Mati is until someone chooses. The colors themselves are in
+# `app/avatar/mati-live.js`; the names here are what the server accepts.
+AVATAR_COLORS = ("purple", "black", "pink", "red", "jade", "gold", "blue")
